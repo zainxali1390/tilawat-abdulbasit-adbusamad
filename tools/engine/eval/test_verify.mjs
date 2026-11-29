@@ -11,6 +11,8 @@ d = V.decide([C('A', 5, 0.9, true)], []);
 ok(d.level === 'high', 'high: agreement with 4-5 points');
 d = V.decide([C('A', 3, 0.9, true, 'agree')], []);
 ok(d.level === 'high', 'high: agreement with 3 points and the verses agree');
+d = V.decide([C('A', 5, 0.75, true)], [{code: 'A', level: 'possible', start: 50}]);
+ok(d.level === 'possible', 'high needs melody >= 0.8: agreement with 5 points but melody 0.75 stays possible (Step 15)');
 d = V.decide([C('A', 3, 0.7, true)], []);
 ok(d.level === 'none' && d.reasons[0].k === 'noEvidence', 'none: agreement on only 3 points (measured: 1 right, 26 wrong)');
 d = V.decide([C('A', 9, 0.9, true, 'contradict')], []);

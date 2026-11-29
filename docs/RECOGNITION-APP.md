@@ -1,7 +1,7 @@
 # Step 14: Integration into the app
 
 Status: **done** (27 Nov 2026). Code: `js/engine/pipeline.js` (`ENGINE.run`), the engine stage and result cards in
-`js/finder.js`, the engine scripts in `index.html`, the service worker (`sw.js`, v28), styles (`css/components.css`).
+`js/finder.js`, the engine scripts in `index.html`, the service worker (`sw.js`, v28; v29 since Step 15), styles (`css/components.css`).
 Tests: `tools/engine/eval/test_app.js` (the real app screen), and the 640-clip in-page test now calling the app's own
 `ENGINE.run` (`run_exact.js`, `engine-exact.yml`, which runs both). Results: `tools/engine/eval/results/exact-20261127-1512-373c5ef`
 (`app-test.txt`, `parts-score.txt`, `verify-score.txt`).

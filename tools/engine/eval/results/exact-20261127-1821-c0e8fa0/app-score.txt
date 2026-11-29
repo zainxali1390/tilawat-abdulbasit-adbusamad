@@ -1,0 +1,16 @@
+
+copies = any shared melody line
+  level        right cards  wrong (present)  wrong (hidden, 640 runs)  precision
+  confirmed        664            0                1             99.8 %
+  high               5            0                0            100.0 %
+  possible           9            0               16             36.0 %
+  clips with no card (original present): 20
+  wrong cards at confirmed/high in hidden runs: [('s13-tempo1.1', 'confirmed', 'e:X2:291-1-4 الكهف30-38 والبلد والشمس والضحى ')]
+
+copies = line through the exact place only
+  level        right cards  wrong (present)  wrong (hidden, 640 runs)  precision
+  confirmed        664            0                1             99.8 %
+  high               5            0                0            100.0 %
+  possible           9            0               16             36.0 %
+  clips with no card (original present): 20
+  wrong cards at confirmed/high in hidden runs: [('s13-tempo1.1', 'confirmed', 'e:X2:291-1-4 الكهف30-38 والبلد والشمس والضحى ')]

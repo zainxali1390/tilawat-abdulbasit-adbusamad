@@ -7,7 +7,7 @@
    hidden): "confirmed" gave no false match in the hidden runs; "high" stays at or above 98 % precision. Pure function. */
 (function(G){
 const V=G.VERIFY||(G.VERIFY={});
-V.RULES={confirmInl:6,highInl:4,possibleMel:0.8,copyInl:6};
+V.RULES={confirmInl:6,highInl:4,highMel:0.8,possibleMel:0.8,copyInl:6};
 const strength=x=>[x.agree?1:0,x.lm.inl,x.mel.score];
 const cmp=(a,b)=>{const A=strength(a),B=strength(b);for(let i=0;i<3;i++)if(A[i]!==B[i])return B[i]-A[i];return 0};
 /* list: [{code, lm:{inl, span, k, b}, mel:{score, k, at, shift}, agree, verse, ts}] (run_exact.js / MATCH);
@@ -36,7 +36,9 @@ V.decide=function(list,finder,opt){
   if(contra)reasons.push({k:"verseContradict"});
   let level="none";
   if(!contra&&(strong||fl==="confirmed"))level="confirmed";
-  else if(!contra&&top.agree&&(top.lm.inl>=R.highInl||(top.lm.inl>=3&&top.verse==="agree")))level="high";
+  /* "high" also needs melody >= 0.8 (Step 15, fresh test set: agreement with 3-5 points but melody 0.70-0.79 gave 4 right
+     and 5 wrong recordings, copies settled; on both sets High went 87 right / 7 wrong -> 78 / 2; the rest stay Possible) */
+  else if(!contra&&top.agree&&top.mel.score>=R.highMel&&(top.lm.inl>=R.highInl||(top.lm.inl>=3&&top.verse==="agree")))level="high";
   /* "possible": measured per route (verify_eval.mjs). Agreement on only 3 points gave 1 right and 26 wrong in the hidden
      runs, so it is not enough on its own; the finder's own "possible" and a strong melody with landmark support are */
   else if(fl==="possible"||(top.mel.score>=R.possibleMel&&top.lm.inl>=3)||(strong&&contra))level="possible";

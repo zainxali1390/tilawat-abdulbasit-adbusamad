@@ -1,0 +1,16 @@
+
+copies = any shared melody line
+  level        right cards  wrong (present)  wrong (hidden, 704 runs)  precision
+  confirmed        740            0                6             99.2 %
+  high              16            1                6             69.6 %
+  possible           9            4               17             30.0 %
+  clips with no card (original present): 22
+  wrong cards at confirmed/high in hidden runs: [('s05-phone', 'confirmed', 'e:N2:390.mp3'), ('s03-len44', 'confirmed', 'e:E:المائدة والتكوير -المسجد الشافعي -يوم الج'), ('s09-tempo1.25', 'high', 'e:X4:418-1-4 القصص 5-27 مبتورة -قرية طناح بمر'), ('s08-speed0.9', 'high', 'e:X1:157-2-1 التوبة 18-29 الطارق البلد والقدر'), ('s04-video_mov', 'confirmed', 'e:C:0047-4_up_by_muslem.mp3'), ('s04-echo', 'confirmed', 'e:I4:- ال عمران _تسجيلات نادرة_الشيخ عبد البا'), ('s11-aac32', 'high', 'e:K:28 %D8%A7%D9%84%D8%B5%D8%A7%D9%81%D8%A7%D'), ('s13-video3', 'confirmed', 'e:X1:157-2-1 التوبة 18-29 الطارق البلد والقدر'), ('s12-reverb_large', 'high', 'e:C:0311-_uP_bY_mUSLEm.mp3'), ('s04-pitch+1', 'high', 'e:I4:- ال عمران _تسجيلات نادرة_الشيخ عبد البا')]
+
+copies = line through the exact place only
+  level        right cards  wrong (present)  wrong (hidden, 704 runs)  precision
+  confirmed        736            4               48             93.4 %
+  high              16            1               10             59.3 %
+  possible           9            4               19             28.1 %
+  clips with no card (original present): 22
+  wrong cards at confirmed/high in hidden runs: [('s02-len120', 'confirmed', 'e:X5:552-1-5 النجم 31-62 والقمر1-17  04.07.19'), ('s05-phone', 'confirmed', 'e:N2:390.mp3'), ('s08-intro_music3', 'confirmed', 'e:C:0354-2_up_by_muslem.mp3'), ('s06-video3', 'confirmed', 'e:R:304--اذاعة مصر الخمسينات النصف ساعة   -ال'), ('s14-video3', 'confirmed', 'e:A:415.mp3'), ('s02-video_mp4', 'confirmed', 'e:X5:552-1-5 النجم 31-62 والقمر1-17  04.07.19'), ('s05-tempo0.8', 'high', 'e:A:415.mp3'), ('s05-intro_silence3', 'confirmed', 'e:A:415.mp3'), ('s02-speed1.1', 'confirmed', 'e:X5:552-1-5 النجم 31-62 والقمر1-17  04.07.19'), ('s03-len44', 'confirmed', 'e:E:المائدة والتكوير -المسجد الشافعي -يوم الج')]
