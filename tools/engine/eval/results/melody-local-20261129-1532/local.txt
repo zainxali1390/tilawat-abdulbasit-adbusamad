@@ -1,0 +1,68 @@
+hidden  s00-tempo1.1         e:B:1 لقمان 8-22 مبتورة اولها-   16/22 on one line, k 0.9638, clip at 537.5 (search said 536.4) AGREES
+hidden  s02-len120           e:X5:552-1-5 النجم 31-62 والقمر1 6/26 on one line, k 1.0236, clip at 86.5 (search said 104.5) 
+hidden  s04-intro_music3     e:X1:74-3-1 ال عمران 189- 200 -  5/24 on one line, k 1.0108, clip at 1000.9 (search said 1000.9) AGREES
+hidden  s05-phone            e:N2:390.mp3                     0/19 on one line, k null, clip at null (search said 601.4) 
+hidden  s06-pitch+1          e:I33:009-21-183-103.mp3         20/25 on one line, k 1.0317, clip at 1448.2 (search said 1448) AGREES
+hidden  s06-noise10          e:N1:083.mp3                     14/25 on one line, k 1.0317, clip at 1263.8 (search said 1263.8) AGREES
+hidden  s08-clean20          e:A:736.mp3                      12/22 on one line, k 0.9729, clip at 1249.8 (search said 1251) AGREES
+hidden  s08-intro_music3     e:C:0354-2_up_by_muslem.mp3      3/22 on one line, k 0.9894, clip at 1117.1 (search said 1370.6) 
+hidden  s10-len120           e:I9:042--1978--.mp3             9/28 on one line, k 1.0358, clip at 889.6 (search said 890.3) AGREES
+hidden  s12-clean20          e:C:0681-2_up_by_muslem.mp3      17/17 on one line, k 0.9883, clip at 1161.7 (search said 1161.9) AGREES
+hidden  s13-phone            e:N2:428.mp3                     18/20 on one line, k 1.03, clip at 424.9 (search said 425) AGREES
+hidden  s02-video3           e:I33:009-21-183-103.mp3         0/22 on one line, k null, clip at null (search said 35.6) 
+hidden  s02-video3           e:I33:009-21-183-103.mp3         0/27 on one line, k null, clip at null (search said 35.6) 
+hidden  s06-video3           e:R:304--اذاعة مصر الخمسينات الن 0/22 on one line, k null, clip at null (search said 887.3) 
+hidden  s06-video3           e:R:304--اذاعة مصر الخمسينات الن 17/25 on one line, k 0.9758, clip at 872.3 (search said 887.3) 
+hidden  s06-video3           e:R:304--اذاعة مصر الخمسينات الن 1/27 on one line, k 0.95, clip at 795.4 (search said 887.3) 
+hidden  s11-distort          e:A:231.mp3                      11/21 on one line, k 1.0106, clip at 274 (search said 274) AGREES
+hidden  s14-video3           e:A:415.mp3                      0/21 on one line, k null, clip at null (search said 603.3) 
+hidden  s14-video3           e:A:415.mp3                      13/22 on one line, k 1.0078, clip at 607.8 (search said 603.3) 
+hidden  s14-video3           e:A:415.mp3                      1/23 on one line, k 1.0172, clip at 243.2 (search said 603.3) 
+hidden  s06-speed0.9         e:C:0141-3_up_by_muslem.mp3      17/24 on one line, k 1.0333, clip at 1262.3 (search said 1262.3) AGREES
+hidden  s03-len44            e:E:المائدة والتكوير -المسجد الش 2/20 on one line, k 1.02, clip at 2485.3 (search said 2407.7) 
+hidden  s03-join2_diff       e:A:415.mp3                      1/24 on one line, k 1.1458, clip at 761.8 (search said 476.6) 
+hidden  s07-join2_diff       e:C:0879-2_up_by_muslem.mp3      0/19 on one line, k null, clip at null (search said 1125.9) 
+hidden  s07-join2_diff       e:C:0879-2_up_by_muslem.mp3      16/22 on one line, k 1, clip at 1126.2 (search said 1125.9) AGREES
+hidden  s15-join2_diff       e:C:0064-23_up_by_muslem.mp3     1/24 on one line, k 0.8528, clip at 409.9 (search said 1091.8) 
+hidden  s15-join2_diff       e:C:0064-23_up_by_muslem.mp3     11/20 on one line, k 0.993, clip at 1092.2 (search said 1091.8) AGREES
+hidden  s03-video3           e:A:415.mp3                      1/23 on one line, k 0.9725, clip at 724.4 (search said 1431.5) 
+hidden  s06-join2_same       e:C:0151-_up_by_muslem.mp3       17/23 on one line, k 1.03, clip at 1434.3 (search said 1434.4) AGREES
+hidden  s09-tempo1.25        e:X4:418-1-4 القصص 5-27 مبتورة - 0/21 on one line, k null, clip at null (search said 502.4) 
+hidden  s11-video3           e:R:304--اذاعة مصر الخمسينات الن 1/24 on one line, k 1.0025, clip at 222 (search said 1566.7) 
+hidden  s11-video3           e:R:304--اذاعة مصر الخمسينات الن 0/20 on one line, k null, clip at null (search said 1566.7) 
+hidden  s04-intro_noise3     e:I4:- ال عمران _تسجيلات نادرة_ا 1/23 on one line, k 1.0367, clip at 1400.5 (search said 1400.7) AGREES
+hidden  s04-intro_noise3     e:C:0055-2_up_by_muslem.mp3      4/23 on one line, k 1.038, clip at 1400.7 (search said 1148.7) 
+hidden  s08-speed0.9         e:X1:157-2-1 التوبة 18-29 الطارق 0/20 on one line, k null, clip at null (search said 2036.3) 
+hidden  s04-video_mov        e:C:0047-4_up_by_muslem.mp3      1/20 on one line, k 0.9559, clip at 189 (search said 184.2) 
+hidden  s05-join2_diff       e:R:304--اذاعة مصر الخمسينات الن 0/20 on one line, k null, clip at null (search said 1450.1) 
+hidden  s08-speed1.1         e:A:737.mp3                      10/22 on one line, k 0.978, clip at 347 (search said 346.7) AGREES
+hidden  s09-pitch+1          e:X5:610-7-4 الواقعة1-96 والطارق 5/18 on one line, k 0.9133, clip at 320.6 (search said 320.7) AGREES
+hidden  s05-video3           e:C:0682-3_up_by_muslem.mp3      0/22 on one line, k null, clip at null (search said 430.3) 
+hidden  s05-video3           e:C:0682-3_up_by_muslem.mp3      24/25 on one line, k 0.9983, clip at 430.3 (search said 430.3) AGREES
+hidden  s05-video3           e:C:0682-3_up_by_muslem.mp3      0/27 on one line, k null, clip at null (search said 430.3) 
+hidden  s09-video3           e:C:0512-_up_by_muslem.mp3       0/20 on one line, k null, clip at null (search said 657.5) 
+hidden  s09-video3           e:C:0512-_up_by_muslem.mp3       0/25 on one line, k null, clip at null (search said 657.5) 
+hidden  s09-video3           e:C:0512-_up_by_muslem.mp3       25/25 on one line, k 0.9983, clip at 657.2 (search said 657.5) AGREES
+hidden  s11-aac32            e:K:28 %D8%A7%D9%84%D8%B5%D8%A7% 0/23 on one line, k null, clip at null (search said 471.9) 
+hidden  s13-video3           e:N2:428.mp3                     1/20 on one line, k 1.0646, clip at 41.6 (search said 1344.6) 
+hidden  s13-video3           e:N2:428.mp3                     0/24 on one line, k null, clip at null (search said 1344.6) 
+hidden  s13-video3           e:X1:157-2-1 التوبة 18-29 الطارق 1/25 on one line, k 0.92, clip at 122 (search said 1370.4) 
+hidden  s13-video3           e:X1:157-2-1 التوبة 18-29 الطارق 0/20 on one line, k null, clip at null (search said 1370.4) 
+hidden  s08-join3_same       e:A:392.mp3                      4/18 on one line, k 0.9383, clip at 382.3 (search said 382.2) AGREES
+hidden  s08-len44            e:I21:2-9-1-18-29-.mp3           11/26 on one line, k 1.0817, clip at 2399 (search said 2398.9) AGREES
+hidden  s08-join2_diff       e:A:736.mp3                      0/22 on one line, k null, clip at null (search said 1969) 
+hidden  s08-join2_diff       e:R:304--اذاعة مصر الخمسينات الن 0/20 on one line, k null, clip at null (search said 523.4) 
+hidden  s12-reverb_large     e:C:0311-_uP_bY_mUSLEm.mp3       1/22 on one line, k 1.0969, clip at 149.7 (search said 1471.8) 
+hidden  s00-video3           e:C:0512-_up_by_muslem.mp3       1/26 on one line, k 0.92, clip at 351.3 (search said 1272.8) 
+hidden  s00-video3           e:C:0512-_up_by_muslem.mp3       0/26 on one line, k null, clip at null (search said 1272.8) 
+hidden  s00-video3           e:N2:428.mp3                     1/26 on one line, k 1.0832, clip at 615.3 (search said 122.6) 
+hidden  s00-video3           e:N2:428.mp3                     0/23 on one line, k null, clip at null (search said 122.6) 
+hidden  s05-pitch-4          e:X1:129-5-1 الانعام 72-88 في ال 0/18 on one line, k null, clip at null (search said 1482.5) 
+hidden  s08-video3           e:C:0879-2_up_by_muslem.mp3      0/27 on one line, k null, clip at null (search said 80.6) 
+hidden  s08-video3           e:C:0879-2_up_by_muslem.mp3      0/27 on one line, k null, clip at null (search said 80.6) 
+control control              e:C:0729-_up_by_muslem.mp3       1/24 on one line, k 1.101, clip at 625.7 (search said null) 
+control control              e:I1:almsjed-alaqsa (90).mp3     0/22 on one line, k null, clip at null (search said null) 
+control control              e:A:284.mp3                      1/23 on one line, k 0.9467, clip at 377.4 (search said null) 
+control control              e:X5:565-2-1 القمر49-55 والرحمن  0/23 on one line, k null, clip at null (search said null) 
+control control              e:A:279.mp3                      0/21 on one line, k null, clip at null (search said null) 
+control control              e:X5:568-4-1 القمر 49-55 الرحمن  0/20 on one line, k null, clip at null (search said null) 
