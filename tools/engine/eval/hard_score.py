@@ -1,18 +1,26 @@
 """Score the hard-edit set (make_hard.py) from run_finder.js output: per edit, how many clips the app found (the right
 recording or a known copy, at Confirmed / High / Possible, with the clip's start placed within 1 s: the card's start minus its clipA, so a clip that opens on a pause counts), and the wrong cards.
     python3 hard_score.py OUT.jsonl [OUT2.jsonl ...]        (several files: shards of one run)
-    python3 hard_score.py --compare BEFORE.jsonl AFTER.jsonl  (per edit, before → after)"""
+    python3 hard_score.py --compare BEFORE.jsonl AFTER.jsonl  (per edit, before → after)
+    --copies FILE (repeatable): copies found by hard_copies.mjs count as right (keyed by clip name, both runs)"""
 import json, sys
 from collections import defaultdict, OrderedDict
 
 LV = ('confirmed', 'high', 'possible')
 
 
+COPIES = {}   # --copies FILE (hard_copies.mjs): {clip name: [codes shown to hold the same audio]}
+
+
 def load(files):
-    R = []
+    """one line per clip and run (a shard restarted after a page error can repeat a clip: the last line counts)"""
+    R = {}
     for f in files:
-        R += [json.loads(l) for l in open(f) if l.strip()]
-    return R
+        for l in open(f):
+            if l.strip():
+                r = json.loads(l)
+                R[(r['name'], r['hide'])] = r
+    return list(R.values())
 
 
 def score(R):
@@ -21,7 +29,7 @@ def score(R):
         v = r['variant'] + (' (hidden)' if r['hide'] else '')
         t = T.setdefault(v, defaultdict(int))
         t['n'] += 1
-        ok = {r['code'], *(r.get('copies') or [])}
+        ok = {r['code'], *(r.get('copies') or []), *COPIES.get(r['name'], [])}
         at, k = r['segments'][0]['at'], r['segments'][0].get('rate', 1)
         cards = [c for c in r.get('list') or [] if c.get('level') in LV]
         right = [c for c in cards if c['code'] in ok and c.get('start') is not None and abs(c['start'] - (c.get('clipA') or 0) * k - at) <= 1.0]
@@ -40,6 +48,11 @@ def row(t):
                                                           t['wrong_confirmed'], t['wrong_high'], t['wrong_possible'], t['ms'] / max(1, t['n']) / 1000)
 
 
+while '--copies' in sys.argv:
+    i = sys.argv.index('--copies')
+    for k, v in json.load(open(sys.argv[i + 1])).items():
+        COPIES.setdefault(k, []).extend(v)
+    del sys.argv[i:i + 2]
 H = 'edit                    n  conf high poss  found   wrong c/h/p  secs'
 if sys.argv[1] == '--compare':
     A, B = score(load([sys.argv[2]])), score(load([sys.argv[3]]))
