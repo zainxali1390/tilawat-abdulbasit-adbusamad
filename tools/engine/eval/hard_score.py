@@ -1,0 +1,63 @@
+"""Score the hard-edit set (make_hard.py) from run_finder.js output: per edit, how many clips the app found (the right
+recording or a known copy, at Confirmed / High / Possible, with the clip's start placed within 1 s: the card's start minus its clipA, so a clip that opens on a pause counts), and the wrong cards.
+    python3 hard_score.py OUT.jsonl [OUT2.jsonl ...]        (several files: shards of one run)
+    python3 hard_score.py --compare BEFORE.jsonl AFTER.jsonl  (per edit, before → after)"""
+import json, sys
+from collections import defaultdict, OrderedDict
+
+LV = ('confirmed', 'high', 'possible')
+
+
+def load(files):
+    R = []
+    for f in files:
+        R += [json.loads(l) for l in open(f) if l.strip()]
+    return R
+
+
+def score(R):
+    T = OrderedDict()
+    for r in sorted(R, key=lambda r: r['name']):
+        v = r['variant'] + (' (hidden)' if r['hide'] else '')
+        t = T.setdefault(v, defaultdict(int))
+        t['n'] += 1
+        ok = {r['code'], *(r.get('copies') or [])}
+        at, k = r['segments'][0]['at'], r['segments'][0].get('rate', 1)
+        cards = [c for c in r.get('list') or [] if c.get('level') in LV]
+        right = [c for c in cards if c['code'] in ok and c.get('start') is not None and abs(c['start'] - (c.get('clipA') or 0) * k - at) <= 1.0]
+        if right:
+            best = min(LV.index(c['level']) for c in right)
+            t[LV[best]] += 1
+        for c in cards:
+            if c['code'] not in ok:
+                t['wrong_' + c['level']] += 1
+        t['ms'] += r.get('ms', 0)
+    return T
+
+
+def row(t):
+    return '%3d  %4d %4d %4d   %4d   %3d/%3d/%3d  %5.1f' % (t['n'], t['confirmed'], t['high'], t['possible'], t['confirmed'] + t['high'] + t['possible'],
+                                                          t['wrong_confirmed'], t['wrong_high'], t['wrong_possible'], t['ms'] / max(1, t['n']) / 1000)
+
+
+H = 'edit                    n  conf high poss  found   wrong c/h/p  secs'
+if sys.argv[1] == '--compare':
+    A, B = score(load([sys.argv[2]])), score(load([sys.argv[3]]))
+    print('edit                  n   found before -> after   (confirmed before -> after)   wrong c/h before -> after')
+    tot = defaultdict(int)
+    for v in B:
+        a, b = A.get(v, defaultdict(int)), B[v]
+        fa, fb = sum(a[l] for l in LV), sum(b[l] for l in LV)
+        tot['fa'] += fa; tot['fb'] += fb; tot['ca'] += a['confirmed']; tot['cb'] += b['confirmed']; tot['n'] += b['n']
+        print('%-20s %3d   %3d -> %3d            (%3d -> %3d)              %d/%d -> %d/%d' % (v, b['n'], fa, fb, a['confirmed'], b['confirmed'],
+              a['wrong_confirmed'], a['wrong_high'], b['wrong_confirmed'], b['wrong_high']))
+    print('%-20s %3d   %3d -> %3d            (%3d -> %3d)' % ('ALL', tot['n'], tot['fa'], tot['fb'], tot['ca'], tot['cb']))
+else:
+    T = score(load(sys.argv[1:]))
+    print(H)
+    tot = defaultdict(int)
+    for v, t in T.items():
+        print('%-20s %s' % (v, row(t)))
+        for k, x in t.items():
+            tot[k] += x
+    print('%-20s %s' % ('ALL', row(tot)))

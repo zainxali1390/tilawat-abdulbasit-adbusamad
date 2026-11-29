@@ -56,6 +56,45 @@ function landmarks(pk,fan){
   return out;
 }
 function fingerprint(x,density){return landmarks(peaks(spectrogram(x),density[0]),density[1])}
+/* echo and reverb removal (a clip with added echo, or played in a hall): in each frequency band, the level a decaying
+   echo of the last 4-25 frames (0.13-0.8 s) would leave is taken off, so the direct sound's peaks stand out again. Used
+   only for an extra search when the plain one finds nothing: on clean clips it loses landmarks (measured on 10 clips:
+   matching points 744 -> 500 clean, 113 -> 175 strong echo, 48 -> 56 hall; docs/RECOGNITION-EDITS.md) */
+const DR={a:4,b:25,dec:10,beta:0.6,fl:0.2};
+function dereverb(S){
+  const {T,L}=S,M=new Float32Array(L.length),out=new Float32Array(L.length),g=[];
+  for(let i=0;i<L.length;i++)M[i]=Math.exp(L[i]);
+  for(let tau=DR.a;tau<=DR.b;tau++)g.push(Math.exp(-(tau-DR.a)/DR.dec));
+  for(let t=0;t<T;t++)for(let f=0;f<NB;f++){let r=0;
+    for(let tau=DR.a;tau<=DR.b&&tau<=t;tau++){const v=M[(t-tau)*NB+f]*g[tau-DR.a];if(v>r)r=v}
+    const m=M[t*NB+f];out[t*NB+f]=Math.log(Math.max(m-DR.beta*r,DR.fl*m)+1e-3)}
+  return {T,L:out};
+}
+/* the clip's usable band, in bins 0..NB: where the mean level is within 3 (natural log units, ~26 dB) of the loudest
+   bins. A low bit rate or a phone cuts the top of the band; whitening then turns the empty bins' faint noise into peaks
+   that use up the per-second budget and match nothing */
+function band(S){
+  const {T,L}=S,mean=new Float64Array(NB);if(!T)return [0,NB];
+  for(let t=0;t<T;t++)for(let f=0;f<NB;f++)mean[f]+=L[t*NB+f]/T;
+  const top=Float64Array.from(mean).sort().reverse()[Math.floor(NB*0.1)];let lo=0,hi=NB;
+  while(lo<NB&&mean[lo]<top-3)lo++;while(hi>lo&&mean[hi-1]<top-3)hi--;return [lo,hi];
+}
+/* peaks only inside the clip's band (an extra search for band-limited clips: measured on 10 clips at 8 kbit/s, matching
+   points 92 -> 147; on clean clips it can lose points, as the index keeps the empty band's own noise) */
+function fingerprintBand(x,density){
+  const S=spectrogram(x),[lo,hi]=band(S),L=Float32Array.from(S.L);
+  for(let t=0;t<S.T;t++)for(let f=0;f<NB;f++)if(f<lo||f>=hi)L[t*NB+f]=-7;
+  return landmarks(peaks({T:S.T,L},density[0]).filter(p=>p[1]>=lo&&p[1]<hi),density[1]);
+}
+/* the same with the echo removed; semis / k as in fingerprintShift (0 and 1: no pitch or speed change) */
+function fingerprintDerev(x,density,semis,k){
+  const pk=peaks(dereverb(spectrogram(x,semis||0)),density[0]);
+  if(!k||k===1)return landmarks(pk,density[1]);
+  const seen=new Set(),out=[];
+  for(const [t,f,v] of pk){const t2=Math.round(t*k),key=t2*256+f;if(seen.has(key))continue;seen.add(key);out.push([t2,f,v])}
+  out.sort((a,b)=>a[0]-b[0]||a[1]-b[1]);
+  return landmarks(out,density[1]);
+}
 /* resample by a factor (for clips that were sped up or slowed down) — linear interpolation */
 function resample(x,factor){const n=Math.floor(x.length/factor),y=new Float32Array(n);for(let i=0;i<n;i++){const p=i*factor,a=Math.floor(p),f=p-a;y[i]=(x[a]||0)*(1-f)+(x[a+1]||0)*f}return y}
 /* a clip sped up or slowed down WITHOUT changing the pitch (what most video apps do): the peaks keep their
@@ -76,5 +115,5 @@ function fingerprintShift(x,density,semis,k){
   out.sort((a,b)=>a[0]-b[0]||a[1]-b[1]);
   return landmarks(out,density[1]);
 }
-G.FPRINT={FP,spectrogram,peaks,landmarks,fingerprint,fingerprintTempo,fingerprintShift,resample,QUERY:[10,4],INDEX:[6,3]};
+G.FPRINT={FP,spectrogram,peaks,landmarks,fingerprint,fingerprintTempo,fingerprintShift,fingerprintDerev,dereverb,fingerprintBand,band,resample,QUERY:[10,4],INDEX:[6,3]};
 })(typeof window!=="undefined"?window:globalThis);

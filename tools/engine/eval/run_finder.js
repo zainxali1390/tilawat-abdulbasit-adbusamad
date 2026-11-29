@@ -1,6 +1,6 @@
 // Baseline / regression runner: every clip of cases.json through the app's real "Find a recitation" (js/finder.js as it is),
 // twice: with the original in the library, and with the original and its copies hidden (anything confirmed then is false).
-//   node run_finder.js SETDIR OUT.jsonl        env PART, OF (shard), HIDE=0 to skip the hidden runs
+//   node run_finder.js SETDIR OUT.jsonl        env PART, OF (shard), HIDE=0 to skip the hidden runs, HIDE=only for only them
 const {chromium}=require('playwright');const fs=require('fs');const path=require('path');
 const DIR=process.argv[2],OUT=process.argv[3],PART=+(process.env.PART||0),OF=+(process.env.OF||1);
 const cases=JSON.parse(fs.readFileSync(path.join(DIR,'cases.json'))).filter((c,i)=>i%OF===PART);
@@ -15,7 +15,7 @@ const cases=JSON.parse(fs.readFileSync(path.join(DIR,'cases.json'))).filter((c,i
  await p.goto('http://localhost:8765/#finder');await p.waitForTimeout(1500);
  const man=await p.evaluate(async()=>(await finderManifest()).recs.map(r=>r[0]));
  fs.writeFileSync(OUT,'');
- for(const c of cases)for(const hide of (process.env.HIDE==='0'?[false]:[false,true])){
+ for(const c of cases)for(const hide of (process.env.HIDE==='0'?[false]:process.env.HIDE==='only'?[true]:[false,true])){
   const ex=hide?[c.code,...c.copies].map(x=>man.indexOf(x)).filter(i=>i>=0):[];
   await p.evaluate(ex=>{FINDER.exclude=ex.length?new Set(ex):null;try{localStorage.removeItem('abq-fcache')}catch(e){}},ex);
   const t0=Date.now();let res;
