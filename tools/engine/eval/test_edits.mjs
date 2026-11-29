@@ -56,21 +56,6 @@ else {
   }
   ok(tot.derevE > 1.15 * tot.plainE, `strong echo (real recitation, 5 clips): echo removal gives more matching points (${tot.plainE} -> ${tot.derevE})`);
   ok(tot.derevH >= tot.plainH, `hall reverb (real recitation): echo removal does not lose points (${tot.plainH} -> ${tot.derevH})`);
-  /* band-limited (a very low bit rate keeps ~2 kHz): the band is found, and peaks only inside it match better. A clean
-     low-pass (no codec) gains nothing (188 -> 186 points on these clips): the gain comes from the codec's junk in the empty band */
-  { let pl = 0, bd = 0, hiAll = [];
-    for (const t0 of [60, 140, 220, 300, 380]) {
-      const seg = all.subarray(t0 * SR, (t0 + 26) * SR), ix = F.fingerprint(seg, F.INDEX);
-      /* through a real 8 kbit/s MP3 encoder (what an over-compressed share does): the codec leaves faint junk in the empty band */
-      const enc = spawnSync('ffmpeg', ['-loglevel', 'error', '-ss', String(t0 + 3), '-t', '20', '-i', REAL, '-ac', '1', '-ar', '8000', '-c:a', 'libmp3lame', '-b:a', '8k', '-f', 'mp3', '-'], {maxBuffer: 1 << 26});
-      const back = spawnSync('ffmpeg', ['-loglevel', 'error', '-i', '-', '-ac', '1', '-ar', String(SR), '-f', 'f32le', '-'], {input: enc.stdout, maxBuffer: 1 << 26});
-      const y = new Float32Array(back.stdout.buffer, back.stdout.byteOffset, back.stdout.length >> 2);
-      hiAll.push(F.band(F.spectrogram(y))[1]); pl += score(F.fingerprint(y, F.QUERY), ix); bd += score(F.fingerprintBand(y, F.QUERY), ix);
-    }
-    ok(hiAll.every(h => h < 180), `band-limited clips are detected (top of band at bins ${hiAll.join(', ')} < 180)`);
-    ok(bd >= pl, `band-limited (real recitation, 5 clips): peaks inside the band match at least as well (${pl} -> ${bd})`);
-    const hiClean = F.band(F.spectrogram(all.subarray(60 * SR, 80 * SR)))[1];
-    ok(hiClean >= 180, `a full-band clip is not taken for band-limited (top at bin ${hiClean})`); }
   ok(tot.cleanD > 0.4 * tot.clean, `clean clips with echo removal still match (${tot.cleanD} of ${tot.clean}); it is only an extra search`);
 }
 
@@ -86,7 +71,6 @@ for (const s of [5, 6, 8, -6]) {
 const src = fs.readFileSync(path.join(ROOT, 'js/finder.js'), 'utf8');
 ok(/\["p",8\]/.test(src) && /\["p",-8\]/.test(src) && /\["r",1\/1\.5\]/.test(src), 'the finder tries pitch ±5…±8 and speed ×1.33/×1.5');
 ok(/tries\.unshift\(\["e",/.test(src), 'the finder tries an echo-removed search early');
-ok(/tries\.unshift\(\["b",0\]\)/.test(src) && /fBandNote:"صوت/.test(src), 'the finder tries a band-limited search for band-limited clips (note in English and Arabic)');
 ok(/finderGuide\(blob\)/.test(src), 'the finder tries the melody-guided pitch/speed search first');
 ok(/fEchoNote:"Found after/.test(src) && /fEchoNote:"وُجد/.test(src), 'the echo note exists in English and Arabic');
 console.log(fails ? fails + ' FAILED' : 'all passed'); process.exit(fails ? 1 : 0);

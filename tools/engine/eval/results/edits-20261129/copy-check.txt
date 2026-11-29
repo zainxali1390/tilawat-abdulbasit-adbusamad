@@ -1,0 +1,109 @@
+h01-chipmunk1.5        possible  e:C:0939-21-35_up_by_muslem.mp3          melody 0.63 at 710.9 card 700.8 not shown to be a copy
+h03-clean              high      e:C:0604-2_up_by_muslem.mp3              melody 0.79 at 151.1 card 151.1 COPY
+h03-quiet_noisy        high      e:C:0604-2_up_by_muslem.mp3              melody 0.79 at 151.1 card 151.1 COPY
+h04-clean              confirmed e:X1:169-1-2 هود 112- 122 الانفطار الضحي melody 0.86 at 857.6 card 857.6 COPY
+h04-quiet_noisy        confirmed e:X1:169-1-2 هود 112- 122 الانفطار الضحي melody 0.86 at 857.6 card 857.7 COPY
+h05-clean              confirmed e:X6:709-7-2 الانفطار 1-19 من احد دول اس melody 0.79 at 239.1 card 239.1 COPY
+h05-quiet_noisy        confirmed e:X6:709-7-2 الانفطار 1-19 من احد دول اس melody 0.85 at 239.1 card 239.1 COPY
+h05-lowbit8k           confirmed e:X6:709-7-2 الانفطار 1-19 من احد دول اس melody 0.79 at 239.1 card 239.1 COPY
+h05-echo_strong        confirmed e:X6:709-7-2 الانفطار 1-19 من احد دول اس melody 0.77 at 239.1 card 239.2 COPY
+h05-pitch+5            confirmed e:X6:709-7-2 الانفطار 1-19 من احد دول اس melody 0.79 at 239.1 card 239.1 COPY
+h05-pitch+5            confirmed e:X6:709-7-2 الانفطار 1-19 من احد دول اس melody 0.79 at 239.1 card 239.1 COPY
+h05-pitch-5            confirmed e:X6:709-7-2 الانفطار 1-19 من احد دول اس melody 0.79 at 239.1 card 239.1 COPY
+h05-chipmunk1.5        confirmed e:X6:709-7-2 الانفطار 1-19 من احد دول اس melody 0.68 at 239.1 card 239.1 not shown to be a copy
+h09-clean              confirmed e:X3:386-1-5  الفرقان 61-77 البلد والشمس melody 0.84 at 723.3 card 723.2 COPY
+h09-quiet_noisy        high      e:X3:386-1-5  الفرقان 61-77 البلد والشمس melody 0.84 at 723.3 card 723.3 COPY
+h09-quiet_noisy        high      e:X3:386-1-5  الفرقان 61-77 البلد والشمس melody 0.84 at 723.3 card 723.3 COPY
+h10-clean              confirmed e:X2:288-1-1 الكهف  30-45 والبلد الشافعي melody 0.58 at 237.0 card 241.3 not shown to be a copy
+h10-quiet_noisy        confirmed e:X2:288-1-1 الكهف  30-45 والبلد الشافعي melody 0.58 at 237.0 card 241.3 not shown to be a copy
+h11-lowbit8k           possible  e:C:0616-_up_by_muslem.mp3               melody 0.87 at 356.1 card 365.7 not shown to be a copy
+h12-clean              confirmed e:X6:723-5-1 الفجر البلد الضحى والشرح ال melody 0.90 at 743.9 card 743.9 COPY
+h12-quiet_noisy        confirmed e:A:246.mp3                              melody 0.85 at 643.5 card 643.5 COPY
+h12-lowbit8k           confirmed e:X6:723-5-1 الفجر البلد الضحى والشرح ال melody 0.90 at 743.9 card 743.9 COPY
+h12-echo_strong        possible  e:X6:723-5-1 الفجر البلد الضحى والشرح ال melody 0.91 at 743.9 card 743.3 COPY
+h12-pitch+5            confirmed e:X6:723-5-1 الفجر البلد الضحى والشرح ال melody 0.90 at 743.9 card 743.9 COPY
+h12-pitch-5            high      e:X6:723-5-1 الفجر البلد الضحى والشرح ال melody 0.90 at 743.9 card 743.9 COPY
+h14-clean              confirmed e:C:0025--_-_uP_bY_mUSLEm.mp3            melody 0.90 at 113.5 card 113.5 COPY
+h14-quiet_noisy        confirmed e:C:0025--_-_uP_bY_mUSLEm.mp3            melody 0.92 at 113.8 card 113.8 COPY
+h14-lowbit8k           confirmed e:C:0025--_-_uP_bY_mUSLEm.mp3            melody 0.89 at 148.8 card 148.8 COPY
+h14-pitch+5            confirmed e:C:0025--_-_uP_bY_mUSLEm.mp3            melody 0.90 at 113.5 card 113.5 COPY
+h14-pitch-5            confirmed e:C:0025--_-_uP_bY_mUSLEm.mp3            melody 0.90 at 113.5 card 113.5 COPY
+h01-quiet30            possible  e:A:248.mp3                              melody 0.74 at 950.2 card 952.4 not shown to be a copy
+h02-quiet30            confirmed e:X5:609-7-3 الواقعة1-96 والضحى والشرح - melody 0.78 at 1392.8 card 1392.8 COPY
+h03-quiet30            high      e:C:0604-2_up_by_muslem.mp3              melody 0.79 at 151.1 card 151.1 COPY
+h03-noise0             possible  e:X6:645-1-2  الصف 1-14 الحاقة1-18 الازه melody 0.73 at 162.2 card 162.3 COPY
+h03-noise0             possible  e:X6:645-1-2  الصف 1-14 الحاقة1-18 الازه melody 0.73 at 162.2 card 162.3 COPY
+h03-clipping           possible  e:C:0604-2_up_by_muslem.mp3              melody 0.79 at 151.1 card 151.1 COPY
+h04-quiet30            confirmed e:X1:169-1-2 هود 112- 122 الانفطار الضحي melody 0.86 at 857.6 card 857.7 COPY
+h04-noise0             confirmed e:X1:169-1-2 هود 112- 122 الانفطار الضحي melody 0.84 at 857.6 card 857.7 COPY
+h04-clipping           confirmed e:X1:169-1-2 هود 112- 122 الانفطار الضحي melody 0.84 at 857.6 card 857.7 COPY
+h04-hall               high      e:X1:169-1-2 هود 112- 122 الانفطار الضحي melody 0.86 at 857.6 card 857.5 COPY
+h04-hall               high      e:X1:169-1-2 هود 112- 122 الانفطار الضحي melody 0.86 at 857.6 card 857.5 COPY
+h05-quiet30            confirmed e:X6:709-7-2 الانفطار 1-19 من احد دول اس melody 0.79 at 239.1 card 239.1 COPY
+h05-noise0             possible  e:X6:709-7-2 الانفطار 1-19 من احد دول اس melody 0.00 at undefined card 238.9 not shown to be a copy
+h05-noise0             possible  e:X6:709-7-2 الانفطار 1-19 من احد دول اس melody 0.85 at 239.1 card 238.9 COPY
+h05-clipping           confirmed e:X6:709-7-2 الانفطار 1-19 من احد دول اس melody 0.79 at 239.1 card 239.1 COPY
+h05-hall               confirmed e:X6:709-7-2 الانفطار 1-19 من احد دول اس melody 0.85 at 239.1 card 239.1 COPY
+h05-pitch+6            confirmed e:X6:709-7-2 الانفطار 1-19 من احد دول اس melody 0.79 at 239.1 card 239.1 COPY
+h05-pitch+6            confirmed e:X6:709-7-2 الانفطار 1-19 من احد دول اس melody 0.79 at 239.1 card 239.1 COPY
+h05-pitch-6            confirmed e:X6:709-7-2 الانفطار 1-19 من احد دول اس melody 0.79 at 239.1 card 239.1 COPY
+h05-mix_echo_pitch     confirmed e:X6:709-7-2 الانفطار 1-19 من احد دول اس melody 0.77 at 239.1 card 239.1 COPY
+h05-mix_echo_pitch     confirmed e:X6:709-7-2 الانفطار 1-19 من احد دول اس melody 0.77 at 239.1 card 239.1 COPY
+h06-noise0             high      e:C:1108-_up_by_muslem.mp3               melody 0.77 at 167.3 card 167.2 COPY
+h06-noise0             confirmed e:C:1108-_up_by_muslem.mp3               melody 0.77 at 167.3 card 166.8 not shown to be a copy
+h09-quiet30            confirmed e:X3:386-1-5  الفرقان 61-77 البلد والشمس melody 0.84 at 723.3 card 723.2 COPY
+h09-noise0             confirmed e:X3:386-1-5  الفرقان 61-77 البلد والشمس melody 0.84 at 723.3 card 723.2 COPY
+h09-noise0             confirmed e:X3:386-1-5  الفرقان 61-77 البلد والشمس melody 0.84 at 723.3 card 723.2 COPY
+h09-clipping           confirmed e:X3:386-1-5  الفرقان 61-77 البلد والشمس melody 0.84 at 723.3 card 723.2 COPY
+h09-clipping           confirmed e:X3:386-1-5  الفرقان 61-77 البلد والشمس melody 0.84 at 723.3 card 723.2 COPY
+h10-quiet30            confirmed e:X2:288-1-1 الكهف  30-45 والبلد الشافعي melody 0.58 at 237.0 card 241.3 not shown to be a copy
+h10-clipping           confirmed e:X2:288-1-1 الكهف  30-45 والبلد الشافعي melody 0.49 at 237.0 card 241.3 not shown to be a copy
+h12-quiet30            confirmed e:X6:723-5-1 الفجر البلد الضحى والشرح ال melody 0.90 at 743.9 card 743.9 COPY
+h12-noise0             high      e:X6:723-5-1 الفجر البلد الضحى والشرح ال melody 0.90 at 743.9 card 743.9 COPY
+h12-clipping           confirmed e:X6:723-5-1 الفجر البلد الضحى والشرح ال melody 0.90 at 743.9 card 743.8 COPY
+h12-hall               confirmed e:X6:723-5-1 الفجر البلد الضحى والشرح ال melody 0.90 at 743.9 card 743.8 COPY
+h12-pitch+6            confirmed e:X6:723-5-1 الفجر البلد الضحى والشرح ال melody 0.90 at 743.9 card 743.9 COPY
+h12-pitch-6            confirmed e:X6:723-5-1 الفجر البلد الضحى والشرح ال melody 0.90 at 743.9 card 743.8 COPY
+h14-quiet30            confirmed e:C:0025--_-_uP_bY_mUSLEm.mp3            melody 0.90 at 113.5 card 113.5 COPY
+h14-clipping           confirmed e:I4:جزء نادر من الرحمن_تسجيلات نادرة_ال melody 0.89 at 145.6 card 145.5 COPY
+h14-pitch+6            high      e:C:0025--_-_uP_bY_mUSLEm.mp3            melody 0.91 at 108.5 card 108.5 COPY
+h14-pitch-6            confirmed e:C:0025--_-_uP_bY_mUSLEm.mp3            melody 0.90 at 148.8 card 148.8 COPY
+h01-chipmunk1.3        confirmed e:X4:450-3-1 الاحزاب 21-38 من الاقصى 196 melody 0.71 at 1451.5 card 1451.9 COPY
+h01-chipmunk1.3        confirmed e:X4:450-3-1 الاحزاب 21-38 من الاقصى 196 melody 0.71 at 1451.5 card 1451.9 COPY
+h02-quiet45            confirmed e:X5:609-7-3 الواقعة1-96 والضحى والشرح - melody 0.78 at 1392.8 card 1392.8 COPY
+h02-hum_noise          confirmed e:C:1111-_up_by_muslem.mp3               melody 0.84 at 450.8 card 450.8 COPY
+h02-hum_noise          confirmed e:C:1111-_up_by_muslem.mp3               melody 0.84 at 450.8 card 450.8 COPY
+h02-echo               confirmed e:X5:609-7-3 الواقعة1-96 والضحى والشرح - melody 0.79 at 1392.8 card 1392.8 COPY
+h03-quiet45            high      e:C:0604-2_up_by_muslem.mp3              melody 0.79 at 151.1 card 151.1 COPY
+h03-hum_noise          confirmed e:C:0604-2_up_by_muslem.mp3              melody 0.81 at 151.1 card 151.1 COPY
+h03-echo               confirmed e:C:0604-2_up_by_muslem.mp3              melody 0.79 at 151.1 card 151.1 COPY
+h03-pitch+8            confirmed e:I9:057-----.mp3                        melody 0.78 at 28.6 card 28.7 COPY
+h03-chipmunk1.3        confirmed e:I9:057-----.mp3                        melody 0.78 at 28.9 card 29.0 COPY
+h04-quiet45            confirmed e:X1:169-1-2 هود 112- 122 الانفطار الضحي melody 0.86 at 857.6 card 857.7 COPY
+h04-hum_noise          confirmed e:X1:169-1-2 هود 112- 122 الانفطار الضحي melody 0.86 at 857.6 card 857.7 COPY
+h04-echo               confirmed e:X1:169-1-2 هود 112- 122 الانفطار الضحي melody 0.86 at 857.6 card 857.6 COPY
+h05-quiet45            confirmed e:X6:709-7-2 الانفطار 1-19 من احد دول اس melody 0.79 at 239.1 card 239.1 COPY
+h05-hum_noise          confirmed e:X6:709-7-2 الانفطار 1-19 من احد دول اس melody 0.85 at 239.1 card 239.1 COPY
+h05-echo               confirmed e:X6:709-7-2 الانفطار 1-19 من احد دول اس melody 0.78 at 239.1 card 239.1 COPY
+h05-pitch+3            confirmed e:X6:709-7-2 الانفطار 1-19 من احد دول اس melody 0.79 at 239.1 card 239.1 COPY
+h05-pitch+3            confirmed e:X6:709-7-2 الانفطار 1-19 من احد دول اس melody 0.79 at 239.1 card 239.1 COPY
+h05-pitch+8            confirmed e:X6:709-7-2 الانفطار 1-19 من احد دول اس melody 0.79 at 239.1 card 239.1 COPY
+h05-pitch+8            confirmed e:X6:709-7-2 الانفطار 1-19 من احد دول اس melody 0.79 at 239.1 card 239.1 COPY
+h07-pitch+3            possible  e:C:0213-2_up_by_muslem.mp3              melody 0.76 at 1243.1 card 1236.6 not shown to be a copy
+h09-quiet45            high      e:X3:386-1-5  الفرقان 61-77 البلد والشمس melody 0.84 at 723.3 card 723.3 COPY
+h09-quiet45            high      e:X3:386-1-5  الفرقان 61-77 البلد والشمس melody 0.84 at 723.3 card 723.3 COPY
+h09-echo               confirmed e:X3:386-1-5  الفرقان 61-77 البلد والشمس melody 0.84 at 723.3 card 723.2 COPY
+h09-chipmunk1.3        high      e:X3:386-1-5  الفرقان 61-77 البلد والشمس melody 0.82 at 723.3 card 723.3 COPY
+h09-chipmunk1.3        high      e:X3:386-1-5  الفرقان 61-77 البلد والشمس melody 0.82 at 723.3 card 723.3 COPY
+h10-quiet45            confirmed e:X2:288-1-1 الكهف  30-45 والبلد الشافعي melody 0.58 at 237.0 card 241.3 not shown to be a copy
+h12-quiet45            confirmed e:X6:723-5-1 الفجر البلد الضحى والشرح ال melody 0.90 at 743.9 card 743.9 COPY
+h12-hum_noise          confirmed e:A:391.mp3                              melody 0.86 at 1114.8 card 1114.7 COPY
+h12-echo               confirmed e:X6:723-5-1 الفجر البلد الضحى والشرح ال melody 0.90 at 743.9 card 743.9 COPY
+h12-pitch+3            confirmed e:N2:251.mp3                             melody 0.90 at 1184.3 card 1184.3 COPY
+h12-pitch+8            confirmed e:X6:723-5-1 الفجر البلد الضحى والشرح ال melody 0.90 at 743.9 card 743.9 COPY
+h14-quiet45            confirmed e:C:0025--_-_uP_bY_mUSLEm.mp3            melody 0.92 at 113.8 card 113.8 COPY
+h14-echo               confirmed e:C:0025--_-_uP_bY_mUSLEm.mp3            melody 0.90 at 113.5 card 113.5 COPY
+h14-pitch+3            confirmed e:C:0025--_-_uP_bY_mUSLEm.mp3            melody 0.89 at 148.8 card 148.8 COPY
+h14-pitch+8            high      e:C:0025--_-_uP_bY_mUSLEm.mp3            melody 0.91 at 108.5 card 108.4 COPY
+h14-chipmunk1.3        confirmed e:C:0025--_-_uP_bY_mUSLEm.mp3            melody 0.90 at 113.5 card 113.5 COPY
+h14-mix_all            confirmed e:C:0025--_-_uP_bY_mUSLEm.mp3            melody 0.87 at 146.6 card 146.4 COPY

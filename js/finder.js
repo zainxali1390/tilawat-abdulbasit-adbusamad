@@ -30,7 +30,7 @@ Object.assign(I18N.en,{fTitle:"Find a recitation",fIntro:"Have a clip of Sheikh 
   fRAgree:"Sound and melody agree on one timeline ({n} matching points over {s} s, melody {m}%)",fRPoints:"{n} matching sound points",fRMelody:"Melody match {m}%",
   fRFinderConf:"Confirmed by the sound search",fRFinderPoss:"Found by the sound search",fRVerseAgree:"The verses heard match the recording at this point",
   fRVerseContra:"The verses heard do not match the recording at this point",fRRival:"Another recording also matches",
-  fEngFaster:"Your clip plays about {n}% faster than the original.",fEngSlower:"Your clip plays about {n}% slower than the original.",fEngPitch:"Your clip's pitch differs from the original by about {n} semitones.",fEchoNote:"Found after taking an echo or room reverb out of the clip.",fBandNote:"The clip's sound is band-limited (low quality or a phone line); it was searched within the frequencies it still has."});
+  fEngFaster:"Your clip plays about {n}% faster than the original.",fEngSlower:"Your clip plays about {n}% slower than the original.",fEngPitch:"Your clip's pitch differs from the original by about {n} semitones.",fEchoNote:"Found after taking an echo or room reverb out of the clip."});
 Object.assign(I18N.ar,{fTitle:"ابحث عن تلاوة بمقطع",fIntro:"لديك مقطع للشيخ عبد الباسط؟ اختر ملف صوت أو فيديو، أو سجّله أثناء تشغيله. ويمكنك أيضًا مشاركة فيديو من معرض الصور إلى هذا التطبيق. يجد التطبيق التسجيل الذي جاء منه في المكتبة، وموضعه، والآيات المتلوّة.",
   fChoose:"اختر من معرض الصور",fChooseA:"ملف صوتي",fRecord:"تسجيل",fStop:"إيقاف التسجيل",fTip:"الأفضل من ١٠ إلى ٣٠ ثانية من تلاوة واضحة. يبقى المقطع على هاتفك؛ يُنزَّل فقط جزء صغير من فهرس التسجيلات.",
   fReading:"جارٍ قراءة الصوت…",fListening:"جارٍ الاستماع…",fSearching:"جارٍ البحث في المكتبة…",fSpeed:"تجربة المقطع بسرعة مختلفة…",fOf:"{a} من {b} من أجزاء الفهرس",
@@ -46,7 +46,7 @@ Object.assign(I18N.ar,{fTitle:"ابحث عن تلاوة بمقطع",fIntro:"لد
   fRAgree:"الصوت واللحن متّفقان على خط زمني واحد ({n} نقطة متطابقة خلال {s} ث، تطابق اللحن {m}٪)",fRPoints:"{n} نقطة صوتية متطابقة",fRMelody:"تطابق اللحن {m}٪",
   fRFinderConf:"أكّده البحث الصوتي",fRFinderPoss:"وجده البحث الصوتي",fRVerseAgree:"الآيات المسموعة تطابق التسجيل في هذا الموضع",
   fRVerseContra:"الآيات المسموعة لا تطابق التسجيل في هذا الموضع",fRRival:"تسجيل آخر يطابق أيضًا",
-  fEngFaster:"مقطعك أسرع من الأصل بنحو {n}٪.",fEngSlower:"مقطعك أبطأ من الأصل بنحو {n}٪.",fEngPitch:"طبقة صوت مقطعك تختلف عن الأصل بنحو {n} نصف درجة.",fEchoNote:"وُجد بعد إزالة صدى أو ترديد قاعة من المقطع.",fBandNote:"صوت المقطع محدود الترددات (جودة منخفضة أو خط هاتف)، فبُحث فيه ضمن الترددات الباقية فيه."});
+  fEngFaster:"مقطعك أسرع من الأصل بنحو {n}٪.",fEngSlower:"مقطعك أبطأ من الأصل بنحو {n}٪.",fEngPitch:"طبقة صوت مقطعك تختلف عن الأصل بنحو {n} نصف درجة.",fEchoNote:"وُجد بعد إزالة صدى أو ترديد قاعة من المقطع."});
 Object.assign(I18N.en,{
   fVerseOpt:"Also recognise the verses (a 77 MB speech model is downloaded once)",fModel:"Getting the verse recognition ready (about 77 MB, only the first time)…",
   fVersesStep:"Recognising the verses…",fVersesOf:"part {a} of {b}",fVerseErr:"The verses couldn't be recognised this time (the speech model didn't load). The sound match below is not affected.",
@@ -186,8 +186,6 @@ async function finderSearch(x,onStep,factor,mode,budget){
   const ps=mode==="p"?factor:mode==="pt"||mode==="e"?factor[0]:0,pk=mode==="pt"||mode==="e"?factor[1]:1;
   /* mode "e": echo removed (js/fp.js fingerprintDerev), factor=[semitones, tempo k] (0, 1: neither changed) */
   if(mode==="e"){all=FPRINT.fingerprintDerev(x,FPRINT.QUERY,ps,pk);ydur=dur*pk;T=Math.ceil(x.length/FPRINT.FP.hop*pk)}
-  /* mode "b": peaks only inside the clip's band (low bit rate, phone) */
-  else if(mode==="b"){all=FPRINT.fingerprintBand(x,FPRINT.QUERY);ydur=dur;T=Math.ceil(x.length/FPRINT.FP.hop)}
   else if(ps){all=FPRINT.fingerprintShift(x,FPRINT.QUERY,ps,pk);ydur=dur*pk;T=Math.ceil(x.length/FPRINT.FP.hop*pk)}
   else if(mode==="t"&&factor!==1){all=FPRINT.fingerprintTempo(x,FPRINT.QUERY,factor);ydur=dur*factor;T=Math.ceil(x.length/FPRINT.FP.hop*factor)}
   else{const y=factor&&factor!==1?FPRINT.resample(x,factor):x;all=FPRINT.fingerprint(y,FPRINT.QUERY);ydur=y.length/sr;T=Math.ceil(y.length/FPRINT.FP.hop)}
@@ -201,9 +199,9 @@ async function finderSearch(x,onStep,factor,mode,budget){
   const shards=await finderFetchAll(blocks.flatMap(b=>b.lms.map(l=>l[0])),onStep);
   for(const b of blocks){b.c=finderVote(b.lms,shards,man.tunit||1)}
   /* denser landmarks of the same signal, made only when a cut between two recordings has to be placed */
-  const dense=()=>mode==="b"?FPRINT.fingerprintBand(x,[20,8]):mode==="e"?FPRINT.fingerprintDerev(x,[20,8],ps,pk):ps?FPRINT.fingerprintShift(x,[20,8],ps,pk):mode==="t"&&factor!==1?FPRINT.fingerprintTempo(x,[20,8],factor):FPRINT.fingerprint(factor&&factor!==1?FPRINT.resample(x,factor):x,[20,8]);
+  const dense=()=>mode==="e"?FPRINT.fingerprintDerev(x,[20,8],ps,pk):ps?FPRINT.fingerprintShift(x,[20,8],ps,pk):mode==="t"&&factor!==1?FPRINT.fingerprintTempo(x,[20,8],factor):FPRINT.fingerprint(factor&&factor!==1?FPRINT.resample(x,factor):x,[20,8]);
   /* the signal in the search's time frame (time-stretched clips: times scaled by k), for finding cuts */
-  const sig=mode==="b"?{x,k:1}:ps||mode==="e"?{x,k:pk,semis:ps}:mode==="t"&&factor!==1?{x,k:factor}:{x:factor&&factor!==1?FPRINT.resample(x,factor):x,k:1};
+  const sig=ps||mode==="e"?{x,k:pk,semis:ps}:mode==="t"&&factor!==1?{x,k:factor}:{x:factor&&factor!==1?FPRINT.resample(x,factor):x,k:1};
   return {man,blocks,shards,dur,ydur,all,T,dense,sig};
 }
 /* blocks agreeing on the same recording and offset become one section; scored against the best other recording */
@@ -658,8 +656,6 @@ async function finderRun(blob){
       /* echo or hall reverb added (or played in a room): the same search with the echo removed, early, since it costs
          one search; with the melody's pitch and speed change when there is one */
       tries.unshift(["e",g?[g.semis,g.k]:[0,1]]);
-      /* the top of the band missing (below ~3.1 kHz: a very low bit rate, a phone line): peaks only inside the band */
-      {const [,hi]=FPRINT.band(FPRINT.spectrogram(dec.x.subarray(0,Math.min(dec.x.length,60*FPRINT.FP.sr))));if(hi<180)tries.unshift(["b",0])}
       if(g)tries.unshift(["pt",[g.semis,g.k]]);
       for(let i=0;i<tries.length;i++){
         const [m,f]=tries[i];
@@ -667,10 +663,9 @@ async function finderRun(blob){
         if(r2.some(r=>r.level==="confirmed")){list=r2;res=res2;edit={mode:m,f};
           /* a pitch change that equals the speed change is a plain speed-up or slow-down (both changed together) */
           if(m==="e")notes.push(t("fEchoNote"));
-          if(m==="b")notes.push(t("fBandNote"));
           if((m==="pt"||m==="e")&&Math.abs(f[1]-1)>=0.04&&Math.abs(f[0]-12*Math.log2(f[1]))<0.6)notes.push(fx("fSpeedNote",{n:numFmt(Math.round(Math.abs(f[1]-1)*100))}));
           else if(m==="p"||m==="pt"||(m==="e"&&f[0])){const sm=m==="p"?f:f[0];notes.push(fx("fPitchNote",{n:(sm>0?"+":"−")+numFmt(Math.abs(sm))})+(m!=="p"&&Math.abs(f[1]-1)>=0.02?" "+fx("fSpeedTempo",{n:numFmt(Math.round(Math.abs(f[1]-1)*100))}):""))}
-          else if(m!=="e"&&m!=="b"){const pct=numFmt(Math.round(Math.abs((m==="r"?1/f:f)-1)*100));notes.push(fx(m==="r"?"fSpeedNote":"fSpeedTempo",{n:pct}))}
+          else if(m!=="e"){const pct=numFmt(Math.round(Math.abs((m==="r"?1/f:f)-1)*100));notes.push(fx(m==="r"?"fSpeedNote":"fSpeedTempo",{n:pct}))}
           break}
       }
     }
