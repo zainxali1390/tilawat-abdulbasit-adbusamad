@@ -32,7 +32,8 @@ const LIB_COUNTRIES=[
   {id:"safrica",en:"South Africa",ar:"جنوب أفريقيا",areas:["safrica"]},
   {id:"uk",en:"United Kingdom",ar:"المملكة المتحدة",areas:["bbc"]},
   {id:"usa",en:"United States",ar:"الولايات المتحدة",areas:["usa"]},
-  {id:"nocountry",en:"Country not known",ar:"البلد غير معروف",areas:["unknown","radio_unknown","home","lost"]}
+  {id:"home",en:"Sheikh's house",ar:"منزل الشيخ",areas:["home"]},
+  {id:"nocountry",en:"Country not known",ar:"البلد غير معروف",areas:["unknown","radio_unknown","lost"]}
 ];
 /* the same place written two ways → one location (checked against the recordings' source labels) */
 const LIB_ALIAS={
@@ -112,7 +113,8 @@ function libBuild(){
     refOf.set(it[0]+":"+it[1],{c:c.id,l:id,mode});
   })));
   for(const c of countries){c.locList=[...c.locs.values()].sort((x,y)=>LIB_KINDS.indexOf(x.kind)-LIB_KINDS.indexOf(y.kind)||(x.kind==="year"?(x.en.localeCompare(y.en)):(y.refs.length-x.refs.length||x.en.localeCompare(y.en))))}
-  countries.sort((x,y)=>(x.id==="nocountry")-(y.id==="nocountry")||y.n-x.n);
+  /* the Sheikh's house is pinned first so it is easy to find */
+  countries.sort((x,y)=>(y.id==="home")-(x.id==="home")||(x.id==="nocountry")-(y.id==="nocountry")||y.n-x.n);
   for(const c of countries)for(const l of c.locList)l.m=l.m||{live:0,radio:0,khatma:0};
   LIB={countries,byId,refOf};
   return LIB;
@@ -188,7 +190,7 @@ function libRow(ai,si,ii,sub){
   const tr=egTrack(ai,si,ii),it=AREAS[ai].secs[si].items[ii],d=libLen(it);
   const r=lib().refOf.get(it[0]+":"+it[1]),inYear=r&&lib().byId[r.c].locs.get(r.l).kind==="year";
   const place=inYear?(isAr()?it[5]:it[6]):"";
-  const meta=sub!=null?sub:[(isAr()&&LIB_DEC_AR[it[4]])||it[4]||t("libNoDate"),place,inYear&&libRecType(ai,si,ii)==="public"?"":t(LIB_TYPE_KEY[libRecType(ai,si,ii)]),d?fx2("libMin",{n:numFmt(Math.round(d/60))}):""].filter(Boolean).join(" · ");
+  const meta=sub!=null?sub:[(isAr()&&LIB_DEC_AR[it[4]])||it[4]||t("libNoDate"),place,inYear&&/^(public|home)$/.test(libRecType(ai,si,ii))?"":t(LIB_TYPE_KEY[libRecType(ai,si,ii)]),d?fx2("libMin",{n:numFmt(Math.round(d/60))}):""].filter(Boolean).join(" · ");
   return `<div class="row${cur&&cur.k===tr.k?" playing":""}"><div class="tx"><b>${trTitle(tr)}</b><small>${meta}</small></div><button class="playc" data-play="eg:${ai}:${si}:${ii}">${ic("play")}</button></div>`;
 }
 const libUnit=(M,n)=>M==="live"?t(n===1?"libDec1":"libDecN"):t(n===1?"libLocation":"libLocations");
