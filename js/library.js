@@ -33,7 +33,7 @@ const LIB_COUNTRIES=[
   {id:"uk",en:"United Kingdom",ar:"المملكة المتحدة",areas:["bbc"]},
   {id:"usa",en:"United States",ar:"الولايات المتحدة",areas:["usa"]},
   {id:"home",en:"Sheikh's house",ar:"منزل الشيخ",areas:["home"]},
-  {id:"nocountry",en:"Country not known",ar:"البلد غير معروف",areas:["unknown","radio_unknown","lost"]}
+  {id:"nocountry",en:"Country not known",ar:"البلد غير معروف",areas:["unknown","radio_unknown"]}
 ];
 /* the same place written two ways → one location (checked against the recordings' source labels) */
 const LIB_ALIAS={
@@ -105,14 +105,16 @@ function libBuild(){
     const mode=/^Shared khatma/.test(en)?"khatma":(a.id==="bbc"||libType(sc.en,kind)==="radio")?"radio":"live";
     /* Live is filed country → year (decade); the place is shown on each recording. Radio stays country → station */
     if(mode==="live"){const dc=libDecade(it[4]);kind="year";if(dc){en=dc;ar=LIB_DEC_AR[dc]||dc}else{en="Date not given";ar="بدون تاريخ"}}
+    /* rare, lost & unknown recordings: filed by their own sections (rare / incomplete / corrected / archive) */
+    if(a.id==="unknown"&&mode==="live"){en=sc.en;ar=sc.ar;kind="year"}
     const id=libSlug(en);
     let L=c.locs.get(id);
-    if(!L){L={id,en,ar,kind,country:c.id,refs:[]};c.locs.set(id,L)}
+    if(!L){L={id,en,ar,kind,country:c.id,refs:[],ord:a.id==="unknown"?si:0};c.locs.set(id,L)}
     else if(!L.ar&&ar)L.ar=ar;
     L.refs.push([ai,si,ii]);c.n++;L.m=L.m||{live:0,radio:0,khatma:0};L.m[mode]++;c.m=c.m||{live:0,radio:0,khatma:0};c.m[mode]++;
     refOf.set(it[0]+":"+it[1],{c:c.id,l:id,mode});
   })));
-  for(const c of countries){c.locList=[...c.locs.values()].sort((x,y)=>LIB_KINDS.indexOf(x.kind)-LIB_KINDS.indexOf(y.kind)||(x.kind==="year"?(x.en.localeCompare(y.en)):(y.refs.length-x.refs.length||x.en.localeCompare(y.en))))}
+  for(const c of countries){c.locList=[...c.locs.values()].sort((x,y)=>LIB_KINDS.indexOf(x.kind)-LIB_KINDS.indexOf(y.kind)||(x.kind==="year"?((x.ord??0)-(y.ord??0)||x.en.localeCompare(y.en)):(y.refs.length-x.refs.length||x.en.localeCompare(y.en))))}
   /* the Sheikh's house is pinned first so it is easy to find */
   countries.sort((x,y)=>(y.id==="home")-(x.id==="home")||(x.id==="nocountry")-(y.id==="nocountry")||y.n-x.n);
   for(const c of countries)for(const l of c.locList)l.m=l.m||{live:0,radio:0,khatma:0};
