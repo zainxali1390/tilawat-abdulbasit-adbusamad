@@ -1,0 +1,15 @@
+PASS 2:255 (middle) – 2:256: placed at 2:255–256
+PASS first words "وَلَا نَوۡمٞۚ لَّهُۥ" (expected to start "وَلَا")
+PASS last words "ٱلدِّينِۖ قَد تَّبَيَّنَ" (expected to end "تَّبَيَّنَ")
+PASS starts and ends inside an ayah
+PASS 67:1–2 placed at 67:1–2
+PASS starts at the ayah's first word ("تَبَٰرَكَ ٱلَّذِي بِيَدِهِ")
+PASS ends at the ayah's last word ("وَهُوَ ٱلۡعَزِيزُ ٱلۡغَفُورُ")
+PASS noisy 55:1–4 placed at 55:1–4
+PASS first / last words given ("ٱلرَّحۡمَٰنُ عَلَّمَ ٱلۡقُرۡءَانَ" … "ٱلۡإِنسَٰنَ عَلَّمَهُ ٱلۡبَيَانَ")
+PASS 54:55 (last word) + 55:1-4: the words lie inside the ayahs named (54:55–55:4)
+PASS 2:255 (middle) - 2:256: the words lie inside the ayahs named (2:255–2:256)
+PASS 67:1-2: the words lie inside the ayahs named (67:1–67:2)
+PASS a hallucinated repeat gives no first / last words
+PASS a transcript that does not align at the place gives no words
+all passed

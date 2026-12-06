@@ -50,7 +50,7 @@ Object.assign(I18N.ar,{fTitle:"ابحث عن تلاوة بمقطع",fIntro:"لد
 Object.assign(I18N.en,{
   fVerseOpt:"Also recognise the verses (a 77 MB speech model is downloaded once)",fModel:"Getting the verse recognition ready (about 77 MB, only the first time)…",
   fVersesStep:"Recognising the verses…",fVersesOf:"part {a} of {b}",fVerseErr:"The verses couldn't be recognised this time (the speech model didn't load). The sound match below is not affected.",
-  fVLbl:"Verses",fVersesConf:"Verses recognised",fVersesPoss:"Verses: possible",fVersesNone:"The verses couldn't be recognised from this clip.",fAyat:"ayah {a}",fAyatN:"ayahs {a}",
+  fVLbl:"Verses",fVersesConf:"Verses recognised",fVersesPoss:"Verses: possible",fVersesNone:"The verses couldn't be recognised from this clip.",fAyat:"ayah {a}",fAyatN:"ayahs {a}",fQuality:"Your clip's sound: {n} (signal-to-noise about {d} dB), frequencies up to {k} kHz.",fQNoisy:"very noisy",fQSome:"some background noise",fQClear:"little background noise",fQNote:"This describes the clip as you have it, not the age or place of the original recording.",fEvReciter:"Reciter:",fEvReciterC:"Abdul Basit Abdul Samad: the clip matches one of his recordings.",fEvReciterP:"probably Abdul Basit Abdul Samad (a weak match only).",fEvTime:"Timing:",fEvTimeP:"precise: the sound and the melody line up on one timeline (measured median error: 0.02 s).",fEvTimeA:"approximate: from the sound search alone.",fEvOrigin:"Recording:",fEvOrigNone:"place and year not recorded",fEvOrigSrc:"(from the library's information about this recording, not estimated from the sound)",fEvOrigNoPlace:"Only the country is recorded.",fEvOrigNoYear:"The year is not recorded.",fEvOrigFew:"Only the country is recorded; the year is not.",fWFrom:"First words heard:",fWTo:"Last words heard:",fWMid:"(inside the ayah)",
   fOrPlace:"The same words also occur at:",fFromLabel:"(from the recording's label)",fWithin:"(placed within the surahs of the recording found)",fAgree:"The recognised verses agree with the recording's label.",
   fDisagree:"The recording's label doesn't list Sūrah {s}. The label may be incomplete.",fDropped:"A weak sound match was left out because the verses heard are from another surah.",
   fNet:"Part of the recording index couldn't be downloaded (the connection dropped or the site was busy).",fRetry:"Try again",fShared:"Clip received",fVmAgree:"The verses heard match the library's analysis of this recording at this point.",fVmDisagree:"The verses heard ({s}) don't match the library's analysis of this recording at this point, so this is shown only as a possible match.",fVmDropped:"A sound match was left out because the verses heard don't match that recording at that point.",fFromMap:"(around this point, from the library's analysis of the recording)",fAround:"around {t}",fCat:"Category",fDate:"Date",fNoDate:"date not given",fStart:"Starts",fEnd:"Ends",fCopy:"Copy link",fOrig:"Original file",fLinkCopied:"Link copied (opens the recording at {t})",
@@ -63,7 +63,7 @@ Object.assign(I18N.en,{
 Object.assign(I18N.ar,{
   fVerseOpt:"تعرّف على الآيات أيضًا (يُنزَّل نموذج كلام بحجم ٧٧ ميغابايت مرة واحدة)",fModel:"جارٍ تجهيز التعرّف على الآيات (نحو ٧٧ ميغابايت، أول مرة فقط)…",
   fVersesStep:"جارٍ التعرّف على الآيات…",fVersesOf:"الجزء {a} من {b}",fVerseErr:"تعذّر التعرّف على الآيات هذه المرة (لم يُحمَّل نموذج الكلام). لا يتأثر التطابق الصوتي أدناه.",
-  fVLbl:"الآيات",fVersesConf:"الآيات المعروفة",fVersesPoss:"الآيات: محتملة",fVersesNone:"تعذّر التعرّف على الآيات من هذا المقطع.",fAyat:"الآية {a}",fAyatN:"الآيات {a}",
+  fVLbl:"الآيات",fVersesConf:"الآيات المعروفة",fVersesPoss:"الآيات: محتملة",fVersesNone:"تعذّر التعرّف على الآيات من هذا المقطع.",fAyat:"الآية {a}",fAyatN:"الآيات {a}",fQuality:"صوت مقطعك: {n} (نسبة الإشارة إلى الضجيج نحو {d} ديسيبل)، والترددات حتى {k} كيلوهرتز.",fQNoisy:"ضجيج شديد",fQSome:"بعض الضجيج في الخلفية",fQClear:"ضجيج قليل",fQNote:"هذا وصف للمقطع كما هو عندك، لا لعمر التسجيل الأصلي أو مكانه.",fEvReciter:"القارئ:",fEvReciterC:"عبد الباسط عبد الصمد: المقطع يطابق أحد تسجيلاته.",fEvReciterP:"على الأرجح عبد الباسط عبد الصمد (تطابق ضعيف فقط).",fEvTime:"التوقيت:",fEvTimeP:"دقيق: الصوت واللحن يتطابقان على خط زمني واحد (متوسط الخطأ المقيس: 0.02 ثانية).",fEvTimeA:"تقريبي: من البحث الصوتي وحده.",fEvOrigin:"التسجيل:",fEvOrigNone:"المكان والسنة غير مسجّلين",fEvOrigSrc:"(من بيانات المكتبة عن هذا التسجيل، لا تقديرًا من الصوت)",fEvOrigNoPlace:"البلد وحده مسجّل.",fEvOrigNoYear:"السنة غير مسجّلة.",fEvOrigFew:"البلد وحده مسجّل، والسنة غير مسجّلة.",fWFrom:"أول ما سُمع:",fWTo:"آخر ما سُمع:",fWMid:"(من داخل الآية)",
   fOrPlace:"الكلمات نفسها تأتي أيضًا في:",fFromLabel:"(من بيانات التسجيل)",fWithin:"(حُدِّدت ضمن سور التسجيل الذي وُجد)",fAgree:"الآيات المعروفة توافق بيانات التسجيل.",
   fDisagree:"بيانات التسجيل لا تذكر سورة {s}. قد تكون البيانات ناقصة.",fDropped:"استُبعد تطابق صوتي ضعيف لأن الآيات المسموعة من سورة أخرى.",
   fNet:"تعذّر تنزيل جزء من فهرس التسجيلات (انقطع الاتصال أو كان الموقع مشغولًا).",fRetry:"حاول مجددًا",fShared:"تم استلام المقطع",fVmAgree:"الآيات المسموعة توافق تحليل المكتبة لهذا التسجيل في هذا الموضع.",fVmDisagree:"الآيات المسموعة ({s}) لا توافق تحليل المكتبة لهذا التسجيل في هذا الموضع، لذا يُعرض كتطابق محتمل فقط.",fVmDropped:"استُبعد تطابق صوتي لأن الآيات المسموعة لا توافق ذلك التسجيل في ذلك الموضع.",fFromMap:"(في هذا الموضع تقريبًا، من تحليل المكتبة للتسجيل)",fAround:"قرب {t}",fCat:"التصنيف",fDate:"التاريخ",fNoDate:"بدون تاريخ",fStart:"البداية",fEnd:"النهاية",fCopy:"نسخ الرابط",fOrig:"الملف الأصلي",fLinkCopied:"نُسخ الرابط (يفتح التسجيل عند {t})",
@@ -404,10 +404,19 @@ function finderVerseHTML(p,label){
   return `<div class="fverse ${p.level}"><small>${t(p.level==="confirmed"?"fVersesConf":"fVersesPoss")} · ${fx("fConf",{n:numFmt(p.conf)})}${label?" "+label:""}</small>
     <b class="fsura"><span lang="ar" dir="rtl">${fEsc(R.ar)}</span><span>${fEsc(R.en)}</span></b>
     <span class="fay">${fx(one?"fAyat":"fAyatN",{a:R.ayat})}</span>
+    ${finderWordsHTML(p)}
     ${p.alts&&p.alts.length?`<small class="falts">${t("fOrPlace")} ${p.alts.map(x=>fEsc((isAr()?SURAHS[x.surah-1][0]:SURAHS[x.surah-1][1])+" "+numFmt(x.ayah))).join(" · ")}</small>`:""}
   </div>`;
 }
 
+/* the first and last words heard (js/ayah.js QMATCH.words), and whether the clip starts or ends inside an ayah */
+function finderWordsHTML(p){
+  /* not for a place found only within the recording's own surahs (a weak transcript) */
+  let w=null;try{w=!p.within&&typeof QMATCH!=="undefined"&&QMATCH.ready()?QMATCH.words(p,3):null}catch(e){w=null}
+  if(!w||!w.first)return "";
+  const q=x=>`<span lang="ar" dir="rtl">«${fEsc(x)}»</span>`;
+  return `<small class="fwords"><span>${t("fWFrom")} ${q(w.first)}${w.midStart?" "+t("fWMid"):""}</span><span>${t("fWTo")} ${q(w.last)}${w.midEnd?" "+t("fWMid"):""}</span></small>`;
+}
 /* ---------- screen ---------- */
 const fmtT=s=>{s=Math.max(0,Math.floor(s+1e-6));const h=Math.floor(s/3600),m=Math.floor(s%3600/60),x=s%60;return (h?h+":"+String(m).padStart(2,"0"):m)+":"+String(x).padStart(2,"0")};
 function finderStatus(step,sub,frac){
@@ -423,6 +432,31 @@ function finderRowHTML(c,i,j){
   return `<div class="fcopy"><div class="tx"><span>${trTitle(c.tr)}</span><small>${finderSubTx(c.tr)} · ${fmtT(c.start)} – ${fmtT(c.end)}</small></div>
     <button class="playc" data-fact="copy" data-fi="${i}" data-fj="${j}" aria-label="${t("fPlayFrom")}">${ic("play")}</button></div>`;
 }
+/* the clip's sound as measured: noise (signal-to-noise) and the highest frequencies it keeps. Wording follows what was measured
+   reliable (docs/RECOGNITION-TRANSFORMS.md: strong noise below 8 dB). Clipping is not reported: on the browser's decoding the
+   engine's clipping figure was higher for strong echo and heavy noise (up to 0.52) than for really clipped clips (0.003-0.066),
+   measured on the 15-recording hard-edit set (docs/RECOGNITION-UPGRADE.md) */
+function finderQualityTx(q){
+  if(!q||!isFinite(q.snr))return "";
+  const noise=q.snr<8?t("fQNoisy"):q.snr<20?t("fQSome"):t("fQClear");
+  const top=q.band&&q.band[1]?numFmt((Math.round(q.band[1]/100)/10).toFixed(1)):null;
+  return fx("fQuality",{n:noise,d:numFmt(Math.round(q.snr)),k:top||"?"})+" "+t("fQNote");
+}
+/* why this answer, kept apart: the reciter, the timing, and where the recording comes from (from the library's information,
+   never estimated from the sound) */
+function finderEvidenceHTML(r){
+  const li=[];
+  li.push(`<li><b>${t("fEvReciter")}</b> ${t(r.level==="possible"?"fEvReciterP":"fEvReciterC")}</li>`);
+  const precise=r.eng&&(r.reasons||[]).some(x=>x&&x.k==="agree");
+  li.push(`<li><b>${t("fEvTime")}</b> ${t(precise?"fEvTimeP":"fEvTimeA")}</li>`);
+  const place=isAr()?(r.tr.pAr||""):(r.tr.pEn||""),area=isAr()?(r.tr.aAr||""):(r.tr.aEn||""),y=r.tr.y||"";
+  let o;
+  if(!r.tr.eg){const rc=RECITATIONS.find(x=>x.id===r.tr.rec);o=rc?[rc.location,rc.year,rc.source].filter(Boolean).join(" · "):""}
+  else o=[place&&place!==area?place:area,y].filter(Boolean).join(" · ");
+  const known=r.tr.eg?(y?(place&&place!==area?"":"fEvOrigNoPlace"):(place&&place!==area?"fEvOrigNoYear":"fEvOrigFew")):"";
+  li.push(`<li><b>${t("fEvOrigin")}</b> ${o?fEsc(o):t("fEvOrigNone")} <small>${t("fEvOrigSrc")}${known?" "+t(known):""}</small></li>`);
+  return `<ul class="fevid">${li.join("")}</ul>`;
+}
 function finderCardHTML(r,i,n){
   const sub=trSub(r.tr),su=r.verse&&r.verse.place?r.verse.place.surah:finderSurah(r.tr),cat=finderCat(r.tr),riw=finderRiwaya(r.tr);
   const vp=r.verse?r.verse.place:null;
@@ -433,6 +467,7 @@ function finderCardHTML(r,i,n){
       <b class="ftitle">${trTitle(r.tr)}</b><small class="fsub">${sub}</small>
       <div class="fmeta"><span class="fcat c${cat.rank}">${fEsc(finderCatTx(r.tr))}</span><span>${t("fDate")}: ${r.tr.y?fEsc(r.tr.y):t("fNoDate")}</span>${riw?`<span>${t("fRiwaya")}: ${fEsc(riw)} ${t("fFromLabel")}</span>`:""}</div>
       <div class="ftime"><span>${t("fStart")} ${fmtT(r.start)}</span><span>${t("fEnd")} ${fmtT(r.end)}</span><span>${fx("fLen",{n:numFmt(Math.round(r.end-r.start))})}</span></div>
+      ${finderEvidenceHTML(r)}
       ${r.eng?`<ul class="freasons">${(r.reasons||[]).map(finderReasonTx).filter(Boolean).map(x=>`<li>${fEsc(x)}</li>`).join("")}</ul>`
         +(r.tempo&&Math.abs(r.tempo-1)>=0.02?`<div class="fpts">${fx(r.tempo>1?"fEngFaster":"fEngSlower",{n:numFmt(Math.round(Math.abs(r.tempo-1)*100))})}</div>`:"")
         +(r.shift!=null&&Math.abs(r.shift)>=0.75?`<div class="fpts">${fx("fEngPitch",{n:(r.shift>0?"−":"+")+numFmt(Math.round(Math.abs(r.shift)))})}</div>`:"")
@@ -625,7 +660,7 @@ async function finderRun(blob){
     const man=await finderManifest();
     /* results are remembered per index build ("p4": none remembered by earlier versions is reused, some of which
        were wrong because index parts of two builds were mixed) */
-    const vmm=await vmManifest(),key=await finderKey(blob),ck=key&&key+":"+FINDER.build+":"+((vmm&&vmm.built)||"")+":"+(useVerses?1:0)+":p8";
+    const vmm=await vmManifest(),key=await finderKey(blob),ck=key&&key+":"+FINDER.build+":"+((vmm&&vmm.built)||"")+":"+(useVerses?1:0)+":p9";
     const hit=ck&&finderCacheGet(ck);
     if(hit){FINDER.vmFound=hit.vmFound||[];finderStatus();finderRender(finderUnpack(hit.list),(hit.notes||[]).concat(t("fCached")),hit.verses,hit.searched);return}
     if(blob.size>400e6)toast(t("fBigFile"));
@@ -733,6 +768,9 @@ async function finderRun(blob){
           onStep:(k,f)=>finderStatus(t("fChecking"),"",f)});
         engPcm=eng.pcm;
         list=finderFromEngine(eng.parts,list);
+        /* the clip's own sound, measured (js/engine/features.js): kept apart from the identification, and never read as the
+           age of the original (an old recording can be clear, a new one noisy) */
+        if(ENGINE.transforms){try{const q=ENGINE.transforms(eng.pcm.subarray(0,16000*120));const tx=finderQualityTx(q);if(tx)notes.push(tx)}catch(e){}}
       }catch(e){console.warn("engine",e)}
     }
     /* nothing found: the voice check (js/engine/voice.js, Step 7) may add that the voice is unlike Abdul Basit's

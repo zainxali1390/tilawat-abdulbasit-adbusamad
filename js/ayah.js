@@ -16,12 +16,16 @@ const QMATCH=(()=>{
       .replace(/[ءا]/g,"").replace(/[^ء-ي]/g,"");
   }
   const N=4,B=12;
-  let G="",start=null,ayahOf=null,post=null,COUNTS=null,FIRST=null;
+  let G="",start=null,ayahOf=null,post=null,COUNTS=null,FIRST=null,WORDS=null,wordOf=null,wordAyah=null;
   function build(lines,counts){
     COUNTS=counts;FIRST=[];let n=0;for(const c of counts){FIRST.push(n);n+=c}
     const sk=lines.map(skel);start=new Int32Array(sk.length+1);
     let p=0;sk.forEach((x,i)=>{start[i]=p;p+=x.length});start[sk.length]=p;G=sk.join("");
     ayahOf=new Uint16Array(G.length);sk.forEach((x,i)=>ayahOf.fill(i,start[i],start[i+1]));
+    /* every letter of the skeleton → the word of the Quran text it belongs to (for the first and last words heard) */
+    WORDS=[];wordAyah=[];wordOf=new Int32Array(G.length);
+    lines.forEach((ln,i)=>{let q=start[i];for(const w of ln.split(/\s+/).filter(Boolean)){const n=skel(w).length;
+      wordOf.fill(WORDS.length,q,q+n);q+=n;WORDS.push(w);wordAyah.push(i)}});
     post=new Map();
     for(let i=0;i+N<=G.length;i++){const g=G.substr(i,N);let a=post.get(g);if(!a)post.set(g,a=[]);a.push(i)}
   }
@@ -61,13 +65,42 @@ const QMATCH=(()=>{
       if(rare.length>=2){gs=Math.max(gs,rare[0][1]-rare[0][0]);ge=Math.min(ge,rare[rare.length-1][1]+(q.length-rare[rare.length-1][0])-1)}
       const a0=ayahOf[Math.min(G.length-1,gs+2)],a1=ayahOf[Math.max(gs,Math.min(G.length-1,ge-2))];
       const [su,ay]=ref(a0),[su2,ay2]=ref(Math.max(a0,a1));
-      out.push({score:hit,n,conf:hit/Math.max(1e-6,totW),frac:n/grams.length,idx:a0,idx2:a1,surah:su,ayah:ay,surah2:su2,ayah2:ay2,pos:gs,lo,hi});
+      out.push({score:hit,n,conf:hit/Math.max(1e-6,totW),frac:n/grams.length,idx:a0,idx2:a1,surah:su,ayah:ay,surah2:su2,ayah2:ay2,pos:gs,end:Math.max(gs,Math.min(G.length-1,ge)),lo,hi});
     }
     out.sort((a,b)=>b.score-a.score);
     return{q,results:out.slice(0,4)};
   }
   function frac(su,ay){let f=FIRST[su-1];const a=start[f],z=start[f+COUNTS[su-1]],x=start[f+ay-1];return z>a?(x-a)/(z-a):0}
-  return{build,find,skel,frac,ready:()=>!!post};
+  /* the first and last words heard, as written in the Quran text: up to n words from where the transcript starts and up to
+     where it ends; mid = the clip starts (ends) inside an ayah, not at its first (last) word */
+  /* where the transcript's letters lie in the text around a match: semi-global alignment (every transcript letter aligned,
+     the text's ends free; edit costs 1), so the first and last words are the ones actually heard, not the trimmed range
+     used for the ayah numbers */
+  function edges(q,lo,hi){
+    const g=G.slice(lo,hi),m=q.length,n=g.length;if(!m||!n)return null;
+    let D=new Int32Array(n+1),S=new Int32Array(n+1);for(let j=0;j<=n;j++){D[j]=0;S[j]=j}
+    for(let i=1;i<=m;i++){const D2=new Int32Array(n+1),S2=new Int32Array(n+1);D2[0]=i;S2[0]=0;const c=q.charCodeAt(i-1);
+      for(let j=1;j<=n;j++){let d=D[j-1]+(g.charCodeAt(j-1)===c?0:1),st=S[j-1];
+        if(D[j]+1<d){d=D[j]+1;st=S[j]}if(D2[j-1]+1<d){d=D2[j-1]+1;st=S2[j-1]}D2[j]=d;S2[j]=st}
+      D=D2;S=S2}
+    let best=0;for(let j=1;j<=n;j++)if(D[j]<D[best]||(best===0))best=j;
+    return {a:lo+S[best],z:lo+best-1,cost:D[best]/m};
+  }
+  function words(p,n){
+    n=n||3;if(!WORDS||p==null||p.pos==null||p.end==null)return null;
+    /* only for a transcript whose letters mostly align with the text there (at most 45 % edits): a poor transcript (a
+       hallucinated repeat, a guess within the recording's surahs) gives no words rather than wrong ones */
+    const q=p.text?skel(p.text):"";if(q.length<8||q.length>1500)return null;
+    const e=edges(q,Math.max(0,p.pos-Math.round(q.length*0.6)-20),Math.min(G.length,p.end+Math.round(q.length*0.6)+20));
+    if(!e||e.cost>0.45||e.z-e.a<6)return null;
+    const A=e.a,Z=e.z;
+    let a=wordOf[Math.max(0,Math.min(G.length-1,A))],z=Math.max(a,wordOf[Math.max(0,Math.min(G.length-1,Z))]);
+    /* inside the ayahs the card names (p.idx..p.idx2): a fragment of the ayah before or after is not shown as heard */
+    if(p.idx!=null&&p.idx2!=null){while(a<z&&wordAyah[a]<p.idx)a++;while(z>a&&wordAyah[z]>p.idx2)z--;}
+    const first=WORDS.slice(a,Math.min(z+1,a+n)),last=WORDS.slice(Math.max(a,z-n+1),z+1);
+    return {first:first.join(" "),last:last.join(" "),midStart:a>0&&wordAyah[a-1]===wordAyah[a],midEnd:z+1<WORDS.length&&wordAyah[z+1]===wordAyah[z],a,z,ayahA:wordAyah[a],ayahZ:wordAyah[z]};
+  }
+  return{build,find,skel,frac,words,ready:()=>!!post};
 })();
 
 let QLINES=null,QREADY=null;

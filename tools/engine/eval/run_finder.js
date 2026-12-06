@@ -7,6 +7,10 @@ const cases=JSON.parse(fs.readFileSync(path.join(DIR,'cases.json'))).filter((c,i
 (async()=>{
  const b=await chromium.launch(process.env.CHANNEL?{channel:process.env.CHANNEL}:{});const ctx=await b.newContext({viewport:{width:390,height:844},serviceWorkers:'block'});
  await ctx.route(/archive\.org|googleapis|gstatic|mp3quran/,r=>r.abort());
+ /* TJS=dir (a local copy of the npm package @huggingface/transformers@3.7.1, its package/dist): serve the speech model's
+    runtime from it instead of the CDN, so the verse stage runs where the CDN is not reachable */
+ if(process.env.TJS)await ctx.route(/cdn\.jsdelivr\.net\/npm\/@huggingface\/transformers@3\.7\.1\/dist\/([^?]+)/,r=>{const f=path.join(process.env.TJS,new URL(r.request().url()).pathname.split('/dist/')[1]);
+   fs.existsSync(f)?r.fulfill({body:fs.readFileSync(f),contentType:f.endsWith('.wasm')?'application/wasm':'text/javascript'}):r.abort()});
  /* OLD=dir: serve js/finder.js and js/fp.js from an earlier version (for before/after measurements) */
  if(process.env.OLD)for(const f of ['finder.js','fp.js'])if(fs.existsSync(path.join(process.env.OLD,f)))
    await ctx.route(new RegExp('/js/'+f.replace('.','\\.')+'(\\?|$)'),r=>r.fulfill({body:fs.readFileSync(path.join(process.env.OLD,f)),contentType:'text/javascript'}));
@@ -36,7 +40,7 @@ const cases=JSON.parse(fs.readFileSync(path.join(DIR,'cases.json'))).filter((c,i
      o.copies=(r.copies||[]).map(x=>x.code);if(r.verse&&r.verse.place){const q=r.verse.place;o.verse={s:q.surah,a:q.ayah,s2:q.surah2,a2:q.ayah2,l:q.level}}
      if(r.mapVerse)o.mapVerse={s:r.mapVerse.surah,a:r.mapVerse.ayah,l:r.mapVerse.level};return o}),
      nf:[...document.querySelectorAll('#fResults .verses .fverse')].length,
-     text:document.querySelector('#fResults').innerText.slice(0,300),cands:window.__cands}));
+     text:document.querySelector('#fResults').innerText.slice(0,1500),cands:window.__cands}));
   }catch(e){res={error:String(e.message).slice(0,200),list:[]}}
   fs.appendFileSync(OUT,JSON.stringify({name:c.name,variant:c.variant,hide,code:c.code,copies:c.copies,segments:c.segments,other_copies:c.other_copies,ms:Date.now()-t0,...res})+'\n');
   console.log(c.name,hide?'hidden':'',res.list.slice(0,2).map(r=>(r.code===c.code?'RIGHT ':'')+r.level+' '+(r.start!=null?r.start.toFixed(1):'')).join(' | '),Math.round((Date.now()-t0)/1000)+'s');

@@ -519,6 +519,10 @@ body.light #mushaf{--mp-bg:#fdfaf3;--mp-ink:#1b1810;--mp-acc:#a8823c;--mp-soft:#
 .fsura{display:flex;flex-wrap:wrap;gap:4px 10px;align-items:baseline;font-size:15.5px;font-weight:600}
 .fsura span[lang=ar]{font-size:17px}
 .fay{font-size:13.5px;color:var(--gold);font-variant-numeric:tabular-nums}
+.fwords{display:flex;flex-direction:column;gap:2px;font-size:12.5px;color:var(--muted);margin-top:2px}
+.fwords [lang=ar]{font-family:'Amiri Quran','Amiri',serif;font-size:17px;line-height:1.9;color:var(--text)}
+.fevid{list-style:none;margin:8px 0 0;padding:8px 0 0;border-top:1px solid var(--line2);display:flex;flex-direction:column;gap:4px;font-size:13px}
+.fevid small{color:var(--muted)}
 .falts{margin-top:2px}
 .fres.verses .fverse{margin-bottom:8px}
 .fmeta{display:flex;flex-wrap:wrap;gap:6px 12px;margin-top:8px;font-size:12px;color:var(--muted)}
