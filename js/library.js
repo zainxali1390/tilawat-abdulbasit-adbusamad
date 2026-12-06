@@ -33,7 +33,7 @@ const LIB_COUNTRIES=[
   {id:"uk",en:"United Kingdom",ar:"المملكة المتحدة",areas:["bbc"]},
   {id:"usa",en:"United States",ar:"الولايات المتحدة",areas:["usa"]},
   {id:"home",en:"Sheikh's house",ar:"منزل الشيخ",areas:["home"]},
-  {id:"nocountry",en:"Country not known",ar:"البلد غير معروف",areas:["unknown","radio_unknown"]}
+  {id:"nocountry",en:"Country not known",ar:"البلد غير معروف",areas:["unknown"]}
 ];
 /* the same place written two ways → one location (checked against the recordings' source labels) */
 const LIB_ALIAS={
