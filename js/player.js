@@ -95,7 +95,7 @@ function updatePlayer(){
   $("#npMore").hidden=!has;if(has)$("#npMoreTx").textContent=t(cur.kh?"openKhatma":cur.eg?"moreFromSec":"allSurahs");
   $("#plTitle").textContent=title;$("#plSub").textContent=sub;
   $("#plAr").textContent=has&&cur.n&&!cur.eg&&!isAr()?SURAHS[cur.n-1][0]:"";
-  $("#npCard").classList.toggle("idle",!has);
+  $("#npCard").classList.toggle("idle",!has);$("#player").classList.toggle("noplay",!has);
   $$(".big .ctrls, .big input[type=range], .big .times").forEach(el=>el.classList.toggle("idle",!has));
   const inf=has?trInfo(cur):{};
   $("#kvStyle").textContent=inf.style||"—";$("#kvYear").textContent=inf.year||"—";$("#kvLoc").textContent=inf.loc||"—";$("#kvSrc").textContent=inf.src||"—";

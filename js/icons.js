@@ -25,7 +25,7 @@ volume:'<path d="M4 9h4l5-4v14l-5-4H4z"/><path d="M16.5 8.5a5 5 0 010 7M19 6a8.5
 moon:'<path d="M20 14.5A8 8 0 019.5 4 8 8 0 1020 14.5z"/>',
 bell:'<path d="M6 16V11a6 6 0 1112 0v5l2 2H4z"/><path d="M10 21h4"/>',
 info:'<circle cx="12" cy="12" r="9"/><path d="M12 11v6M12 7.5v.5"/>',
-check:'<path d="M5 12.5l4.5 4.5L19 7"/>',
+check:'<path d="M5 12.5l4.5 4.5L19 7"/>',khatam:'<circle cx="12" cy="12" r="9"/><path d="M8 12.4l2.8 2.8 5.4-5.6"/>',
 radio:'<rect x="3" y="8" width="18" height="13" rx="2"/><path d="M7 8l10-5"/><circle cx="15.5" cy="14.5" r="2.5"/><path d="M6.5 12.5h4M6.5 16.5h4"/>',
 pages:'<rect x="4" y="3" width="13" height="17" rx="1.5"/><path d="M8 7h5M8 11h5M20 7v14H9"/>'
 };
