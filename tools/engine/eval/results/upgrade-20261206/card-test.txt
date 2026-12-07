@@ -1,27 +1,39 @@
+PASS [en] q300: progress shows plain steps only (Listening… · Searching the library… · Preparing verse recognition…|100% · Checking the matches…)
+PASS [en] q300: no library count line
 PASS [en] q300: noisy note not shown (none)
 PASS [en] q300: every note is short (longest 0 chars)
 PASS [en] q300: none of the removed text is shown
 PASS [en] q300: a result card (1)
 PASS [en] q300: no evidence lines, words or reasons list
+PASS [en] q120: progress shows plain steps only (Searching the library… · Recognising the verses… · Checking the matches…)
+PASS [en] q120: no library count line
 PASS [en] q120: noisy note not shown (none)
 PASS [en] q120: every note is short (longest 0 chars)
 PASS [en] q120: none of the removed text is shown
 PASS [en] q120: a result card (1)
 PASS [en] q120: no evidence lines, words or reasons list
+PASS [en] q300-noise0: progress shows plain steps only (Searching the library… · Still searching… · Recognising the verses… · Checking the matches… · Listening to the voice…)
+PASS [en] q300-noise0: no library count line
 PASS [en] q300-noise0: noisy note shown, short (Your clip is very noisy, which can make it harder to find.)
 PASS [en] q300-noise0: every note is short (longest 58 chars)
 PASS [en] q300-noise0: none of the removed text is shown
 PASS [en] q300-noise0: no card expected (0); Your clip is very noisy, which can make it harder to find. / No reliable match
+PASS [en] q300-pitch6: progress shows plain steps only (Searching the library… · Still searching… · Recognising the verses… · Checking the matches…)
+PASS [en] q300-pitch6: no library count line
 PASS [en] q300-pitch6: noisy note not shown (none)
 PASS [en] q300-pitch6: every note is short (longest 45 chars)
 PASS [en] q300-pitch6: none of the removed text is shown
 PASS [en] q300-pitch6: a result card (1)
 PASS [en] q300-pitch6: no evidence lines, words or reasons list
+PASS [ar] q300: progress shows plain steps only (جارٍ البحث في المكتبة… · جارٍ تجهيز التعرّف على الآيات…|100% · جارٍ تجهيز التعرّف على الآيات…|89% · جارٍ التحقق من التطابقات…)
+PASS [ar] q300: no library count line
 PASS [ar] q300: noisy note not shown (none)
 PASS [ar] q300: every note is short (longest 0 chars)
 PASS [ar] q300: none of the removed text is shown
 PASS [ar] q300: a result card (1)
 PASS [ar] q300: no evidence lines, words or reasons list
+PASS [ar] q300-noise0: progress shows plain steps only (جارٍ البحث في المكتبة… · لا يزال البحث جاريًا… · جارٍ التعرّف على الآيات… · جارٍ التحقق من التطابقات… · جارٍ الاستماع إلى الصوت…)
+PASS [ar] q300-noise0: no library count line
 PASS [ar] q300-noise0: noisy note shown, short (مقطعك كثير الضجيج، وهذا قد يصعّب العثور عليه.)
 PASS [ar] q300-noise0: every note is short (longest 45 chars)
 PASS [ar] q300-noise0: none of the removed text is shown

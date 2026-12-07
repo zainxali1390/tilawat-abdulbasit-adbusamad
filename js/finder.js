@@ -17,14 +17,14 @@ if(!P.mic)P.mic='<rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5.5 1
 
 Object.assign(I18N.en,{fTitle:"Find a recitation",fIntro:"Choose or record a clip of Sheikh Abdul Basit to find which recording it comes from, where, and the verses recited.",
   fChoose:"Choose from gallery",fChooseA:"Audio file",fRecord:"Record",fStop:"Stop recording",fTip:"10–30 seconds of clear recitation works best. Your clip stays on your phone.",
-  fReading:"Reading the audio…",fListening:"Listening…",fSearching:"Searching the library…",fSpeed:"Trying the clip at a different speed…",fOf:"{a} of {b} index parts",
+  fReading:"Reading the audio…",fListening:"Listening…",fSearching:"Searching the library…",fSpeed:"Still searching…",
   fConfirmed:"Confirmed match",fPossible:"Possible match",fNone:"No reliable match",fNoneTx:"No recording in the library matches this clip. Try 15–30 seconds of clear recitation.",
   fAt:"In the recording: {a} – {b}",fSec:"Section {n}",fClip:"from {a} to {b} in your clip",
   fPlayFrom:"Play from here",fPlaySec:"Play this section",fFull:"Full recitation",fVerses:"Read the surah",fSave:"Save",fSaved:"Saved to Favourites, with a pin at the match",
   fAlso:"Also in another copy:",fSpeedNote:"Your clip plays about {n}% faster or slower than the original.",fPitchNote:"Your clip's pitch was changed ({n} semitones).",
   fNoIndex:"The recording index isn't available yet. Please try again later.",fOffline:"Searching needs an internet connection.",fBad:"This file couldn't be read as audio. Try another file, or record the clip instead.",
   fTooShort:"The clip is too short. At least 4 seconds are needed.",fMicNo:"Recording isn't available on this device or was not allowed.",fLong:"Only the first 10 minutes of the clip are searched.",
-  fAboutTx:"Searches {n} recordings ({h} hours).",
+  
   fHigh:"High confidence",fChecking:"Checking the matches…",fVoiceCheck:"Listening to the voice…",
   fVoiceUnlike:"The voice doesn't sound like Abdul Basit.",
   
@@ -33,14 +33,14 @@ Object.assign(I18N.en,{fTitle:"Find a recitation",fIntro:"Choose or record a cli
   fEngFaster:"Your clip plays about {n}% faster than the original.",fEngSlower:"Your clip plays about {n}% slower than the original.",fEngPitch:"Your clip's pitch differs from the original by about {n} semitones.",fEchoNote:"Found after removing echo from the clip."});
 Object.assign(I18N.ar,{fTitle:"ابحث عن تلاوة بمقطع",fIntro:"اختر أو سجّل مقطعًا للشيخ عبد الباسط لتعرف التسجيل الذي جاء منه، وموضعه، والآيات المتلوّة.",
   fChoose:"اختر من معرض الصور",fChooseA:"ملف صوتي",fRecord:"تسجيل",fStop:"إيقاف التسجيل",fTip:"الأفضل من ١٠ إلى ٣٠ ثانية من تلاوة واضحة. يبقى مقطعك على هاتفك.",
-  fReading:"جارٍ قراءة الصوت…",fListening:"جارٍ الاستماع…",fSearching:"جارٍ البحث في المكتبة…",fSpeed:"تجربة المقطع بسرعة مختلفة…",fOf:"{a} من {b} من أجزاء الفهرس",
+  fReading:"جارٍ قراءة الصوت…",fListening:"جارٍ الاستماع…",fSearching:"جارٍ البحث في المكتبة…",fSpeed:"لا يزال البحث جاريًا…",
   fConfirmed:"تطابق مؤكد",fPossible:"تطابق محتمل",fNone:"لا يوجد تطابق موثوق",fNoneTx:"لا يطابق هذا المقطع أي تسجيل في المكتبة. جرّب ١٥–٣٠ ثانية من تلاوة واضحة.",
   fAt:"في التسجيل: {a} – {b}",fSec:"المقطع {n}",fClip:"من {a} إلى {b} في مقطعك",
   fPlayFrom:"شغّل من هنا",fPlaySec:"شغّل هذا الجزء",fFull:"التلاوة كاملة",fVerses:"اقرأ السورة",fSave:"حفظ",fSaved:"حُفظت في المفضلة مع تثبيت عند الموضع",
   fAlso:"موجود أيضًا في نسخة أخرى:",fSpeedNote:"مقطعك أسرع أو أبطأ من الأصل بنحو {n}٪.",fPitchNote:"طبقة صوت مقطعك غُيِّرت ({n} نصف درجة).",
   fNoIndex:"فهرس التسجيلات غير متاح بعد. حاول لاحقًا.",fOffline:"البحث يحتاج إلى اتصال بالإنترنت.",fBad:"تعذّرت قراءة هذا الملف كصوت. جرّب ملفًا آخر أو سجّل المقطع.",
   fTooShort:"المقطع قصير جدًا. يلزم ٤ ثوانٍ على الأقل.",fMicNo:"التسجيل غير متاح على هذا الجهاز أو لم يُسمح به.",fLong:"يُبحث في أول ١٠ دقائق فقط من المقطع.",
-  fAboutTx:"يبحث في {n} تسجيلًا ({h} ساعة).",
+  
   fHigh:"ثقة عالية",fChecking:"جارٍ التحقق من التطابقات…",fVoiceCheck:"جارٍ الاستماع إلى الصوت…",
   fVoiceUnlike:"الصوت لا يشبه صوت الشيخ عبد الباسط.",
   
@@ -48,8 +48,8 @@ Object.assign(I18N.ar,{fTitle:"ابحث عن تلاوة بمقطع",fIntro:"اخ
   
   fEngFaster:"مقطعك أسرع من الأصل بنحو {n}٪.",fEngSlower:"مقطعك أبطأ من الأصل بنحو {n}٪.",fEngPitch:"طبقة صوت مقطعك تختلف عن الأصل بنحو {n} نصف درجة.",fEchoNote:"وُجد بعد إزالة الصدى من المقطع."});
 Object.assign(I18N.en,{
-  fVerseOpt:"Also recognise the verses (77 MB, downloaded once)",fModel:"Getting the verse recognition ready (about 77 MB, only the first time)…",
-  fVersesStep:"Recognising the verses…",fVersesOf:"part {a} of {b}",fVerseErr:"The verses couldn't be recognised this time.",
+  fVerseOpt:"Also recognise the verses (77 MB, downloaded once)",fModel:"Preparing verse recognition…",
+  fVersesStep:"Recognising the verses…",fVerseErr:"The verses couldn't be recognised this time.",
   fVLbl:"Verses",fVersesPoss:"Verses: possible",fVersesNone:"The verses couldn't be recognised from this clip.",fAyat:"ayah {a}",fAyatN:"ayahs {a}",fQNoisy:"Your clip is very noisy, which can make it harder to find.",
   fOrPlace:"The same words also occur at:",
   fDisagree:"The recording's label doesn't list Sūrah {s}.",
@@ -61,8 +61,8 @@ Object.assign(I18N.en,{
   fBigFile:"This file is very large. If it can't be read, trim it to the part with the recitation.",fTooLong:"This file is too long to read in the browser. Trim it to the part with the recitation (a few minutes) and try again.",
   cEgRadio:"Egyptian Radio",cEgHist:"Egyptian recording",cMosque:"Mosque recording",cIntlRadio:"Radio outside Egypt",cRadioUn:"Radio · station not named",cOther:"Other recording",cStudio:"Studio set"});
 Object.assign(I18N.ar,{
-  fVerseOpt:"تعرّف أيضًا على الآيات (٧٧ ميغابايت، تُنزَّل مرة واحدة)",fModel:"جارٍ تجهيز التعرّف على الآيات (نحو ٧٧ ميغابايت، أول مرة فقط)…",
-  fVersesStep:"جارٍ التعرّف على الآيات…",fVersesOf:"الجزء {a} من {b}",fVerseErr:"تعذّر التعرّف على الآيات هذه المرة.",
+  fVerseOpt:"تعرّف أيضًا على الآيات (٧٧ ميغابايت، تُنزَّل مرة واحدة)",fModel:"جارٍ تجهيز التعرّف على الآيات…",
+  fVersesStep:"جارٍ التعرّف على الآيات…",fVerseErr:"تعذّر التعرّف على الآيات هذه المرة.",
   fVLbl:"الآيات",fVersesPoss:"الآيات: محتملة",fVersesNone:"تعذّر التعرّف على الآيات من هذا المقطع.",fAyat:"الآية {a}",fAyatN:"الآيات {a}",fQNoisy:"مقطعك كثير الضجيج، وهذا قد يصعّب العثور عليه.",
   fOrPlace:"الكلمات نفسها تأتي أيضًا في:",
   fDisagree:"بيانات التسجيل لا تذكر سورة {s}.",
@@ -411,7 +411,7 @@ function finderVerseHTML(p,label){
 /* ---------- screen ---------- */
 const fmtT=s=>{s=Math.max(0,Math.floor(s+1e-6));const h=Math.floor(s/3600),m=Math.floor(s%3600/60),x=s%60;return (h?h+":"+String(m).padStart(2,"0"):m)+":"+String(x).padStart(2,"0")};
 function finderStatus(step,sub,frac){
-  const st=$("#fStatus");if(!step){st.hidden=true;return}st.hidden=false;$("#fStep").textContent=step;$("#fStepSub").textContent=sub||"";
+  const st=$("#fStatus");if(!step){st.hidden=true;return}st.hidden=false;$("#fStep").textContent=step;const ss=$("#fStepSub");ss.textContent=sub||"";ss.hidden=!sub;
   const pb=$("#fProg");if(pb){pb.hidden=frac==null;if(frac!=null)pb.firstElementChild.style.width=Math.round(Math.min(1,frac)*100)+"%"}
 }
 function finderSurah(tr){
@@ -622,7 +622,7 @@ async function finderRun(blob){
     const dur=dec.x.length/FPRINT.FP.sr;
     finderStatus(t("fListening"));
     await new Promise(r=>setTimeout(r,30));
-    const prog=(a,b)=>finderStatus(t("fSearching"),fx("fOf",{a:numFmt(a),b:numFmt(b)}),a/b);
+    const prog=(a,b)=>finderStatus(t("fSearching"),"",a/b);
     let res=await finderSearch(dec.x,prog,1,"r"),list=finderSections(res);const notes=[dec.cut?t("fLong"):""];let edit=null;
     const searches=[res];   // every search, for the recognition engine (js/engine/pipeline.js)
     /* nothing certain: the clip may have been sped up or slowed down (common on social media), with the pitch
@@ -647,7 +647,7 @@ async function finderRun(blob){
       if(g)tries.unshift(["pt",[g.semis,g.k]]);
       for(let i=0;i<tries.length;i++){
         const [m,f]=tries[i];
-        const res2=await finderSearch(dec.x,(a,b)=>finderStatus(t("fSpeed"),fx("fOf",{a:numFmt(a),b:numFmt(b)}),(i+a/b)/tries.length),f,m,dur>90?1200:600),r2=finderSections(res2,true);searches.push(res2);
+        const res2=await finderSearch(dec.x,(a,b)=>finderStatus(t("fSpeed"),"",(i+a/b)/tries.length),f,m,dur>90?1200:600),r2=finderSections(res2,true);searches.push(res2);
         if(r2.some(r=>r.level==="confirmed")){list=r2;res=res2;edit={mode:m,f};
           /* a pitch change that equals the speed change is a plain speed-up or slow-down (both changed together) */
           if(m==="e")notes.push(t("fEchoNote"));
@@ -671,7 +671,7 @@ async function finderRun(blob){
            or more; a shift of 1-2 semitones is left as it is (the speech model copes, and resampling costs as much as it gains) */
         const sm=!edit?0:edit.mode==="p"?edit.f:edit.mode==="pt"||edit.mode==="e"?edit.f[0]:0;
         const rate=!edit?1:edit.mode==="r"?edit.f:Math.abs(sm)>=3?Math.pow(2,-sm/12):1;
-        verses=await ayahRecognise(dec.ab,wins,(i,n)=>{if(AYAH.ready)finderStatus(t("fVersesStep"),n>1?fx("fVersesOf",{a:numFmt(i+1),b:numFmt(n)}):"",n>1?i/n:null)},rate);
+        verses=await ayahRecognise(dec.ab,wins,(i,n)=>{if(AYAH.ready)finderStatus(t("fVersesStep"),"",n>1?i/n:null)},rate);
         AYAH.onModel=null;
         if(list.length){
           let dropped=false;
@@ -769,13 +769,10 @@ $("#fRec").addEventListener("click",async()=>{
   mr.onstop=()=>{clearInterval(tick);stream.getTracks().forEach(x=>x.stop());finderRec=null;finderRecLabel();finderRun(new Blob(chunks,{type:mr.mimeType||"audio/webm"}))};
   mr.start(1000);setTimeout(()=>{if(finderRec===mr)mr.stop()},60000);
 });
-/* what the index covers, under the buttons */
-async function finderAbout(){
+/* the finder screen is opened */
+function finderAbout(){
   finderRecLabel();
   $("#fVerseOpt").checked=S.fVerses!==false;
-  try{const m=await finderManifest();const n=m.recs.filter(r=>r[1]>0).length;
-    $("#fAbout").textContent=fx("fAboutTx",{n:numFmt(n),h:numFmt(Math.round(m.hours)),d:m.built})}
-  catch(e){$("#fAbout").textContent=""}
 }
 const _showF=show;show=function(id){_showF(id);if(id==="finder")finderAbout()};
 /* labels set from code follow a change of language */

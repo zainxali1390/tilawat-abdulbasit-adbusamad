@@ -21,7 +21,12 @@ let fails=0;const ok=(c,m)=>{console.log((c?'PASS ':'FAIL ')+m);if(!c)fails++};
      if(!window.__w){const run=finderRun;finderRun=async(...a)=>{window.__s=true;return run(...a)};window.__w=true}});
    await p.setInputFiles('#fFile',path.join(DIR,c.file));
    await p.waitForFunction(()=>window.__s||FINDER.busy,null,{timeout:30000});
+   const seen=new Set();const poll=setInterval(()=>p.evaluate(()=>{const st=document.querySelector('#fStatus');return st&&!st.hidden?document.querySelector('#fStep').textContent+'|'+document.querySelector('#fStepSub').textContent:null}).then(x=>{if(x)seen.add(x)}).catch(()=>{}),150);
    await p.waitForFunction(()=>!FINDER.busy&&document.querySelector('#fResults').innerHTML.length>0,null,{timeout:600000});
+   clearInterval(poll);
+   const steps=[...seen];
+   ok(steps.length>0&&steps.every(x=>{const [st,sub]=x.split('|');return !/index parts|من أجزاء الفهرس|different speed|بسرعة مختلفة/.test(st+sub)&&(sub===''||/^[0-9٠-٩]+%$/.test(sub))}),`[${lang}] ${c.name}: progress shows plain steps only (${steps.map(x=>x.replace(/\|$/,'')).join(' · ')})`);
+   ok(!(await p.$('#fAbout')),`[${lang}] ${c.name}: no library count line`);
    const r=await p.evaluate(()=>({text:document.querySelector('#fResults').innerText,cards:document.querySelectorAll('#fResults .fres:not(.fnone)').length,
      evid:document.querySelectorAll('#fResults .fevid,#fResults .fwords,#fResults .freasons').length,
      notes:[...document.querySelectorAll('#fResults .fnote')].map(e=>e.innerText.trim())}));

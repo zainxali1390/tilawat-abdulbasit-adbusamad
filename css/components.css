@@ -471,7 +471,6 @@ body.light #mushaf{--mp-bg:#fdfaf3;--mp-ink:#1b1810;--mp-acc:#a8823c;--mp-soft:#
 .fbtn2.on{background:color-mix(in srgb,#d0504a 22%,transparent);border-color:#d0504a;color:#f0a39e}
 .fnote{font-size:12px;color:var(--muted);line-height:1.5;margin:12px 4px 0}
 .fhero .fnote{margin:14px 0 0}
-.fabout{text-align:center;margin-top:18px}
 .fstatus{display:flex;align-items:center;gap:14px;padding:16px;margin-top:14px}
 .fstatus .sp{flex:none}
 .fstatus .ftx{display:flex;flex-direction:column;min-width:0}

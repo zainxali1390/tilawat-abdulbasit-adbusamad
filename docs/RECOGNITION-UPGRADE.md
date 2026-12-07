@@ -16,13 +16,14 @@ This answers the 12-section brief "Advanced AI recitation identification engine 
   - the count of unindexed recordings.
 - **The rest of the text is shorter**, for example: "No recording in the library matches this clip. Try 15–30 seconds of clear recitation."
 - **The clip's sound:** one line, only when it helps: "Your clip is very noisy, which can make it harder to find." It is shown both on a match and on "No reliable match".
+- **The progress box shows only plain steps** ("Searching the library…", "Still searching…", "Recognising the verses…", "Checking the matches…") and the bar. There is no "260 of 514 index parts" and no "Trying the clip at a different speed". The "Searches 1064 recordings" line under the buttons was removed.
 - **`js/engine/features.js` is now loaded.** It had never been loaded by the page.
 
 **Code:**
 - `js/finder.js`: the card, the text in English and Arabic, and `finderQualityTx`.
-- `index.html` and `sw.js`: `features.js` added. Service worker v47, result cache key `p9`.
+- `index.html` and `sw.js`: `features.js` added. Service worker v48, result cache key `p9`.
 
-**Test:** `tools/engine/eval/test_card.js` (29 checks, the real app page, English and Arabic).
+**Test:** `tools/engine/eval/test_card.js` (41 checks, the real app page, English and Arabic).
 
 **Results:** `tools/engine/eval/results/upgrade-20261206/`.
 
@@ -60,7 +61,7 @@ A real result, from a clip of the 1950s Egyptian Radio recording with the pitch 
 
 | Test | Checks | Result |
 |---|---|---|
-| `test_card.js`: the real app page, English and Arabic | 29 | all pass |
+| `test_card.js`: the real app page, English and Arabic | 41 | all pass |
 | `test_edits.mjs`, `test_verify.mjs`, `test_match.mjs`, `test_candidates.mjs`, `test_archive.mjs` | | all pass |
 
 **Cases** (`results/upgrade-20261206/card-cases.json`): two clips of the radio recording, the same clip with 0 dB noise, and with the pitch raised 6 semitones.
@@ -69,6 +70,7 @@ A real result, from a clip of the 1950s Egyptian Radio recording with the pitch 
 - none of the removed text is shown (confidence, points, "s matched", date chip, "verses agree", evidence lines, words);
 - every note is short;
 - the noisy note appears for the noisy clip only (the noisy clip gives "No reliable match", and the note is shown there);
+- the progress box shows plain steps only, with no index-part counts, and the library count line is gone;
 - no page errors.
 
 **Library change during this round:** the library was updated on the branch (now 1,064 recordings). Three recordings used by the earlier test cases were removed, so the cases were remade from a recording that is still in the library.
