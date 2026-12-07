@@ -98,7 +98,7 @@ function updatePlayer(){
   $("#npCard").classList.toggle("idle",!has);$("#player").classList.toggle("noplay",!has);
   $$(".big .ctrls, .big input[type=range], .big .times").forEach(el=>el.classList.toggle("idle",!has));
   const inf=has?trInfo(cur):{};
-  $("#kvStyle").textContent=inf.style||"—";$("#kvYear").textContent=inf.year||"—";$("#kvLoc").textContent=inf.loc||"—";$("#kvSrc").textContent=inf.src||"—";
+  $("#kvStyle").textContent=inf.style||"—";$("#kvYear").textContent=inf.year||"—";$("#kvLoc").textContent=inf.loc||"—";
   $("#ptTextIn").innerHTML=has&&cur.n===1?FATIHA.map((v,i)=>v[0]+` <span class="aya u-gold">﴿${arNum(i+1)}﴾</span>`).join(" "):`<span class="pt-none">${t("noText")}</span>`;
   const fav=has&&S.favs.some(x=>x&&x.k===cur.k);
   $("#favBtn").classList.toggle("on",fav);

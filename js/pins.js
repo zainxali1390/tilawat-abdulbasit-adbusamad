@@ -11,12 +11,62 @@ Object.assign(I18N.tr,{pin:"İşaretle",pinThis:"Bu anı işaretle",pinned:"{t} 
 const pinT=(k,v)=>t(k).replace("{t}",v);
 
 const pinsOf=k=>((S.pins[k]&&S.pins[k].m)||[]).slice().sort((a,b)=>a-b);
-function addPin(){
+/* where the current phrase began: reads the last ~45 s of the recording, finds the latest pause (a stretch
+   clearly quieter than his voice) before the moment pressed, and returns the time he starts again after it.
+   Returns null when the audio can't be read (no connection, no CORS), so the pin falls back to the moment pressed */
+async function phraseStart(url,at,dur){
+  const W=45,from=Math.max(0,at-W);
+  let ab,t0=0;
+  const AC=window.AudioContext||window.webkitAudioContext;if(!AC||!url)return null;
+  const ctl=new AbortController(),to=setTimeout(()=>ctl.abort(),12000);
+  try{
+    let res=await fetch(url,{headers:{Range:"bytes=0-1"},signal:ctl.signal});
+    const cr=res.headers.get("Content-Range"),total=cr&&+cr.split("/")[1];
+    let buf;
+    if(res.status===206&&total&&dur){
+      const bps=total/dur,b0=Math.floor(from*bps),b1=Math.min(total-1,Math.ceil((at+8)*bps));
+      res=await fetch(url,{headers:{Range:`bytes=${b0}-${b1}`},signal:ctl.signal});
+      if(res.status!==206)return null;
+      buf=await res.arrayBuffer();t0=b0/bps;
+    }else{
+      /* no ranges (an app file or a blob): small enough to read whole */
+      if(total&&total>40e6)return null;
+      res=await fetch(url,{signal:ctl.signal});if(!res.ok)return null;buf=await res.arrayBuffer();
+    }
+    const ac=new AC();
+    try{ab=await new Promise((ok,no)=>{const p=ac.decodeAudioData(buf,ok,no);if(p&&p.then)p.then(ok,no)})}finally{try{ac.close()}catch(e){}}
+  }catch(e){return null}finally{clearTimeout(to)}
+  /* loudness in 50 ms frames, in dB */
+  const x=ab.getChannelData(0),sr=ab.sampleRate,hop=Math.round(sr*0.05),db=[];
+  for(let i=0;i+hop<=x.length;i+=hop){let e=0;for(let j=i;j<i+hop;j++)e+=x[j]*x[j];db.push(10*Math.log10(e/hop+1e-10))}
+  if(db.length<20)return null;
+  const srt=db.slice().sort((a,b)=>a-b),lo=srt[Math.floor(srt.length*0.1)],hi=srt[Math.floor(srt.length*0.9)];
+  if(hi-lo<8)return null;   // no clear difference between voice and pause
+  const thr=lo+(hi-lo)*0.35,quiet=db.map(v=>v<thr);
+  /* the frame of the moment pressed, then back to the latest pause of at least 0.6 s */
+  let i=Math.min(db.length-1,Math.max(0,Math.round((at-t0)/0.05)));
+  const need=12;
+  /* pressed during a pause: the next phrase starts where it ends */
+  if(quiet[i]){let j=i;while(j<db.length&&quiet[j])j++;let k=i;while(k>0&&quiet[k-1])k--;if(j-k>=need)return j<db.length?Math.max(0,t0+j*0.05-0.3):null}
+  let run=0;
+  for(;i>=0;i--){
+    if(quiet[i]){run++;if(run>=need){let e=i+run;return Math.max(0,t0+e*0.05-0.3)}}
+    else run=0;
+  }
+  return from===0?0:null;   // reached the start of the recording
+}
+let _pinBusy=false;
+async function addPin(){
   if(!cur||!isFinite(au.duration)||!au.duration){toast(t("pinWait"));return}
-  const at=Math.floor(au.currentTime||0),m=pinsOf(cur.k);
+  if(_pinBusy)return;_pinBusy=true;
+  const tr=cur,now=au.currentTime||0;
+  let at=Math.floor(now);
+  try{const s=await phraseStart(au.currentSrc||resolveUrl(tr.url),now,au.duration);if(s!=null&&s-now<=8&&now-s<=46)at=Math.floor(s)}catch(e){}
+  _pinBusy=false;
+  const m=pinsOf(tr.k);
   const near=m.find(x=>Math.abs(x-at)<=3);
   if(near!=null){toast(pinT("pinExists",fmt(near)));return}
-  S.pins[cur.k]={tr:cur,m:m.concat(at).sort((a,b)=>a-b)};save();
+  S.pins[tr.k]={tr,m:m.concat(at).sort((a,b)=>a-b)};save();
   renderPins(true);toast(pinT("pinned",fmt(at)));
   if(navigator.vibrate)try{navigator.vibrate(12)}catch(e){}
 }

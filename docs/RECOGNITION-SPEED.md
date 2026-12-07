@@ -59,7 +59,7 @@ When the recording is not in the library, every search still runs, so the answer
 - `test_app.js` on 7 current clips (clean, pitch +8, echo, ×1.5, all edits, hall, echo + pitch): all found at Confirmed, start within 0.2 s. Arabic, fallback with the indexes blocked, and noise ("No reliable match") pass. No page errors.
 - `test_card.js`: the 2 clips whose recordings are still in the library pass in English and Arabic. The other 5 come from 3 recordings that are no longer in the library index; the old code gives the same empty result.
 
-Service worker v65; result cache key `p11`.
+Service worker v67; result cache key `p11`.
 
 ## Still hard
 
