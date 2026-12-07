@@ -648,6 +648,7 @@ async function finderGuide(blob){
 /* ---------- the search ---------- */
 async function finderRun(blob){
   if(FINDER.busy)return;FINDER.busy=true;FINDER.last=blob;FINDER.run=(FINDER.run||0)+1;FINDER.bg=null;
+  finderHold("run",true);
   /* how long each stage took (ms), for measurement only (tools/engine/eval/run_finder.js) */
   const T0=performance.now(),TM=FINDER.times={},mark=k=>{TM[k]=Math.round(performance.now()-T0)};
   $("#fResults").innerHTML="";
@@ -827,7 +828,9 @@ async function finderRun(blob){
     finderStatus();
     const k=e&&e.code==="noindex"?"fNoIndex":(e&&e.code==="net"?"fNet":"fOffline");
     $("#fResults").innerHTML=`<div class="card fres fnone"><p>${t(k)}</p>${k!=="fNoIndex"?`<div class="facts"><button class="btn-gold" data-fretry>${ic("repeat")}${t("fRetry")}</button></div>`:""}</div>`;
-  }finally{FINDER.busy=false}
+  }finally{FINDER.busy=false;
+    /* the screen may turn off again once the verses have been added (or a newer search has taken over) */
+    const me=FINDER.run;Promise.resolve(FINDER.bg).catch(()=>{}).then(()=>{if(!FINDER.busy&&FINDER.run===me)finderHold("run",false)})}
 }
 for(const id of ["#fFile","#fFileA"])$(id).addEventListener("change",e=>{const f=e.target.files&&e.target.files[0];e.target.value="";if(f)finderRun(f)});
 $("#fResults").addEventListener("click",e=>{if(e.target.closest("[data-fretry]")&&FINDER.last)finderRun(FINDER.last)});
@@ -843,16 +846,27 @@ async function finderShared(){
 window.addEventListener("load",finderShared);
 $("#fVerseOpt").addEventListener("change",e=>{S.fVerses=e.target.checked;save()});
 /* record the clip with the microphone */
+/* the screen stays on while the finder works: listening, searching, and adding verses to the cards afterwards
+   (Screen Wake Lock). A phone releases the lock when the app is hidden, so it is asked again when the app comes
+   back while work remains. Phones without it simply carry on as before. FINDER.wake: for the tests */
+const finderWake={why:new Set(),lock:null};FINDER.wake=finderWake;
+async function finderWakeSet(){
+  const W=finderWake,want=W.why.size>0&&!document.hidden;
+  if(want&&!W.lock&&navigator.wakeLock){try{const l=await navigator.wakeLock.request("screen");if(W.why.size&&!W.lock){W.lock=l;l.addEventListener("release",()=>{if(W.lock===l)W.lock=null})}else l.release().catch(()=>{})}catch(e){}}
+  else if(!W.why.size&&W.lock){const l=W.lock;W.lock=null;l.release().catch(()=>{})}
+}
+function finderHold(k,on){if(on)finderWake.why.add(k);else finderWake.why.delete(k);finderWakeSet()}
+document.addEventListener("visibilitychange",()=>{if(!document.hidden)finderWakeSet()});
 let finderRec=null;
 function finderRecLabel(){$("#fRecTx").textContent=t(finderRec?"fStop":"fRecord");$("#fRec").classList.toggle("on",!!finderRec)}
 $("#fRec").addEventListener("click",async()=>{
   if(finderRec){finderRec.stop();return}
   if(!navigator.mediaDevices||!window.MediaRecorder){toast(t("fMicNo"));return}
   let stream;try{stream=await navigator.mediaDevices.getUserMedia({audio:{echoCancellation:false,noiseSuppression:false,autoGainControl:false}})}catch(e){toast(t("fMicNo"));return}
-  const chunks=[];const mr=new MediaRecorder(stream);finderRec=mr;finderRecLabel();
+  const chunks=[];const mr=new MediaRecorder(stream);finderRec=mr;finderRecLabel();finderHold("rec",true);
   const t0=Date.now();const tick=setInterval(()=>finderStatus(t("fListening"),fmtT((Date.now()-t0)/1000)),500);
   mr.ondataavailable=e=>{if(e.data&&e.data.size)chunks.push(e.data)};
-  mr.onstop=()=>{clearInterval(tick);stream.getTracks().forEach(x=>x.stop());finderRec=null;finderRecLabel();finderRun(new Blob(chunks,{type:mr.mimeType||"audio/webm"}))};
+  mr.onstop=()=>{clearInterval(tick);finderHold("rec",false);stream.getTracks().forEach(x=>x.stop());finderRec=null;finderRecLabel();finderRun(new Blob(chunks,{type:mr.mimeType||"audio/webm"}))};
   mr.start(1000);setTimeout(()=>{if(finderRec===mr)mr.stop()},60000);
 });
 /* the finder screen is opened */

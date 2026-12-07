@@ -4,7 +4,7 @@ if('serviceWorker' in navigator && (location.protocol==='https:'||location.hostn
   window.addEventListener('load',()=>{
     navigator.serviceWorker.register('sw.js',{scope:'./'}).then(reg=>{
       // an installed app can stay open for days: look for a new version whenever it comes back to the screen
-      document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')reg.update().catch(()=>{})});
+      document.addEventListener('visibilitychange',()=>{if(reg&&document.visibilityState==='visible')reg.update().catch(()=>{})});
     }).catch(()=>{});
   });
 }
