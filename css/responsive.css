@@ -13,7 +13,7 @@ img,svg{max-width:100%}
   .bar{padding:0 16px}
   .home-title .ttl-ar{font-size:38px}
   .home-title .ttl-en{font-size:22px}
-  .grid{grid-template-columns:repeat(6,1fr)}
+  .grid{grid-template-columns:repeat(3,1fr)}
   .agrid{grid-template-columns:repeat(3,1fr)}
   .slist{display:grid;grid-template-columns:1fr 1fr;column-gap:28px}
   #klist{display:grid;grid-template-columns:1fr 1fr;gap:0 14px;align-items:start}
