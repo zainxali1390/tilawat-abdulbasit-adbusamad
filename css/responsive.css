@@ -16,8 +16,6 @@ img,svg{max-width:100%}
   .grid{grid-template-columns:repeat(3,1fr)}
   .agrid{grid-template-columns:repeat(3,1fr)}
   .slist{display:grid;grid-template-columns:1fr 1fr;column-gap:28px}
-  #klist{display:grid;grid-template-columns:1fr 1fr;gap:0 14px;align-items:start}
-  #klist .kgrp{grid-column:1/-1}
   #player .body,#prefs .body,#appearance .body,#audio .body,#notifs .body,#about .body,#more .body,#language .body{max-width:620px;margin:0 auto;width:100%}
   #mPages{max-width:640px}
   #mTr{max-width:760px}
@@ -38,7 +36,6 @@ img,svg{max-width:100%}
   #home .hcol2 .sec:first-child{margin-top:16px}
   .agrid{grid-template-columns:repeat(4,1fr)}
   .slist{grid-template-columns:repeat(3,1fr)}
-  #klist{grid-template-columns:repeat(3,1fr)}
   #favList .card,#recentList{columns:2;column-gap:0}
 }
 @media (max-height:520px) and (orientation:landscape){

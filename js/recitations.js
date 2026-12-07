@@ -168,9 +168,11 @@ async function kTracks(K){
     tAr:it.ar,tEn:en,y:"",pAr:K.ar,pEn:K.en,aAr:"الختمات",aEn:"Khatmas",sAr:K.ar,sEn:K.en,kh:K.id,ki:i}});
 }
 function renderKhatam(){
-  $("#klist").innerHTML=Object.keys(KGRP).map(g=>`<div class="kgrp">${isAr()?KGRP[g][1]:KGRP[g][0]}</div>`+KHATMAS.filter(K=>K.grp===g).map(K=>{
+  $("#klist").innerHTML=Object.keys(KGRP).map(g=>`<div class="kgrp">${isAr()?KGRP[g][1]:KGRP[g][0]}</div><div class="agrid">`+KHATMAS.filter(K=>K.grp===g).map(K=>{
     const pr=kp(K.id),tot=K.yt?K.ytCount:(K.files&&!K.ia)?K.files.length:(lsGet("kt:"+K.id)||(K.rec?114:0)),pct=tot?Math.round((K.yt?(pr.last|0):pr.done.length)/tot*100):0;
-    return `<button class="card kcard" data-k="${K.id}"><b>${isAr()?K.ar:K.en}</b>${isAr()?"":`<div class="ar">${K.ar}</div>`}<small>${(isAr()?K.noteAr:K.noteEn)?(isAr()?K.noteAr:K.noteEn)+" · ":""}${K.yt?Math.min((kp(K.id).last|0),K.ytCount)+" / "+K.ytCount+" "+t("listened"):K.empty?t("noRec"):(tot?pr.done.length+" / "+tot+" "+t("listened"):t("tapToLoad"))}</small><div class="kbar"><i style="width:${pct}%"></i></div></button>`}).join("")).join("");
+    const note=isAr()?K.noteAr:K.noteEn;
+    const prog=K.yt?Math.min((pr.last|0),K.ytCount)+" / "+K.ytCount+" "+t("listened"):K.empty?t("noRec"):(tot?pr.done.length+" / "+tot+" "+t("listened"):t("tapToLoad"));
+    return `<button class="card atile ktile" data-k="${K.id}"><span class="an">${isAr()?K.ar:K.en}</span>${isAr()?"":`<span class="aa">${K.ar}</span>`}${note?`<span class="kn">${note}</span>`:""}<span class="ac">${prog}</span><div class="kbar"><i style="width:${pct}%"></i></div></button>`}).join("")+`</div>`).join("");
 }
 $("#klist").addEventListener("click",e=>{const b=e.target.closest("[data-k]");if(!b)return;S.kid=b.dataset.k;save();go("khatma")});
 let kCur={K:null,list:[]};

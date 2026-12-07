@@ -189,7 +189,7 @@ input[type=range]::-moz-range-thumb{width:13px;height:13px;border-radius:50%;bac
 .trseg button.on{background:#3a3424;color:#fff3d1}
 
 /* khatam */
-.klist{display:flex;flex-direction:column;gap:12px;margin-top:6px}
+.klist{margin-top:6px}
 .kbtn{border:1px solid var(--line);border-radius:18px;background:var(--card);padding:14px;text-align:center;font-size:15.5px}
 .kbtn small{display:block;color:var(--muted);font-size:12px;margin-top:2px}
 .kbtn:active{border-color:var(--gold)}
@@ -297,6 +297,9 @@ body.lang-ar .dua p{font-family:var(--ar)}
 .kcard small{display:block;color:var(--muted);font-size:12px;margin-top:4px;line-height:1.45}
 .kcard .kbar{margin-top:10px}
 .kgrp{font-size:13px;color:var(--gold);margin:16px 4px 8px}
+.ktile{min-height:120px}
+.ktile .kn{font-size:11px;color:var(--muted);line-height:1.35}
+.ktile .kbar{width:100%;margin-top:8px}
 .khead{padding:16px;text-align:center;margin-bottom:12px}
 .khead .ttl-ar{font-size:24px}
 .ksub{color:var(--muted);font-size:12.5px;margin-top:4px;line-height:1.5}
