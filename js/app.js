@@ -1,6 +1,6 @@
 /* Start-up: splash, icons, theme/language, then press feedback for every tappable item */
 /* boot */
-const SPLASH_IMG="assets/images/splash.jpg";
+const SPLASH_IMG="assets/images/splash-cut.webp";
 $("#spImg").src=SPLASH_IMG;
 $$("[data-ic]").forEach(s=>{const n=s.dataset.ic;s.setAttribute("viewBox","0 0 24 24");s.setAttribute("fill","none");s.setAttribute("stroke","currentColor");s.setAttribute("stroke-width","1.7");s.setAttribute("stroke-linecap","round");s.setAttribute("stroke-linejoin","round");s.innerHTML=P[n]||""});
 $$("[data-mosque]").forEach(s=>s.innerHTML=MOSQUE);
