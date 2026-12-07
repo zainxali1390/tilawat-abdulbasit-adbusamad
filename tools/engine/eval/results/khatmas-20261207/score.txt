@@ -1,0 +1,68 @@
+== khatma clips, before (1,064 recordings)
+edit                    n  conf high poss  found   wrong c/h/p  secs
+clean                 11     5    0    0      5     0/  0/  0   11.0
+clean (hidden)        11     5    0    0      5     0/  0/  0    8.6
+echo_strong           11     2    0    0      2     0/  0/  0   16.2
+echo_strong (hidden)  11     2    0    0      2     0/  0/  0   12.8
+mix_all               11     1    1    0      2     0/  0/  0   15.0
+mix_all (hidden)      11     1    1    0      2     0/  0/  0   11.8
+noise0                11     1    2    0      3     0/  0/  0   21.3
+noise0 (hidden)       11     1    2    0      3     0/  0/  0   11.4
+pitch+8               11     4    2    0      6     0/  0/  0   14.7
+pitch+8 (hidden)      11     4    2    0      6     0/  0/  0   10.3
+ALL                  110    26   10    0     36     0/  0/  0   13.3
+== khatma clips, after (1,988 recordings)
+edit                    n  conf high poss  found   wrong c/h/p  secs
+clean                 11    11    0    0     11     0/  0/  0    0.8
+clean (hidden)        11     7    0    0      7     0/  0/  0   10.1
+echo_strong           11    11    0    0     11     0/  0/  0    1.1
+echo_strong (hidden)  11     5    0    0      5     0/  0/  0   14.1
+mix_all               11     8    2    0     10     0/  0/  0    8.4
+mix_all (hidden)      11     1    1    1      3     0/  0/  0   13.5
+noise0                11    11    0    0     11     0/  0/  0    1.4
+noise0 (hidden)       11     3    2    0      5     0/  0/  0   18.4
+pitch+8               11    10    1    0     11     0/  0/  0    5.2
+pitch+8 (hidden)      11     4    4    0      8     0/  0/  0   15.0
+ALL                  110    71   10    1     82     0/  0/  0    8.8
+== hard-edit set, before (v68)
+edit                    n  conf high poss  found   wrong c/h/p  secs
+chipmunk1.5           13    13    0    0     13     0/  0/  0    5.2
+chipmunk1.5 (hidden)  13     1    0    0      1     0/  0/  0   14.6
+clean                 13    13    0    0     13     0/  0/  0    0.6
+clean (hidden)        13     1    0    0      1     0/  0/  0   15.6
+echo_strong           13    13    0    0     13     0/  0/  0    1.3
+echo_strong (hidden)  13     1    0    0      1     0/  0/  0   18.4
+hall                  13     9    0    2     11     0/  0/  0    5.1
+hall (hidden)         13     1    0    0      1     0/  0/  0   12.1
+lowbit8k              13    12    0    0     12     0/  0/  0    1.6
+lowbit8k (hidden)     13     0    0    1      1     0/  0/  0   14.4
+mix_all               13     9    1    0     10     0/  0/  0    7.2
+mix_all (hidden)      13     1    0    0      1     0/  0/  0   11.5
+mix_echo_pitch        13    11    0    0     11     0/  0/  0    5.6
+mix_echo_pitch (hidden)  13     1    0    0      1     0/  0/  0   13.8
+noise0                13    10    0    0     10     0/  0/  0    3.0
+noise0 (hidden)       13     1    0    0      1     0/  0/  0   14.5
+pitch+8               13    12    0    0     12     0/  0/  0    5.9
+pitch+8 (hidden)      13     1    0    0      1     0/  0/  0   11.0
+ALL                  234   110    1    3    114     0/  0/  0    9.0
+== hard-edit set, after
+edit                    n  conf high poss  found   wrong c/h/p  secs
+chipmunk1.5           13    13    0    0     13     0/  0/  0    6.7
+chipmunk1.5 (hidden)  13     2    0    0      2     0/  0/  0   13.2
+clean                 13    13    0    0     13     0/  0/  0    0.7
+clean (hidden)        13     2    0    0      2     0/  0/  0   12.8
+echo_strong           13    13    0    0     13     0/  0/  0    1.4
+echo_strong (hidden)  13     2    0    0      2     0/  0/  0   19.0
+hall                  13    10    0    1     11     0/  0/  0    4.0
+hall (hidden)         13     2    0    0      2     0/  0/  0   11.5
+lowbit8k              13    12    0    0     12     0/  0/  0    1.5
+lowbit8k (hidden)     13     2    0    0      2     0/  0/  0   12.5
+mix_all               13     8    1    0      9     0/  0/  0    9.4
+mix_all (hidden)      13     2    0    0      2     0/  0/  0   13.2
+mix_echo_pitch        13    11    0    0     11     0/  0/  0    5.8
+mix_echo_pitch (hidden)  13     2    0    0      2     0/  0/  0   14.7
+noise0                13    10    0    1     11     0/  0/  0    3.4
+noise0 (hidden)       13     2    0    0      2     0/  0/  0   11.8
+pitch+8               13    12    0    0     12     0/  0/  0    7.4
+pitch+8 (hidden)      13     2    0    0      2     0/  0/  0   11.7
+ALL                  234   120    1    2    123     0/  0/  0    8.9
