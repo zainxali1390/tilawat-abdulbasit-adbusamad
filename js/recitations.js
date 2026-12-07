@@ -167,12 +167,19 @@ async function kTracks(K){
     return {k:"kh:"+K.ia+":"+it.name,url:"https://archive.org/download/"+K.ia+"/"+it.name.split("/").map(encodeURIComponent).join("/"),eg:1,n:0,
     tAr:it.ar,tEn:en,y:"",pAr:K.ar,pEn:K.en,aAr:"الختمات",aEn:"Khatmas",sAr:K.ar,sEn:K.en,kh:K.id,ki:i}});
 }
+/* shorter names for the khatam tiles only; the full name stays on the khatma's own page */
+const KSHORT={"k-mur":["Murattal · Hafs","المرتل · حفص"],"k-muj":["Mujawwad · Hafs","المجود · حفص"],
+ "k-war":["Murattal · Warsh (Morocco)","المرتل · ورش (المغرب)"],"k-egr":["Murattal · Egyptian Radio 1965","المرتل · الإذاعة المصرية 1965"],
+ "k-kwt":["Murattal · Kuwait Radio 1970s","المرتل · إذاعة الكويت، السبعينيات"],"k-wh86":["Murattal · Warsh, home 1986","المرتل · ورش، منزل الشيخ 1986"],
+ "k-arb2":["Khatmat al-Arbaʿ","ختمة الأرباع"],"k-m1":["First Mujawwad · rare","المجود الأول · نادر"],
+ "k-m69":["Mujawwad 1969 · original","المجود 1969 · نسخة أصلية"],"k-ahz":["Khatmat al-Aḥzāb","ختمة الأحزاب"],
+ "k-sh2":["The Four Greats, 1969","الأربعة الكبار 1969"],"k-sh1":["Shared · early 1950s","المشتركة · أوائل الخمسينيات"]};
 function renderKhatam(){
   $("#klist").innerHTML=Object.keys(KGRP).map(g=>`<div class="kgrp">${isAr()?KGRP[g][1]:KGRP[g][0]}</div><div class="agrid">`+KHATMAS.filter(K=>K.grp===g).map(K=>{
     const pr=kp(K.id),tot=K.yt?K.ytCount:(K.files&&!K.ia)?K.files.length:(lsGet("kt:"+K.id)||(K.rec?114:0)),pct=tot?Math.round((K.yt?(pr.last|0):pr.done.length)/tot*100):0;
-    const note=isAr()?K.noteAr:K.noteEn;
+    const note=isAr()?K.noteAr:K.noteEn,sh=KSHORT[K.id]||[K.en,K.ar];
     const prog=K.yt?Math.min((pr.last|0),K.ytCount)+" / "+K.ytCount+" "+t("listened"):K.empty?t("noRec"):(tot?pr.done.length+" / "+tot+" "+t("listened"):t("tapToLoad"));
-    return `<button class="card atile ktile" data-k="${K.id}"><span class="an">${isAr()?K.ar:K.en}</span>${isAr()?"":`<span class="aa">${K.ar}</span>`}${note?`<span class="kn">${note}</span>`:""}<span class="ac">${prog}</span><div class="kbar"><i style="width:${pct}%"></i></div></button>`}).join("")+`</div>`).join("");
+    return `<button class="card atile ktile" data-k="${K.id}" title="${isAr()?K.ar:K.en}"><span class="an">${isAr()?sh[1]:sh[0]}</span>${isAr()?"":`<span class="aa">${sh[1]}</span>`}${note?`<span class="kn">${note}</span>`:""}<span class="ac">${prog}</span><div class="kbar"><i style="width:${pct}%"></i></div></button>`}).join("")+`</div>`).join("");
 }
 $("#klist").addEventListener("click",e=>{const b=e.target.closest("[data-k]");if(!b)return;S.kid=b.dataset.k;save();go("khatma")});
 let kCur={K:null,list:[]};
