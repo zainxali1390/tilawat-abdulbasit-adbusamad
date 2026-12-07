@@ -29,6 +29,7 @@ function playTrack(tr,opt){
   else pendingSeek=null;
   au.preload=opt.noplay?"none":"auto";
   au.src=resolveUrl(tr.url);
+  playWanted=!opt.noplay;
   if(!opt.noplay)au.play().catch(()=>{if(opt.shared)toast(t("tapToPlay"))});
   S.recent=[tr,...S.recent.filter(x=>x&&x.k!==tr.k)].slice(0,20);save();
   updatePlayer();renderRecent();
@@ -55,6 +56,19 @@ async function sourceQueue(tr){
   if(!tr.eg&&tr.rec){const r=RECITATIONS.find(x=>x.id===tr.rec);if(r)return Object.keys(r.surahs).map(Number).sort((a,b)=>a-b).map(n=>surahTrack(r,n))}
   return [tr];
 }
+/* auto-play with the screen off: when a recitation ends, a phone keeps the page awake only for a moment, and a
+   network request then may never finish. So the list that "next" follows is worked out while the recitation is
+   still playing, and at the end the next one starts at once, in the same moment (step() then has nothing to wait for). */
+let qFor=null,playWanted=false;
+async function prepQueue(){
+  const tr=cur;if(!tr||qFor===tr.k)return;qFor=tr.k;
+  const at=Q.list.findIndex(x=>x&&x.k===tr.k);if(at>=0&&Q.list.length>1){Q.i=at;return}
+  try{const L=await sourceQueue(tr);if(cur!==tr)return;const i=L.findIndex(x=>x&&x.k===tr.k);if(i>=0)Q={list:L,i}}catch(e){if(cur===tr)qFor=null}
+}
+au.addEventListener("playing",()=>{playWanted=false;prepQueue()});
+au.addEventListener("pause",()=>{if(!au.ended)playWanted=false});
+/* if the phone refused to start the next recitation while the screen was off, it starts when the app is seen again */
+document.addEventListener("visibilitychange",()=>{if(!document.hidden&&playWanted&&cur&&au.paused)au.play().catch(()=>{})});
 let stepBusy=false;
 async function step(d){
   if(!cur){toast(t("noRec"));return}
