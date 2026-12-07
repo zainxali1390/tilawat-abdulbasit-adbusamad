@@ -1,0 +1,53 @@
+Hard-edit set, 117 clips (13 recordings x 9 edits), in the app. --start scoring.
+
+## Old melody index -> full melody index (present)
+edit                  n   found before -> after   (confirmed before -> after)   wrong c/h before -> after
+chipmunk1.5           13    13 ->  12            ( 13 ->  12)              0/0 -> 0/0
+clean                 13    13 ->  13            ( 13 ->  13)              0/0 -> 0/0
+echo_strong           13    13 ->  13            ( 12 ->  13)              0/0 -> 0/0
+hall                  13     7 ->  11            (  5 ->   9)              0/0 -> 0/0
+lowbit8k              13    11 ->  12            ( 11 ->  12)              0/0 -> 0/0
+mix_all               13     7 ->   9            (  7 ->   7)              0/0 -> 0/0
+mix_echo_pitch        13     3 ->   4            (  3 ->   4)              0/0 -> 0/0
+noise0                13    10 ->  10            ( 10 ->  10)              0/0 -> 0/0
+pitch+8               13    12 ->  12            ( 12 ->  12)              0/0 -> 0/0
+ALL                  117    89 ->  96            ( 86 ->  92)
+
+## Full index, hidden runs, before the 8 s rule
+edit                    n  conf high poss  found   wrong c/h/p  secs
+chipmunk1.5 (hidden)  13     0    0    0      0     0/  0/  1   14.0
+clean (hidden)        13     0    0    0      0     0/  0/  0   13.2
+echo_strong (hidden)  13     0    0    0      0     0/  0/  1   13.3
+hall (hidden)         13     0    0    0      0     0/  0/  0   11.2
+lowbit8k (hidden)     13     0    0    0      0     0/  0/  0   12.0
+mix_all (hidden)      13     0    0    0      0     0/  0/  0   11.1
+mix_echo_pitch (hidden)  13     0    0    0      0     0/  0/  1   11.9
+noise0 (hidden)       13     0    0    0      0     0/  0/  1   12.1
+pitch+8 (hidden)      13     0    0    0      0     0/  0/  0   11.1
+ALL                  117     0    0    0      0     0/  0/  4   12.2
+
+## Full index + 8 s rule (present)
+edit                    n  conf high poss  found   wrong c/h/p  secs
+chipmunk1.5           13    12    0    0     12     0/  0/  0   13.3
+clean                 13    13    0    0     13     0/  0/  0    7.6
+echo_strong           13    13    0    0     13     0/  0/  0    9.3
+hall                  13     9    0    2     11     0/  0/  0   13.3
+lowbit8k              13    12    0    0     12     0/  0/  0    8.1
+mix_all               13     7    2    0      9     0/  0/  0   11.8
+mix_echo_pitch        13     4    0    0      4     0/  0/  0   13.0
+noise0                13    10    0    0     10     0/  0/  0    8.2
+pitch+8               13    12    0    0     12     0/  0/  0   16.0
+ALL                  117    92    2    2     96     0/  0/  0   11.2
+
+## Full index + 8 s rule (hidden)
+edit                    n  conf high poss  found   wrong c/h/p  secs
+chipmunk1.5 (hidden)  13     0    0    0      0     0/  0/  0   15.5
+clean (hidden)        13     0    0    0      0     0/  0/  0   15.9
+echo_strong (hidden)  13     0    0    0      0     0/  0/  0   15.5
+hall (hidden)         13     0    0    0      0     0/  0/  0   12.8
+lowbit8k (hidden)     13     0    0    0      0     0/  0/  0   13.5
+mix_all (hidden)      13     0    0    0      0     0/  0/  0   12.5
+mix_echo_pitch (hidden)  13     0    0    0      0     0/  0/  0   13.3
+noise0 (hidden)       13     0    0    0      0     0/  0/  0   13.7
+pitch+8 (hidden)      13     0    0    0      0     0/  0/  0   12.9
+ALL                  117     0    0    0      0     0/  0/  0   14.0
