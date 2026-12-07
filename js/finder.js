@@ -84,6 +84,7 @@ const fEsc=x=>String(x==null?"":x).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;"
 
 async function finderManifest(){
   if(FINDER.man)return FINDER.man;
+  await khTracksLoad();
   const r=await fetch(FINDER.base+"manifest.json",{cache:"no-cache"});
   if(!r.ok)throw Object.assign(new Error("noindex"),{code:"noindex"});
   FINDER.man=await r.json();

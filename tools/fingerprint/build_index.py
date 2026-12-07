@@ -51,6 +51,16 @@ def list_recs():
                     continue
                 seen.add(code)
                 recs.append(dict(code=code, url=base[it[0]] + enc(it[1])))
+    # every track of the khatmas with their own audio (data/khatma-tracks.json, written by tools/khatma/tracks.js):
+    # k:<khatma id>:<place in the khatma>. A track whose audio is already listed above is not listed twice.
+    kf = os.path.join(ROOT, 'data', 'khatma-tracks.json')
+    if os.path.exists(kf):
+        have = {r['url'] for r in recs}
+        for kid, K in json.load(open(kf, encoding='utf-8'))['kh'].items():
+            for i, t in enumerate(K['t']):
+                if t[1] not in have:
+                    have.add(t[1])
+                    recs.append(dict(code='k:%s:%d' % (kid, i), url=t[1]))
     assert len(recs) <= MAX_RECS, len(recs)
     return recs
 

@@ -6,7 +6,7 @@ on:
   workflow_dispatch:
   push:
     branches: [claude/new-session-lhlpar]
-    paths: ['audio/**', 'tools/fingerprint/fpcore.py', 'tools/fingerprint/build_index.py', 'data/areas.js', 'js/library-config.js', '.github/workflows/fingerprint-index.yml']
+    paths: ['audio/**', 'tools/fingerprint/fpcore.py', 'tools/fingerprint/build_index.py', 'data/areas.js', 'data/khatma-tracks.json', 'js/library-config.js', '.github/workflows/fingerprint-index.yml']
 permissions:
   contents: write
 concurrency:

@@ -6,7 +6,7 @@ on:
     inputs:
       retry_failed: {description: 'Also retry recordings that failed before', type: boolean, default: false}
   push:
-    paths: ['data/areas.js', 'js/library-config.js', 'audio/**', 'tools/verses/**', '.github/workflows/verse-map.yml']
+    paths: ['data/areas.js', 'data/khatma-tracks.json', 'js/library-config.js', 'audio/**', 'tools/verses/**', '.github/workflows/verse-map.yml']
 permissions:
   contents: write
 concurrency:

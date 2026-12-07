@@ -18,7 +18,20 @@ function trCode(tr){
   if(tr.eg&&tr.k&&tr.k.startsWith("eg:")){const m=tr.k.match(/^eg:([^:]+):(.*)$/);if(m)return "e:"+m[1]+":"+m[2]}
   return "j:"+JSON.stringify(tr);
 }
+/* khatma tracks that "Find a recitation" can name: k:<khatma id>:<place in the khatma>, from data/khatma-tracks.json
+   (tools/khatma/tracks.js). The finder waits for khTracksLoad() before it turns codes into tracks. */
+let KH_TR=null,KH_TR_P=null;
+function khTracksLoad(){
+  if(KH_TR)return Promise.resolve(KH_TR);
+  return KH_TR_P||(KH_TR_P=fetch("data/khatma-tracks.json").then(r=>r.ok?r.json():Promise.reject()).then(j=>KH_TR=(j&&j.kh)||{}).catch(()=>{KH_TR_P=null;return {}}));
+}
+function khTrack(kid,i){
+  const K=KH_TR&&KH_TR[kid],x=K&&K.t[i];if(!x)return null;
+  const tr={k:x[0],url:x[1],eg:1,n:0,tAr:x[2],tEn:x[3],y:"",pAr:K.pAr,pEn:K.pEn,aAr:"الختمات",aEn:"Khatmas",sAr:K.sAr,sEn:K.sEn,kh:kid,ki:i};
+  if(x[4]!=null)tr.q=x[4];return tr;
+}
 function trFromCode(code){
+  if(code.startsWith("k:")){const m=code.match(/^k:([^:]+):(\d+)$/);return m?khTrack(m[1],+m[2]):null}
   if(code.startsWith("s:")){const [,rec,n]=code.split(":");const r=RECITATIONS.find(x=>x.id===rec)||RECITATIONS[0];return r&&r.surahs[+n]?surahTrack(r,+n):null}
   if(code.startsWith("e:")){const m=code.match(/^e:([^:]+):(.*)$/);if(!m)return null;
     const look=(key,file)=>{for(let ai=0;ai<AREAS.length;ai++)for(let si=0;si<AREAS[ai].secs.length;si++){const ii=AREAS[ai].secs[si].items.findIndex(it=>it[0]===key&&it[1]===file);if(ii>=0)return egTrack(ai,si,ii)}return null};
