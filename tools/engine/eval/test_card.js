@@ -1,8 +1,9 @@
-// Result card content on the real app screen (docs/RECOGNITION-UPGRADE.md): the evidence lines (reciter, timing, recording
-// origin from the library's information), the clip-quality note, and the first / last words heard; in English and Arabic.
-//   node test_card.js SETDIR      SETDIR/cases.json as make_hard.py writes it; the app served at http://localhost:8765/
+// Result card on the real app screen, kept short and simple (6 Dec 2026): no evidence lines, words heard, reasons list,
+// confidence percentages, point counts, "s matched", repeated date or place, "verses agree" notes or other notes that say
+// nothing useful; the clip-sound note only for a very noisy clip, in one short line. English and Arabic.
+//   node test_card.js SETDIR      SETDIR/cases.json [{name,file,ar,noisy}]; the app served at http://localhost:8765/
 //   env TJS=dir: the speech model's runtime from a local copy of @huggingface/transformers@3.7.1 (package/dist), where the
-//   CDN is not reachable. Without it the verse stage fails and the word checks are skipped (said so in the output).
+//   CDN is not reachable.
 const {chromium}=require('playwright');const fs=require('fs');const path=require('path');
 const DIR=process.argv[2],cases=JSON.parse(fs.readFileSync(path.join(DIR,'cases.json')));
 let fails=0;const ok=(c,m)=>{console.log((c?'PASS ':'FAIL ')+m);if(!c)fails++};
@@ -22,22 +23,19 @@ let fails=0;const ok=(c,m)=>{console.log((c?'PASS ':'FAIL ')+m);if(!c)fails++};
    await p.waitForFunction(()=>window.__s||FINDER.busy,null,{timeout:30000});
    await p.waitForFunction(()=>!FINDER.busy&&document.querySelector('#fResults').innerHTML.length>0,null,{timeout:600000});
    const r=await p.evaluate(()=>({text:document.querySelector('#fResults').innerText,cards:document.querySelectorAll('#fResults .fres:not(.fnone)').length,
-     evid:[...document.querySelectorAll('#fResults .fevid')].map(e=>e.innerText),words:[...document.querySelectorAll('#fResults .fwords')].map(e=>e.innerText),
-     notes:[...document.querySelectorAll('#fResults .fnote')].map(e=>e.innerText),verses:!!(FINDER.lastVerses||[]).some(v=>v&&v.place&&v.place.level==='confirmed')}));
-   const L=lang==='ar'?{rec:'القارئ:',time:'التوقيت:',orig:'التسجيل:',src:'من بيانات المكتبة',q:'صوت مقطعك',noisy:'ضجيج شديد',clear:'ضجيج قليل',clip:'قصّ',w:'أول ما سُمع'}
-                      :{rec:'Reciter:',time:'Timing:',orig:'Recording:',src:"from the library's information",q:"Your clip's sound",noisy:'very noisy',clear:'little background noise',clip:'clipped',w:'First words heard'};
+     evid:document.querySelectorAll('#fResults .fevid,#fResults .fwords,#fResults .freasons').length,
+     notes:[...document.querySelectorAll('#fResults .fnote')].map(e=>e.innerText.trim())}));
+   const L=lang==='ar'?{noisy:'كثير الضجيج',gone:['نسبة الثقة','لحظة من مقطعك','ث متطابقة','التاريخ:','توافق تحليل المكتبة','توافق بيانات التسجيل','معروض من بحث سابق','تعذّرت فهرسة','من بيانات المكتبة','أول ما سُمع']}
+                      :{noisy:'very noisy',gone:['Confidence','moments of your clip','s matched','Date:',"match the library's analysis","agree with the recording's label",'Shown from an earlier search','could not be indexed',"library's information",'First words heard']};
    const tag=`[${lang}] ${c.name}`;
+   const noisy=r.notes.filter(n=>n.includes(L.noisy));
+   ok(c.noisy?noisy.length===1&&noisy[0].length<80:noisy.length===0,`${tag}: noisy note ${c.noisy?'shown, short':'not shown'} (${noisy[0]||'none'})`);
+   ok(r.notes.every(n=>n.length<=110),`${tag}: every note is short (longest ${Math.max(0,...r.notes.map(n=>n.length))} chars)`);
+   const left=L.gone.filter(x=>r.text.includes(x));ok(!left.length,`${tag}: none of the removed text is shown${left.length?' ('+left.join(' | ')+')':''}`);
+   if(c.card===false){ok(true,`${tag}: no card expected (${r.cards}); ${r.text.split('\n').filter(Boolean).slice(0,2).join(' / ').slice(0,140)}`);continue}
    ok(r.cards>0,`${tag}: a result card (${r.cards})`);
    if(!r.cards)continue;
-   ok(r.evid.length===r.cards&&r.evid.every(e=>e.includes(L.rec)&&e.includes(L.time)&&e.includes(L.orig)&&e.includes(L.src)),`${tag}: every card has the reciter, timing and recording lines, the origin marked as the library's information`);
-   if(c.expectTiming)ok(r.evid[0].includes(c.expectTiming[lang]),`${tag}: timing "${c.expectTiming[lang]}"`);
-   if(c.expectOrigin)ok(r.evid[0].includes(c.expectOrigin[lang]),`${tag}: recording "${c.expectOrigin[lang]}" (${r.evid[0].split('\n').find(x=>x.startsWith(L.orig))})`);
-   const qn=r.notes.find(n=>n.includes(L.q));
-   ok(!!qn,`${tag}: the clip-quality note is shown (${qn?qn.slice(0,110):'none'})`);
-   if(qn&&c.expectQuality){const want={noisy:L.noisy,clear:L.clear}[c.expectQuality];ok(qn.includes(want),`${tag}: quality says "${want}"`)}
-   if(qn)ok(!qn.includes(L.clip),`${tag}: no clipping claim (not measurable reliably on the browser's decoding)`);
-   if(c.expectWords){if(!process.env.TJS&&!r.verses)console.log(`SKIP ${tag}: verses not recognised (speech model runtime not reachable)`);
-     else ok(r.words.length>0&&r.words[0].includes(L.w)&&r.words[0].normalize('NFC').includes(c.expectWords.normalize('NFC')),`${tag}: first / last words shown, starting «${c.expectWords}» (${JSON.stringify(r.words[0]||'')} ${[...(r.words[0]||'')].slice(19,32).map(x=>x.charCodeAt(0).toString(16)).join(' ')})`)}
+   ok(r.evid===0,`${tag}: no evidence lines, words or reasons list`);
   }
  }
  ok(errs.length===0,'no page errors'+(errs.length?': '+errs.slice(0,3).join(' | '):''));

@@ -1,51 +1,30 @@
+PASS [en] q300: noisy note not shown (none)
+PASS [en] q300: every note is short (longest 0 chars)
+PASS [en] q300: none of the removed text is shown
 PASS [en] q300: a result card (1)
-PASS [en] q300: every card has the reciter, timing and recording lines, the origin marked as the library's information
-PASS [en] q300: timing "precise"
-PASS [en] q300: recording "Egyptian Radio" (Recording: Egyptian Radio · 1950s (from the library's information about this recording, not estimated from the sound))
-PASS [en] q300: the clip-quality note is shown (Your clip's sound: little background noise (signal-to-noise about 39 dB), frequencies up to 4.6 kHz. This desc)
-PASS [en] q300: quality says "little background noise"
-PASS [en] q300: no clipping claim (not measurable reliably on the browser's decoding)
-PASS [en] q300: first / last words shown, starting «وَٱلۡأَرۡضَ» ("First words heard: «وَٱلۡأَرۡضَ وَضَعَهَا لِلۡأَنَامِ»\nLast words heard: «فِيهَا فَٰكِهَةٞ وَٱلنَّخۡلُ» (inside the ayah)" ab 648 64e 671 644 6e1 623 64e 631 6e1 636 64e 20)
+PASS [en] q300: no evidence lines, words or reasons list
+PASS [en] q120: noisy note not shown (none)
+PASS [en] q120: every note is short (longest 0 chars)
+PASS [en] q120: none of the removed text is shown
 PASS [en] q120: a result card (1)
-PASS [en] q120: every card has the reciter, timing and recording lines, the origin marked as the library's information
-PASS [en] q120: timing "precise"
-PASS [en] q120: the clip-quality note is shown (Your clip's sound: some background noise (signal-to-noise about 11 dB), frequencies up to 3.7 kHz. This descri)
-PASS [en] q120: no clipping claim (not measurable reliably on the browser's decoding)
-PASS [en] q120: first / last words shown, starting «ٱلرَّحۡمَٰنُ» ("First words heard: «ٱلرَّحۡمَٰنُ عَلَّمَ ٱلۡقُرۡءَانَ»\nLast words heard: «ٱلۡإِنسَٰنَ عَلَّمَهُ ٱلۡبَيَانَ»" ab 671 644 631 651 64e 62d 6e1 645 64e 670 646 64f)
-PASS [en] h04-noise0: a result card (1)
-PASS [en] h04-noise0: every card has the reciter, timing and recording lines, the origin marked as the library's information
-PASS [en] h04-noise0: the clip-quality note is shown (Your clip's sound: very noisy (signal-to-noise about 5 dB), frequencies up to 5.6 kHz. This describes the clip)
-PASS [en] h04-noise0: quality says "very noisy"
-PASS [en] h04-noise0: no clipping claim (not measurable reliably on the browser's decoding)
-PASS [en] h04-clean: a result card (1)
-PASS [en] h04-clean: every card has the reciter, timing and recording lines, the origin marked as the library's information
-PASS [en] h04-clean: recording "Imam al-Shafiʿi Mosque · Cairo · 1968" (Recording: Imam al-Shafiʿi Mosque · Cairo · 1968 (from the library's information about this recording, not estimated from the sound))
-PASS [en] h04-clean: the clip-quality note is shown (Your clip's sound: some background noise (signal-to-noise about 15 dB), frequencies up to 2.0 kHz. This descri)
-PASS [en] h04-clean: no clipping claim (not measurable reliably on the browser's decoding)
-PASS [en] h04-pitch+6: a result card (1)
-PASS [en] h04-pitch+6: every card has the reciter, timing and recording lines, the origin marked as the library's information
-PASS [en] h04-pitch+6: the clip-quality note is shown (Your clip's sound: some background noise (signal-to-noise about 16 dB), frequencies up to 2.7 kHz. This descri)
-PASS [en] h04-pitch+6: no clipping claim (not measurable reliably on the browser's decoding)
-PASS [en] h02-clipping: a result card (1)
-PASS [en] h02-clipping: every card has the reciter, timing and recording lines, the origin marked as the library's information
-PASS [en] h02-clipping: the clip-quality note is shown (Your clip's sound: some background noise (signal-to-noise about 11 dB), frequencies up to 4.1 kHz. This descri)
-PASS [en] h02-clipping: no clipping claim (not measurable reliably on the browser's decoding)
-PASS [en] h09-clipping: a result card (1)
-PASS [en] h09-clipping: every card has the reciter, timing and recording lines, the origin marked as the library's information
-PASS [en] h09-clipping: the clip-quality note is shown (Your clip's sound: very noisy (signal-to-noise about 4 dB), frequencies up to 3.6 kHz. This describes the clip)
-PASS [en] h09-clipping: no clipping claim (not measurable reliably on the browser's decoding)
+PASS [en] q120: no evidence lines, words or reasons list
+PASS [en] q300-noise0: noisy note shown, short (Your clip is very noisy, which can make it harder to find.)
+PASS [en] q300-noise0: every note is short (longest 58 chars)
+PASS [en] q300-noise0: none of the removed text is shown
+PASS [en] q300-noise0: no card expected (0); Your clip is very noisy, which can make it harder to find. / No reliable match
+PASS [en] q300-pitch6: noisy note not shown (none)
+PASS [en] q300-pitch6: every note is short (longest 45 chars)
+PASS [en] q300-pitch6: none of the removed text is shown
+PASS [en] q300-pitch6: a result card (1)
+PASS [en] q300-pitch6: no evidence lines, words or reasons list
+PASS [ar] q300: noisy note not shown (none)
+PASS [ar] q300: every note is short (longest 0 chars)
+PASS [ar] q300: none of the removed text is shown
 PASS [ar] q300: a result card (1)
-PASS [ar] q300: every card has the reciter, timing and recording lines, the origin marked as the library's information
-PASS [ar] q300: timing "دقيق"
-PASS [ar] q300: recording "الإذاعة" (التسجيل: الإذاعة المصرية · 1950s (من بيانات المكتبة عن هذا التسجيل، لا تقديرًا من الصوت))
-PASS [ar] q300: the clip-quality note is shown (صوت مقطعك: ضجيج قليل (نسبة الإشارة إلى الضجيج نحو ٣٩ ديسيبل)، والترددات حتى ٤.٦ كيلوهرتز. هذا وصف للمقطع كما ه)
-PASS [ar] q300: quality says "ضجيج قليل"
-PASS [ar] q300: no clipping claim (not measurable reliably on the browser's decoding)
-PASS [ar] q300: first / last words shown, starting «وَٱلۡأَرۡضَ» ("أول ما سُمع: «وَٱلۡأَرۡضَ وَضَعَهَا لِلۡأَنَامِ»\nآخر ما سُمع: «فِيهَا فَٰكِهَةٞ وَٱلنَّخۡلُ» (من داخل الآية)" 623 64e 631 6e1 636 64e 20 648 64e 636 64e 639 64e)
-PASS [ar] h04-clean: a result card (1)
-PASS [ar] h04-clean: every card has the reciter, timing and recording lines, the origin marked as the library's information
-PASS [ar] h04-clean: recording "1968" (التسجيل: مسجد الإمام الشافعي · القاهرة · 1968 (من بيانات المكتبة عن هذا التسجيل، لا تقديرًا من الصوت))
-PASS [ar] h04-clean: the clip-quality note is shown (صوت مقطعك: بعض الضجيج في الخلفية (نسبة الإشارة إلى الضجيج نحو ١٥ ديسيبل)، والترددات حتى ٢.٠ كيلوهرتز. هذا وصف )
-PASS [ar] h04-clean: no clipping claim (not measurable reliably on the browser's decoding)
+PASS [ar] q300: no evidence lines, words or reasons list
+PASS [ar] q300-noise0: noisy note shown, short (مقطعك كثير الضجيج، وهذا قد يصعّب العثور عليه.)
+PASS [ar] q300-noise0: every note is short (longest 45 chars)
+PASS [ar] q300-noise0: none of the removed text is shown
+PASS [ar] q300-noise0: no card expected (0); مقطعك كثير الضجيج، وهذا قد يصعّب العثور عليه. / لا يوجد تطابق موثوق
 PASS no page errors
 all passed

@@ -32,7 +32,8 @@ const LIB_COUNTRIES=[
   {id:"safrica",en:"South Africa",ar:"جنوب أفريقيا",areas:["safrica"]},
   {id:"uk",en:"United Kingdom",ar:"المملكة المتحدة",areas:["bbc"]},
   {id:"usa",en:"United States",ar:"الولايات المتحدة",areas:["usa"]},
-  {id:"nocountry",en:"Country not known",ar:"البلد غير معروف",areas:["unknown","radio_unknown","home","lost"]}
+  {id:"home",en:"Sheikh's house",ar:"منزل الشيخ",areas:["home"]},
+  {id:"nocountry",en:"Country not known",ar:"البلد غير معروف",areas:["unknown"]}
 ];
 /* the same place written two ways → one location (checked against the recordings' source labels) */
 const LIB_ALIAS={
@@ -47,19 +48,19 @@ const LIB_UNKNOWN={en:"Location not known",ar:"المكان غير معروف"},
 Object.assign(I18N.en,{libTitle:"Recitations library",libSub:"By country and place: mosques, radio, television and venues",libCountries:"countries",libLocations:"places",libLocation:"place",
   libSearch:"Search all recordings",libSearchLoc:"Search this place",libAll:"All",libYear:"Year",libAllYears:"All years",libNoDate:"Date not given",libSurah:"Surah",libAllSurahs:"All surahs",
   libType:"Type",libLen:"Length",libAnyLen:"Any length",libShort:"Under 10 min",libMid:"10–30 min",libLong:"Over 30 min",libSort:"Sort",libSortList:"Archive order",libSortYear:"Oldest first",libSortYearD:"Newest first",
-  libSortSurah:"Surah order",libSortLen:"Longest first",libSortLenA:"Shortest first",libNone:"No recordings match these filters.",libInRadio:"{n} more in Radio recitations — show",libInLive:"{n} more in Live recitations — show",libInKhatma:"{n} in the First Shared Khatma (Khatmas) — open",libMin:"{n} min",
+  libSortSurah:"Surah order",lkYear:"By year",libDec1:"decade",libDecN:"decades",libSortLen:"Longest first",libSortLenA:"Shortest first",libNone:"No recordings match these filters.",libInRadio:"{n} more in Radio recitations — show",libInLive:"{n} more in Live recitations — show",libInKhatma:"{n} in the First Shared Khatma (Khatmas) — open",libMin:"{n} min",
   lkMosque:"Mosques",lkVenue:"Venues and occasions",lkRadio:"Radio",lkTv:"Television",lkStudio:"Record companies",lkCity:"Cities and regions (venue not named)",lkUnknown:"Place not known",
   tyPublic:"Public recitation",tyRadio:"Radio",tyTv:"Television",tyHome:"At home",tyStudio:"Studio record",tyKhatma:"Shared khatma",tyComp:"Compilation",tyLost:"Lost (fragment)",tyOther:"Not stated"});
 Object.assign(I18N.ar,{libTitle:"مكتبة التلاوات",libSub:"حسب البلد والمكان: المساجد والإذاعات والتلفزيون والأماكن",libCountries:"بلدان",libLocations:"أماكن",libLocation:"مكان",
   libSearch:"ابحث في كل التسجيلات",libSearchLoc:"ابحث في هذا المكان",libAll:"الكل",libYear:"السنة",libAllYears:"كل السنوات",libNoDate:"بدون تاريخ",libSurah:"السورة",libAllSurahs:"كل السور",
   libType:"النوع",libLen:"المدة",libAnyLen:"أي مدة",libShort:"أقل من ١٠ دقائق",libMid:"١٠–٣٠ دقيقة",libLong:"أكثر من ٣٠ دقيقة",libSort:"الترتيب",libSortList:"ترتيب الأرشيف",libSortYear:"الأقدم أولًا",libSortYearD:"الأحدث أولًا",
-  libSortSurah:"ترتيب السور",libSortLen:"الأطول أولًا",libSortLenA:"الأقصر أولًا",libNone:"لا توجد تسجيلات تطابق هذه الاختيارات.",libInRadio:"{n} أخرى في التلاوات الإذاعية — عرض",libInLive:"{n} أخرى في التلاوات الخارجية — عرض",libInKhatma:"{n} في الختمة المشتركة الأولى (الختمات) — فتح",libMin:"{n} د",
+  libSortSurah:"ترتيب السور",lkYear:"حسب السنة",libDec1:"عقد",libDecN:"عقود",libSortLen:"الأطول أولًا",libSortLenA:"الأقصر أولًا",libNone:"لا توجد تسجيلات تطابق هذه الاختيارات.",libInRadio:"{n} أخرى في التلاوات الإذاعية — عرض",libInLive:"{n} أخرى في التلاوات الخارجية — عرض",libInKhatma:"{n} في الختمة المشتركة الأولى (الختمات) — فتح",libMin:"{n} د",
   lkMosque:"المساجد",lkVenue:"أماكن ومناسبات",lkRadio:"الإذاعة",lkTv:"التلفزيون",lkStudio:"شركات التسجيل",lkCity:"مدن ومناطق (المكان غير مسمّى)",lkUnknown:"المكان غير معروف",
   tyPublic:"تلاوة خارجية",tyRadio:"إذاعة",tyTv:"تلفزيون",tyHome:"في المنزل",tyStudio:"تسجيل أسطوانة",tyKhatma:"ختمة مشتركة",tyComp:"مختارات",tyLost:"مفقودة (مقطع)",tyOther:"غير مذكور"});
 Object.assign(I18N.fr,{libTitle:"Bibliothèque des récitations"});Object.assign(I18N.de,{libTitle:"Rezitationsbibliothek"});Object.assign(I18N.tr,{libTitle:"Kıraat kütüphanesi"});
 
-const LIB_KINDS=["mosque","venue","radio","tv","studio","city","unknown"];
-const LIB_KIND_KEY={mosque:"lkMosque",venue:"lkVenue",radio:"lkRadio",tv:"lkTv",studio:"lkStudio",city:"lkCity",unknown:"lkUnknown"};
+const LIB_KINDS=["year","mosque","venue","radio","tv","studio","city","unknown"];
+const LIB_KIND_KEY={year:"lkYear",mosque:"lkMosque",venue:"lkVenue",radio:"lkRadio",tv:"lkTv",studio:"lkStudio",city:"lkCity",unknown:"lkUnknown"};
 const LIB_TYPE_KEY={public:"tyPublic",radio:"tyRadio",tv:"tyTv",home:"tyHome",studio:"tyStudio",khatma:"tyKhatma",comp:"tyComp",lost:"tyLost",other:"tyOther"};
 function libKind(en){
   if(!en||en===LIB_UNKNOWN.en||/not known|country not given|not named\)|East Asian country/.test(en))return /Mosque/.test(en)?"mosque":(/Radio/.test(en)?"radio":(/^TV\b/.test(en)?"tv":"unknown"));
@@ -98,18 +99,24 @@ function libBuild(){
       else {en=LIB_UNKNOWN.en;ar=LIB_UNKNOWN.ar}
     }
     if(a.id==="home"&&!it[6]){en="At the Sheikh's home";ar="منزل الشيخ"}
-    const kind=(en==="Lost recitations")?"unknown":libKind(en),id=libSlug(en);
-    let L=c.locs.get(id);
-    if(!L){L={id,en,ar,kind,country:c.id,refs:[]};c.locs.set(id,L)}
-    else if(!L.ar&&ar)L.ar=ar;
+    let kind=(en==="Lost recitations")?"unknown":libKind(en);
     /* the shared khatma of the early 1950s (K 1–35) is the same archive.org item the Khatmas section plays
        ("First Shared Khatma"): it belongs to Khatmas, not to the Live or Radio collections */
     const mode=/^Shared khatma/.test(en)?"khatma":(a.id==="bbc"||libType(sc.en,kind)==="radio")?"radio":"live";
+    /* Live is filed country → year (decade); the place is shown on each recording. Radio stays country → station */
+    if(mode==="live"){const dc=libDecade(it[4]);kind="year";if(dc){en=dc;ar=LIB_DEC_AR[dc]||dc}else{en="Date not given";ar="بدون تاريخ"}}
+    /* rare, lost & unknown recordings: filed by their own sections (rare / incomplete / corrected / archive) */
+    if(a.id==="unknown"&&mode==="live"){en=sc.en;ar=sc.ar;kind="year"}
+    const id=libSlug(en);
+    let L=c.locs.get(id);
+    if(!L){L={id,en,ar,kind,country:c.id,refs:[],ord:a.id==="unknown"?si:0};c.locs.set(id,L)}
+    else if(!L.ar&&ar)L.ar=ar;
     L.refs.push([ai,si,ii]);c.n++;L.m=L.m||{live:0,radio:0,khatma:0};L.m[mode]++;c.m=c.m||{live:0,radio:0,khatma:0};c.m[mode]++;
     refOf.set(it[0]+":"+it[1],{c:c.id,l:id,mode});
   })));
-  for(const c of countries){c.locList=[...c.locs.values()].sort((x,y)=>LIB_KINDS.indexOf(x.kind)-LIB_KINDS.indexOf(y.kind)||y.refs.length-x.refs.length||x.en.localeCompare(y.en))}
-  countries.sort((x,y)=>(x.id==="nocountry")-(y.id==="nocountry")||y.n-x.n);
+  for(const c of countries){c.locList=[...c.locs.values()].sort((x,y)=>LIB_KINDS.indexOf(x.kind)-LIB_KINDS.indexOf(y.kind)||(x.kind==="year"?((x.ord??0)-(y.ord??0)||x.en.localeCompare(y.en)):(y.refs.length-x.refs.length||x.en.localeCompare(y.en))))}
+  /* the Sheikh's house is pinned first so it is easy to find */
+  countries.sort((x,y)=>(y.id==="home")-(x.id==="home")||(x.id==="nocountry")-(y.id==="nocountry")||y.n-x.n);
   for(const c of countries)for(const l of c.locList)l.m=l.m||{live:0,radio:0,khatma:0};
   LIB={countries,byId,refOf};
   return LIB;
@@ -133,7 +140,7 @@ function libLengths(){
   LIBLEN.p=fetch("fp/manifest.json").then(r=>r.ok?r.json():null).then(m=>{LIBLEN.map=new Map();if(m)for(const [code,d] of m.recs)if(code.startsWith("e:"))LIBLEN.map.set(code.slice(2),d);return LIBLEN.map}).catch(()=>{LIBLEN.p=null;return null});
   return LIBLEN.p;
 }
-const libLen=it=>LIBLEN.map?LIBLEN.map.get(it[0]+":"+it[1])||0:0;
+const libLen=it=>(typeof AREA_LEN!=="undefined"&&AREA_LEN[it[0]+":"+it[1]])||(LIBLEN.map?LIBLEN.map.get(it[0]+":"+it[1])||0:0);
 const libYear=y=>{const m=(y||"").match(/(19\d\d|20\d\d)/);return m?+m[1]:0};
 const LIB_DEC_AR={"1940s":"الأربعينيات","1950s":"الخمسينيات","1960s":"الستينيات","1970s":"السبعينيات","1980s":"الثمانينيات"};
 const libDecade=y=>{const m=(y||"").match(/(19\d)\d/);return m?m[1]+"0s":""};
@@ -149,12 +156,12 @@ function renderCollections(){
     const hits=[];let other=0,kh=0;
     for(const c of L.countries)for(const l of c.locList)for(const [ai,si,ii] of l.refs){const it=AREAS[ai].secs[si].items[ii];
       if(norm(it.slice(2).join(" ")+" "+c.en+" "+c.ar+" "+l.en+" "+l.ar+" "+AREAS[ai].secs[si].en+" "+AREAS[ai].secs[si].ar).includes(q)){const md=libModeOf(ai,si,ii);if(md===M)hits.push([ai,si,ii,c,l]);else if(md==="khatma")kh++;else other++}}
-    $("#colList").innerHTML=(hits.length?`<div class="card">${hits.slice(0,200).map(([ai,si,ii,c,l])=>libRow(ai,si,ii,libName(c)+" · "+libName(l)+(AREAS[ai].secs[si].items[ii][4]?" · "+AREAS[ai].secs[si].items[ii][4]:""))).join("")}</div>${hits.length>200?`<p class="note u-note">${hits.length} …</p>`:""}`:`<div class="empty">${t("noResults")}</div>`)+
+    $("#colList").innerHTML=(hits.length?`<div class="card">${hits.slice(0,200).map(([ai,si,ii,c,l])=>libRow(ai,si,ii,libName(c)+" · "+(l.kind==="year"?(isAr()?AREAS[ai].secs[si].items[ii][5]:AREAS[ai].secs[si].items[ii][6])||libName(l):libName(l))+(AREAS[ai].secs[si].items[ii][4]?" · "+AREAS[ai].secs[si].items[ii][4]:""))).join("")}</div>${hits.length>200?`<p class="note u-note">${hits.length} …</p>`:""}`:`<div class="empty">${t("noResults")}</div>`)+
       (other?`<button class="card libother" data-libswitch>${fx2(M==="radio"?"libInLive":"libInRadio",{n:numFmt(other)})}</button>`:"")+
       (kh?`<button class="card libother" data-libkhatma>${fx2("libInKhatma",{n:numFmt(kh)})}</button>`:"");
   }else{
     const cs=L.countries.filter(c=>c.m[M]);
-    $("#colList").innerHTML=`<div class="agrid">${cs.map(c=>{const np=c.locList.filter(l=>l.m[M]).length;return `<button class="card atile" data-libc="${c.id}"><span class="an">${libName(c)}</span>${isAr()?"":`<span class="aa">${c.ar}</span>`}<span class="ac">${nRec(c.m[M])} · ${np} ${t(np===1?"libLocation":"libLocations")}</span></button>`}).join("")}</div>`;
+    $("#colList").innerHTML=`<div class="agrid">${cs.map(c=>{const np=c.locList.filter(l=>l.m[M]).length;return `<button class="card atile" data-libc="${c.id}"><span class="an">${libName(c)}</span>${isAr()?"":`<span class="aa">${c.ar}</span>`}<span class="ac">${nRec(c.m[M])} · ${np} ${libUnit(M,np)}</span></button>`}).join("")}</div>`;
   }
   libHomeCount();
 }
@@ -169,7 +176,7 @@ function renderArea(){
   const {c}=libCur(),q=norm($("#eq").value||"");
   $("#areaTitle").textContent=libName(c);$("#areaAr").textContent=libOther(c);$("#areaAr").hidden=isAr();
   const M=colMode(),np=c.locList.filter(l=>l.m[M]).length;
-  $("#areaCount").textContent=t(M==="radio"?"radioTitle":"liveTitle")+" · "+nRec(c.m[M])+" · "+np+" "+t(np===1?"libLocation":"libLocations");
+  $("#areaCount").textContent=t(M==="radio"?"radioTitle":"liveTitle")+" · "+nRec(c.m[M])+" · "+np+" "+libUnit(M,np);
   let h="";
   for(const k of LIB_KINDS){
     const ls=c.locList.filter(l=>l.kind===k&&l.m[M]&&(!q||norm(l.en+" "+l.ar).includes(q)||l.refs.some(r=>inColMode(r)&&norm(AREAS[r[0]].secs[r[1]].items[r[2]].slice(2).join(" ")).includes(q))));
@@ -183,9 +190,12 @@ $("#eglist").addEventListener("click",e=>{const b=e.target.closest("[data-libl]"
 /* a place: its recordings, with filters (type, year, surah, length) and sorting */
 function libRow(ai,si,ii,sub){
   const tr=egTrack(ai,si,ii),it=AREAS[ai].secs[si].items[ii],d=libLen(it);
-  const meta=sub!=null?sub:[(isAr()&&LIB_DEC_AR[it[4]])||it[4]||t("libNoDate"),t(LIB_TYPE_KEY[libRecType(ai,si,ii)]),d?fx2("libMin",{n:numFmt(Math.round(d/60))}):""].filter(Boolean).join(" · ");
+  const r=lib().refOf.get(it[0]+":"+it[1]),inYear=r&&lib().byId[r.c].locs.get(r.l).kind==="year";
+  const place=inYear?(isAr()?it[5]:it[6]):"";
+  const meta=sub!=null?sub:[(isAr()&&LIB_DEC_AR[it[4]])||it[4]||t("libNoDate"),place,inYear&&/^(public|home)$/.test(libRecType(ai,si,ii))?"":t(LIB_TYPE_KEY[libRecType(ai,si,ii)]),d?fx2("libMin",{n:numFmt(Math.round(d/60))}):""].filter(Boolean).join(" · ");
   return `<div class="row${cur&&cur.k===tr.k?" playing":""}"><div class="tx"><b>${trTitle(tr)}</b><small>${meta}</small></div><button class="playc" data-play="eg:${ai}:${si}:${ii}">${ic("play")}</button></div>`;
 }
+const libUnit=(M,n)=>M==="live"?t(n===1?"libDec1":"libDecN"):t(n===1?"libLocation":"libLocations");
 const fx2=(k,o)=>t(k).replace(/\{(\w)\}/g,(_,x)=>o[x]);
 function libRecType(ai,si,ii){const r=lib().refOf.get(AREAS[ai].secs[si].items[ii][0]+":"+AREAS[ai].secs[si].items[ii][1]),l=r&&lib().byId[r.c].locs.get(r.l);return libType(AREAS[ai].secs[si].en,l?l.kind:"")}
 /* the recordings of a place, filtered and sorted as chosen (also the play queue) */

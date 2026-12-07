@@ -15,62 +15,62 @@ if(!P.wave)P.wave='<path d="M3 12h1.5M6.5 8v8M10 4.5v15M13.5 7.5v9M17 10v4M20.5 
 if(!P.upload)P.upload='<path d="M12 16V4M7 9l5-5 5 5"/><path d="M4 16v3a1 1 0 001 1h14a1 1 0 001-1v-3"/>';
 if(!P.mic)P.mic='<rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5.5 11a6.5 6.5 0 0013 0M12 17.5V21"/>';
 
-Object.assign(I18N.en,{fTitle:"Find a recitation",fIntro:"Have a clip of Sheikh Abdul Basit? Choose an audio or video file, or record it playing. You can also share a video to this app from your gallery. The app finds which recording in the library it comes from, where, and which verses are recited.",
-  fChoose:"Choose from gallery",fChooseA:"Audio file",fRecord:"Record",fStop:"Stop recording",fTip:"10–30 seconds of clear recitation works best. The clip stays on your phone; only small parts of the recording index are downloaded.",
+Object.assign(I18N.en,{fTitle:"Find a recitation",fIntro:"Choose or record a clip of Sheikh Abdul Basit to find which recording it comes from, where, and the verses recited.",
+  fChoose:"Choose from gallery",fChooseA:"Audio file",fRecord:"Record",fStop:"Stop recording",fTip:"10–30 seconds of clear recitation works best. Your clip stays on your phone.",
   fReading:"Reading the audio…",fListening:"Listening…",fSearching:"Searching the library…",fSpeed:"Trying the clip at a different speed…",fOf:"{a} of {b} index parts",
-  fConfirmed:"Confirmed match",fPossible:"Possible match",fNone:"No reliable match",fNoneTx:"This clip doesn't match any recording in the library. It may come from a recording the app doesn't have, or it may be too short, too noisy or changed too much. Try 15–30 seconds of clear recitation.",
-  fAt:"In the recording: {a} – {b}",fLen:"{n} s matched",fConf:"Confidence {n}%",fPts:"{a} moments of your clip agree (next best recording: {b})",fSec:"Section {n}",fClip:"from {a} to {b} in your clip",
+  fConfirmed:"Confirmed match",fPossible:"Possible match",fNone:"No reliable match",fNoneTx:"No recording in the library matches this clip. Try 15–30 seconds of clear recitation.",
+  fAt:"In the recording: {a} – {b}",fSec:"Section {n}",fClip:"from {a} to {b} in your clip",
   fPlayFrom:"Play from here",fPlaySec:"Play this section",fFull:"Full recitation",fVerses:"Read the surah",fSave:"Save",fSaved:"Saved to Favourites, with a pin at the match",
-  fAlso:"Also found in another copy of this recording:",fSpeedNote:"The clip seems to be {n}% faster or slower than the original.",fPitchNote:"The clip's pitch seems to have been changed ({n} semitones).",
+  fAlso:"Also in another copy:",fSpeedNote:"Your clip plays about {n}% faster or slower than the original.",fPitchNote:"Your clip's pitch was changed ({n} semitones).",
   fNoIndex:"The recording index isn't available yet. Please try again later.",fOffline:"Searching needs an internet connection.",fBad:"This file couldn't be read as audio. Try another file, or record the clip instead.",
   fTooShort:"The clip is too short. At least 4 seconds are needed.",fMicNo:"Recording isn't available on this device or was not allowed.",fLong:"Only the first 10 minutes of the clip are searched.",
-  fAboutTx:"Library searched: {n} recordings, {h} hours (index of {d}).",fFailed:"{n} recordings could not be indexed and can't be found.",
+  fAboutTx:"Searches {n} recordings ({h} hours).",
   fHigh:"High confidence",fChecking:"Checking the matches…",fVoiceCheck:"Listening to the voice…",
-  fVoiceUnlike:"The voice does not resemble Abdul Basit's recordings; this may be another reciter.",
-  fRAgree:"Sound and melody agree on one timeline ({n} matching points over {s} s, melody {m}%)",fRPoints:"{n} matching sound points",fRMelody:"Melody match {m}%",
-  fRFinderConf:"Confirmed by the sound search",fRFinderPoss:"Found by the sound search",fRVerseAgree:"The verses heard match the recording at this point",
-  fRVerseContra:"The verses heard do not match the recording at this point",fRRival:"Another recording also matches",
-  fEngFaster:"Your clip plays about {n}% faster than the original.",fEngSlower:"Your clip plays about {n}% slower than the original.",fEngPitch:"Your clip's pitch differs from the original by about {n} semitones.",fEchoNote:"Found after taking an echo or room reverb out of the clip."});
-Object.assign(I18N.ar,{fTitle:"ابحث عن تلاوة بمقطع",fIntro:"لديك مقطع للشيخ عبد الباسط؟ اختر ملف صوت أو فيديو، أو سجّله أثناء تشغيله. ويمكنك أيضًا مشاركة فيديو من معرض الصور إلى هذا التطبيق. يجد التطبيق التسجيل الذي جاء منه في المكتبة، وموضعه، والآيات المتلوّة.",
-  fChoose:"اختر من معرض الصور",fChooseA:"ملف صوتي",fRecord:"تسجيل",fStop:"إيقاف التسجيل",fTip:"الأفضل من ١٠ إلى ٣٠ ثانية من تلاوة واضحة. يبقى المقطع على هاتفك؛ يُنزَّل فقط جزء صغير من فهرس التسجيلات.",
+  fVoiceUnlike:"The voice doesn't sound like Abdul Basit.",
+  
+  
+  
+  fEngFaster:"Your clip plays about {n}% faster than the original.",fEngSlower:"Your clip plays about {n}% slower than the original.",fEngPitch:"Your clip's pitch differs from the original by about {n} semitones.",fEchoNote:"Found after removing echo from the clip."});
+Object.assign(I18N.ar,{fTitle:"ابحث عن تلاوة بمقطع",fIntro:"اختر أو سجّل مقطعًا للشيخ عبد الباسط لتعرف التسجيل الذي جاء منه، وموضعه، والآيات المتلوّة.",
+  fChoose:"اختر من معرض الصور",fChooseA:"ملف صوتي",fRecord:"تسجيل",fStop:"إيقاف التسجيل",fTip:"الأفضل من ١٠ إلى ٣٠ ثانية من تلاوة واضحة. يبقى مقطعك على هاتفك.",
   fReading:"جارٍ قراءة الصوت…",fListening:"جارٍ الاستماع…",fSearching:"جارٍ البحث في المكتبة…",fSpeed:"تجربة المقطع بسرعة مختلفة…",fOf:"{a} من {b} من أجزاء الفهرس",
-  fConfirmed:"تطابق مؤكد",fPossible:"تطابق محتمل",fNone:"لا يوجد تطابق موثوق",fNoneTx:"لا يطابق هذا المقطع أي تسجيل في المكتبة. قد يكون من تسجيل غير موجود في التطبيق، أو قصيرًا جدًا أو كثير الضجيج أو مُعدَّلًا كثيرًا. جرّب ١٥–٣٠ ثانية من تلاوة واضحة.",
-  fAt:"في التسجيل: {a} – {b}",fLen:"{n} ث متطابقة",fConf:"نسبة الثقة {n}٪",fPts:"{a} لحظة من مقطعك متطابقة (أقرب تسجيل آخر: {b})",fSec:"المقطع {n}",fClip:"من {a} إلى {b} في مقطعك",
+  fConfirmed:"تطابق مؤكد",fPossible:"تطابق محتمل",fNone:"لا يوجد تطابق موثوق",fNoneTx:"لا يطابق هذا المقطع أي تسجيل في المكتبة. جرّب ١٥–٣٠ ثانية من تلاوة واضحة.",
+  fAt:"في التسجيل: {a} – {b}",fSec:"المقطع {n}",fClip:"من {a} إلى {b} في مقطعك",
   fPlayFrom:"شغّل من هنا",fPlaySec:"شغّل هذا الجزء",fFull:"التلاوة كاملة",fVerses:"اقرأ السورة",fSave:"حفظ",fSaved:"حُفظت في المفضلة مع تثبيت عند الموضع",
-  fAlso:"وُجد أيضًا في نسخة أخرى من هذا التسجيل:",fSpeedNote:"يبدو أن المقطع أسرع أو أبطأ من الأصل بنحو {n}٪.",fPitchNote:"يبدو أن طبقة صوت المقطع غُيِّرت ({n} نصف درجة).",
+  fAlso:"موجود أيضًا في نسخة أخرى:",fSpeedNote:"مقطعك أسرع أو أبطأ من الأصل بنحو {n}٪.",fPitchNote:"طبقة صوت مقطعك غُيِّرت ({n} نصف درجة).",
   fNoIndex:"فهرس التسجيلات غير متاح بعد. حاول لاحقًا.",fOffline:"البحث يحتاج إلى اتصال بالإنترنت.",fBad:"تعذّرت قراءة هذا الملف كصوت. جرّب ملفًا آخر أو سجّل المقطع.",
   fTooShort:"المقطع قصير جدًا. يلزم ٤ ثوانٍ على الأقل.",fMicNo:"التسجيل غير متاح على هذا الجهاز أو لم يُسمح به.",fLong:"يُبحث في أول ١٠ دقائق فقط من المقطع.",
-  fAboutTx:"المكتبة التي يُبحث فيها: {n} تسجيلًا، {h} ساعة (فهرس {d}).",fFailed:"تعذّرت فهرسة {n} تسجيلًا ولا يمكن العثور عليها.",
+  fAboutTx:"يبحث في {n} تسجيلًا ({h} ساعة).",
   fHigh:"ثقة عالية",fChecking:"جارٍ التحقق من التطابقات…",fVoiceCheck:"جارٍ الاستماع إلى الصوت…",
-  fVoiceUnlike:"الصوت لا يشبه تسجيلات الشيخ عبد الباسط؛ قد يكون المقطع لقارئ آخر.",
-  fRAgree:"الصوت واللحن متّفقان على خط زمني واحد ({n} نقطة متطابقة خلال {s} ث، تطابق اللحن {m}٪)",fRPoints:"{n} نقطة صوتية متطابقة",fRMelody:"تطابق اللحن {m}٪",
-  fRFinderConf:"أكّده البحث الصوتي",fRFinderPoss:"وجده البحث الصوتي",fRVerseAgree:"الآيات المسموعة تطابق التسجيل في هذا الموضع",
-  fRVerseContra:"الآيات المسموعة لا تطابق التسجيل في هذا الموضع",fRRival:"تسجيل آخر يطابق أيضًا",
-  fEngFaster:"مقطعك أسرع من الأصل بنحو {n}٪.",fEngSlower:"مقطعك أبطأ من الأصل بنحو {n}٪.",fEngPitch:"طبقة صوت مقطعك تختلف عن الأصل بنحو {n} نصف درجة.",fEchoNote:"وُجد بعد إزالة صدى أو ترديد قاعة من المقطع."});
+  fVoiceUnlike:"الصوت لا يشبه صوت الشيخ عبد الباسط.",
+  
+  
+  
+  fEngFaster:"مقطعك أسرع من الأصل بنحو {n}٪.",fEngSlower:"مقطعك أبطأ من الأصل بنحو {n}٪.",fEngPitch:"طبقة صوت مقطعك تختلف عن الأصل بنحو {n} نصف درجة.",fEchoNote:"وُجد بعد إزالة الصدى من المقطع."});
 Object.assign(I18N.en,{
-  fVerseOpt:"Also recognise the verses (a 77 MB speech model is downloaded once)",fModel:"Getting the verse recognition ready (about 77 MB, only the first time)…",
-  fVersesStep:"Recognising the verses…",fVersesOf:"part {a} of {b}",fVerseErr:"The verses couldn't be recognised this time (the speech model didn't load). The sound match below is not affected.",
-  fVLbl:"Verses",fVersesConf:"Verses recognised",fVersesPoss:"Verses: possible",fVersesNone:"The verses couldn't be recognised from this clip.",fAyat:"ayah {a}",fAyatN:"ayahs {a}",fQuality:"Your clip's sound: {n} (signal-to-noise about {d} dB), frequencies up to {k} kHz.",fQNoisy:"very noisy",fQSome:"some background noise",fQClear:"little background noise",fQNote:"This describes the clip as you have it, not the age or place of the original recording.",fEvReciter:"Reciter:",fEvReciterC:"Abdul Basit Abdul Samad: the clip matches one of his recordings.",fEvReciterP:"probably Abdul Basit Abdul Samad (a weak match only).",fEvTime:"Timing:",fEvTimeP:"precise: the sound and the melody line up on one timeline (measured median error: 0.02 s).",fEvTimeA:"approximate: from the sound search alone.",fEvOrigin:"Recording:",fEvOrigNone:"place and year not recorded",fEvOrigSrc:"(from the library's information about this recording, not estimated from the sound)",fEvOrigNoPlace:"Only the country is recorded.",fEvOrigNoYear:"The year is not recorded.",fEvOrigFew:"Only the country is recorded; the year is not.",fWFrom:"First words heard:",fWTo:"Last words heard:",fWMid:"(inside the ayah)",
-  fOrPlace:"The same words also occur at:",fFromLabel:"(from the recording's label)",fWithin:"(placed within the surahs of the recording found)",fAgree:"The recognised verses agree with the recording's label.",
-  fDisagree:"The recording's label doesn't list Sūrah {s}. The label may be incomplete.",fDropped:"A weak sound match was left out because the verses heard are from another surah.",
-  fNet:"Part of the recording index couldn't be downloaded (the connection dropped or the site was busy).",fRetry:"Try again",fShared:"Clip received",fVmAgree:"The verses heard match the library's analysis of this recording at this point.",fVmDisagree:"The verses heard ({s}) don't match the library's analysis of this recording at this point, so this is shown only as a possible match.",fVmDropped:"A sound match was left out because the verses heard don't match that recording at that point.",fFromMap:"(around this point, from the library's analysis of the recording)",fAround:"around {t}",fCat:"Category",fDate:"Date",fNoDate:"date not given",fStart:"Starts",fEnd:"Ends",fCopy:"Copy link",fOrig:"Original file",fLinkCopied:"Link copied (opens the recording at {t})",
+  fVerseOpt:"Also recognise the verses (77 MB, downloaded once)",fModel:"Getting the verse recognition ready (about 77 MB, only the first time)…",
+  fVersesStep:"Recognising the verses…",fVersesOf:"part {a} of {b}",fVerseErr:"The verses couldn't be recognised this time.",
+  fVLbl:"Verses",fVersesPoss:"Verses: possible",fVersesNone:"The verses couldn't be recognised from this clip.",fAyat:"ayah {a}",fAyatN:"ayahs {a}",fQNoisy:"Your clip is very noisy, which can make it harder to find.",
+  fOrPlace:"The same words also occur at:",
+  fDisagree:"The recording's label doesn't list Sūrah {s}.",
+  fNet:"Part of the index couldn't be downloaded.",fRetry:"Try again",fShared:"Clip received",fVmDisagree:"The verses heard ({s}) don't match this recording here, so this is only a possible match.",fAround:"around {t}",fCat:"Category",fStart:"Starts",fEnd:"Ends",fCopy:"Copy link",fOrig:"Original file",fLinkCopied:"Link copied (opens the recording at {t})",
   fSame:"The same recording, also in the library:",fNotFound:"The original recording wasn't found",
-  fNotFoundTx:"Your clip was compared by sound with {n} recordings in the library and none of them is the same recording. It may be a recording the app doesn't have yet, or the clip may be too short, noisy or changed to match.",
-  fOthers:"Recordings in the library that contain this passage, by their labels ({n}). These are other recordings: the sound of your clip didn't match them.",fShowAll:"Show all {n}",
-  fCached:"Shown from an earlier search of this clip.",fRiwaya:"Riwayah",fRiwayaNone:"not stated in the label",fSpeedTempo:"The clip seems to be {n}% faster or slower than the original (pitch unchanged).",
+  fNotFoundTx:"None of the {n} recordings in the library is the one in your clip.",
+  fOthers:"Other recordings of this passage ({n}):",fShowAll:"Show all {n}",
+  fRiwaya:"Riwayah",fRiwayaNone:"not stated in the label",fSpeedTempo:"Your clip plays about {n}% faster or slower than the original.",
   fBigFile:"This file is very large. If it can't be read, trim it to the part with the recitation.",fTooLong:"This file is too long to read in the browser. Trim it to the part with the recitation (a few minutes) and try again.",
   cEgRadio:"Egyptian Radio",cEgHist:"Egyptian recording",cMosque:"Mosque recording",cIntlRadio:"Radio outside Egypt",cRadioUn:"Radio · station not named",cOther:"Other recording",cStudio:"Studio set"});
 Object.assign(I18N.ar,{
-  fVerseOpt:"تعرّف على الآيات أيضًا (يُنزَّل نموذج كلام بحجم ٧٧ ميغابايت مرة واحدة)",fModel:"جارٍ تجهيز التعرّف على الآيات (نحو ٧٧ ميغابايت، أول مرة فقط)…",
-  fVersesStep:"جارٍ التعرّف على الآيات…",fVersesOf:"الجزء {a} من {b}",fVerseErr:"تعذّر التعرّف على الآيات هذه المرة (لم يُحمَّل نموذج الكلام). لا يتأثر التطابق الصوتي أدناه.",
-  fVLbl:"الآيات",fVersesConf:"الآيات المعروفة",fVersesPoss:"الآيات: محتملة",fVersesNone:"تعذّر التعرّف على الآيات من هذا المقطع.",fAyat:"الآية {a}",fAyatN:"الآيات {a}",fQuality:"صوت مقطعك: {n} (نسبة الإشارة إلى الضجيج نحو {d} ديسيبل)، والترددات حتى {k} كيلوهرتز.",fQNoisy:"ضجيج شديد",fQSome:"بعض الضجيج في الخلفية",fQClear:"ضجيج قليل",fQNote:"هذا وصف للمقطع كما هو عندك، لا لعمر التسجيل الأصلي أو مكانه.",fEvReciter:"القارئ:",fEvReciterC:"عبد الباسط عبد الصمد: المقطع يطابق أحد تسجيلاته.",fEvReciterP:"على الأرجح عبد الباسط عبد الصمد (تطابق ضعيف فقط).",fEvTime:"التوقيت:",fEvTimeP:"دقيق: الصوت واللحن يتطابقان على خط زمني واحد (متوسط الخطأ المقيس: 0.02 ثانية).",fEvTimeA:"تقريبي: من البحث الصوتي وحده.",fEvOrigin:"التسجيل:",fEvOrigNone:"المكان والسنة غير مسجّلين",fEvOrigSrc:"(من بيانات المكتبة عن هذا التسجيل، لا تقديرًا من الصوت)",fEvOrigNoPlace:"البلد وحده مسجّل.",fEvOrigNoYear:"السنة غير مسجّلة.",fEvOrigFew:"البلد وحده مسجّل، والسنة غير مسجّلة.",fWFrom:"أول ما سُمع:",fWTo:"آخر ما سُمع:",fWMid:"(من داخل الآية)",
-  fOrPlace:"الكلمات نفسها تأتي أيضًا في:",fFromLabel:"(من بيانات التسجيل)",fWithin:"(حُدِّدت ضمن سور التسجيل الذي وُجد)",fAgree:"الآيات المعروفة توافق بيانات التسجيل.",
-  fDisagree:"بيانات التسجيل لا تذكر سورة {s}. قد تكون البيانات ناقصة.",fDropped:"استُبعد تطابق صوتي ضعيف لأن الآيات المسموعة من سورة أخرى.",
-  fNet:"تعذّر تنزيل جزء من فهرس التسجيلات (انقطع الاتصال أو كان الموقع مشغولًا).",fRetry:"حاول مجددًا",fShared:"تم استلام المقطع",fVmAgree:"الآيات المسموعة توافق تحليل المكتبة لهذا التسجيل في هذا الموضع.",fVmDisagree:"الآيات المسموعة ({s}) لا توافق تحليل المكتبة لهذا التسجيل في هذا الموضع، لذا يُعرض كتطابق محتمل فقط.",fVmDropped:"استُبعد تطابق صوتي لأن الآيات المسموعة لا توافق ذلك التسجيل في ذلك الموضع.",fFromMap:"(في هذا الموضع تقريبًا، من تحليل المكتبة للتسجيل)",fAround:"قرب {t}",fCat:"التصنيف",fDate:"التاريخ",fNoDate:"بدون تاريخ",fStart:"البداية",fEnd:"النهاية",fCopy:"نسخ الرابط",fOrig:"الملف الأصلي",fLinkCopied:"نُسخ الرابط (يفتح التسجيل عند {t})",
+  fVerseOpt:"تعرّف أيضًا على الآيات (٧٧ ميغابايت، تُنزَّل مرة واحدة)",fModel:"جارٍ تجهيز التعرّف على الآيات (نحو ٧٧ ميغابايت، أول مرة فقط)…",
+  fVersesStep:"جارٍ التعرّف على الآيات…",fVersesOf:"الجزء {a} من {b}",fVerseErr:"تعذّر التعرّف على الآيات هذه المرة.",
+  fVLbl:"الآيات",fVersesPoss:"الآيات: محتملة",fVersesNone:"تعذّر التعرّف على الآيات من هذا المقطع.",fAyat:"الآية {a}",fAyatN:"الآيات {a}",fQNoisy:"مقطعك كثير الضجيج، وهذا قد يصعّب العثور عليه.",
+  fOrPlace:"الكلمات نفسها تأتي أيضًا في:",
+  fDisagree:"بيانات التسجيل لا تذكر سورة {s}.",
+  fNet:"تعذّر تنزيل جزء من الفهرس.",fRetry:"حاول مجددًا",fShared:"تم استلام المقطع",fVmDisagree:"الآيات المسموعة ({s}) لا توافق هذا التسجيل هنا، لذا هذا تطابق محتمل فقط.",fAround:"قرب {t}",fCat:"التصنيف",fStart:"البداية",fEnd:"النهاية",fCopy:"نسخ الرابط",fOrig:"الملف الأصلي",fLinkCopied:"نُسخ الرابط (يفتح التسجيل عند {t})",
   fSame:"التسجيل نفسه موجود أيضًا في المكتبة:",fNotFound:"لم يُعثر على التسجيل الأصلي",
-  fNotFoundTx:"قورن مقطعك بالصوت مع {n} تسجيلًا في المكتبة ولم يكن أيٌّ منها التسجيلَ نفسه. قد يكون تسجيلًا غير موجود في التطبيق بعد، أو أن المقطع قصير أو كثير الضجيج أو معدّل بحيث لا يتطابق.",
-  fOthers:"تسجيلات في المكتبة تتضمن هذا الموضع بحسب بياناتها ({n}). هذه تسجيلات أخرى: صوت مقطعك لم يطابقها.",fShowAll:"عرض الكل ({n})",
-  fCached:"معروض من بحث سابق لهذا المقطع.",fRiwaya:"الرواية",fRiwayaNone:"غير مذكورة في البيانات",fSpeedTempo:"يبدو أن المقطع أسرع أو أبطأ من الأصل بنحو {n}٪ (دون تغيّر طبقة الصوت).",
+  fNotFoundTx:"لا يوجد بين {n} تسجيلًا في المكتبة التسجيل الذي في مقطعك.",
+  fOthers:"تسجيلات أخرى لهذا الموضع ({n}):",fShowAll:"عرض الكل ({n})",
+  fRiwaya:"الرواية",fRiwayaNone:"غير مذكورة في البيانات",fSpeedTempo:"مقطعك أسرع أو أبطأ من الأصل بنحو {n}٪.",
   fBigFile:"الملف كبير جدًا. إن تعذّرت قراءته فقصّه إلى جزء التلاوة.",fTooLong:"الملف أطول من أن يُقرأ في المتصفح. قصّه إلى جزء التلاوة (بضع دقائق) وحاول مجددًا.",
   cEgRadio:"الإذاعة المصرية",cEgHist:"تسجيل مصري",cMosque:"تسجيل في مسجد",cIntlRadio:"إذاعة خارج مصر",cRadioUn:"إذاعة · المحطة غير مذكورة",cOther:"تسجيل آخر",cStudio:"تسجيل استوديو"});
 Object.assign(I18N.fr,{fTitle:"Retrouver une récitation"});Object.assign(I18N.de,{fTitle:"Rezitation finden"});Object.assign(I18N.tr,{fTitle:"Kıraati bul"});
@@ -401,22 +401,13 @@ function finderVerseWins(list,dur){
 function finderVerseHTML(p,label){
   if(!p)return `<div class="fverse none"><small>${t("fVLbl")}</small><span>${t("fVersesNone")}</span></div>`;
   const R=ayahRange(p),one=p.surah===p.surah2&&p.ayah===p.ayah2;
-  return `<div class="fverse ${p.level}"><small>${t(p.level==="confirmed"?"fVersesConf":"fVersesPoss")} · ${fx("fConf",{n:numFmt(p.conf)})}${label?" "+label:""}</small>
+  return `<div class="fverse ${p.level}">${p.level==="confirmed"?"":`<small>${t("fVersesPoss")}</small>`}
     <b class="fsura"><span lang="ar" dir="rtl">${fEsc(R.ar)}</span><span>${fEsc(R.en)}</span></b>
     <span class="fay">${fx(one?"fAyat":"fAyatN",{a:R.ayat})}</span>
-    ${finderWordsHTML(p)}
     ${p.alts&&p.alts.length?`<small class="falts">${t("fOrPlace")} ${p.alts.map(x=>fEsc((isAr()?SURAHS[x.surah-1][0]:SURAHS[x.surah-1][1])+" "+numFmt(x.ayah))).join(" · ")}</small>`:""}
   </div>`;
 }
 
-/* the first and last words heard (js/ayah.js QMATCH.words), and whether the clip starts or ends inside an ayah */
-function finderWordsHTML(p){
-  /* not for a place found only within the recording's own surahs (a weak transcript) */
-  let w=null;try{w=!p.within&&typeof QMATCH!=="undefined"&&QMATCH.ready()?QMATCH.words(p,3):null}catch(e){w=null}
-  if(!w||!w.first)return "";
-  const q=x=>`<span lang="ar" dir="rtl">«${fEsc(x)}»</span>`;
-  return `<small class="fwords"><span>${t("fWFrom")} ${q(w.first)}${w.midStart?" "+t("fWMid"):""}</span><span>${t("fWTo")} ${q(w.last)}${w.midEnd?" "+t("fWMid"):""}</span></small>`;
-}
 /* ---------- screen ---------- */
 const fmtT=s=>{s=Math.max(0,Math.floor(s+1e-6));const h=Math.floor(s/3600),m=Math.floor(s%3600/60),x=s%60;return (h?h+":"+String(m).padStart(2,"0"):m)+":"+String(x).padStart(2,"0")};
 function finderStatus(step,sub,frac){
@@ -432,48 +423,24 @@ function finderRowHTML(c,i,j){
   return `<div class="fcopy"><div class="tx"><span>${trTitle(c.tr)}</span><small>${finderSubTx(c.tr)} · ${fmtT(c.start)} – ${fmtT(c.end)}</small></div>
     <button class="playc" data-fact="copy" data-fi="${i}" data-fj="${j}" aria-label="${t("fPlayFrom")}">${ic("play")}</button></div>`;
 }
-/* the clip's sound as measured: noise (signal-to-noise) and the highest frequencies it keeps. Wording follows what was measured
-   reliable (docs/RECOGNITION-TRANSFORMS.md: strong noise below 8 dB). Clipping is not reported: on the browser's decoding the
-   engine's clipping figure was higher for strong echo and heavy noise (up to 0.52) than for really clipped clips (0.003-0.066),
-   measured on the 15-recording hard-edit set (docs/RECOGNITION-UPGRADE.md) */
-function finderQualityTx(q){
-  if(!q||!isFinite(q.snr))return "";
-  const noise=q.snr<8?t("fQNoisy"):q.snr<20?t("fQSome"):t("fQClear");
-  const top=q.band&&q.band[1]?numFmt((Math.round(q.band[1]/100)/10).toFixed(1)):null;
-  return fx("fQuality",{n:noise,d:numFmt(Math.round(q.snr)),k:top||"?"})+" "+t("fQNote");
-}
-/* why this answer, kept apart: the reciter, the timing, and where the recording comes from (from the library's information,
-   never estimated from the sound) */
-function finderEvidenceHTML(r){
-  const li=[];
-  li.push(`<li><b>${t("fEvReciter")}</b> ${t(r.level==="possible"?"fEvReciterP":"fEvReciterC")}</li>`);
-  const precise=r.eng&&(r.reasons||[]).some(x=>x&&x.k==="agree");
-  li.push(`<li><b>${t("fEvTime")}</b> ${t(precise?"fEvTimeP":"fEvTimeA")}</li>`);
-  const place=isAr()?(r.tr.pAr||""):(r.tr.pEn||""),area=isAr()?(r.tr.aAr||""):(r.tr.aEn||""),y=r.tr.y||"";
-  let o;
-  if(!r.tr.eg){const rc=RECITATIONS.find(x=>x.id===r.tr.rec);o=rc?[rc.location,rc.year,rc.source].filter(Boolean).join(" · "):""}
-  else o=[place&&place!==area?place:area,y].filter(Boolean).join(" · ");
-  const known=r.tr.eg?(y?(place&&place!==area?"":"fEvOrigNoPlace"):(place&&place!==area?"fEvOrigNoYear":"fEvOrigFew")):"";
-  li.push(`<li><b>${t("fEvOrigin")}</b> ${o?fEsc(o):t("fEvOrigNone")} <small>${t("fEvOrigSrc")}${known?" "+t(known):""}</small></li>`);
-  return `<ul class="fevid">${li.join("")}</ul>`;
-}
+/* said only when it helps: a very noisy clip (below 8 dB signal-to-noise, measured reliable: docs/RECOGNITION-UPGRADE.md) */
+function finderQualityTx(q){return q&&q.snr<8?t("fQNoisy"):""}
 function finderCardHTML(r,i,n){
   const sub=trSub(r.tr),su=r.verse&&r.verse.place?r.verse.place.surah:finderSurah(r.tr),cat=finderCat(r.tr),riw=finderRiwaya(r.tr);
   const vp=r.verse?r.verse.place:null;
   return `<div class="card fres ${r.level}">
       ${n>1?`<div class="fsecn">${fx("fSec",{n:numFmt(i+1)})} · ${fx("fClip",{a:fmtT(r.clipA),b:fmtT(r.clipB)})}</div>`:""}
-      <div class="fhead"><span class="fbadge">${t(r.level==="confirmed"?"fConfirmed":r.level==="high"?"fHigh":"fPossible")}</span>${r.eng||r.conf==null?"":`<span class="fconf">${fx("fConf",{n:numFmt(r.conf)})}</span>`}</div>
-      ${vp?finderVerseHTML(vp,vp.within?t("fWithin"):""):(r.mapVerse?finderVerseHTML(r.mapVerse,t("fFromMap")):(r.verse?finderVerseHTML(null):""))}
+      <div class="fhead"><span class="fbadge">${t(r.level==="confirmed"?"fConfirmed":r.level==="high"?"fHigh":"fPossible")}</span></div>
+      ${vp?finderVerseHTML(vp):(r.mapVerse?finderVerseHTML(r.mapVerse):"")}
       <b class="ftitle">${trTitle(r.tr)}</b><small class="fsub">${sub}</small>
-      <div class="fmeta"><span class="fcat c${cat.rank}">${fEsc(finderCatTx(r.tr))}</span><span>${t("fDate")}: ${r.tr.y?fEsc(r.tr.y):t("fNoDate")}</span>${riw?`<span>${t("fRiwaya")}: ${fEsc(riw)} ${t("fFromLabel")}</span>`:""}</div>
-      <div class="ftime"><span>${t("fStart")} ${fmtT(r.start)}</span><span>${t("fEnd")} ${fmtT(r.end)}</span><span>${fx("fLen",{n:numFmt(Math.round(r.end-r.start))})}</span></div>
-      ${finderEvidenceHTML(r)}
-      ${r.eng?`<ul class="freasons">${(r.reasons||[]).map(finderReasonTx).filter(Boolean).map(x=>`<li>${fEsc(x)}</li>`).join("")}</ul>`
-        +(r.tempo&&Math.abs(r.tempo-1)>=0.02?`<div class="fpts">${fx(r.tempo>1?"fEngFaster":"fEngSlower",{n:numFmt(Math.round(Math.abs(r.tempo-1)*100))})}</div>`:"")
+      ${(()=>{const sx=String(sub).replace(/<[^>]*>/g,""),ct=finderCatTx(r.tr),m=[];if(ct&&!sx.includes(ct))m.push(`<span class="fcat c${cat.rank}">${fEsc(ct)}</span>`);
+        if(r.tr.y&&!sx.includes(r.tr.y))m.push(`<span>${fEsc(r.tr.y)}</span>`);if(riw)m.push(`<span>${t("fRiwaya")}: ${fEsc(riw)}</span>`);return m.length?`<div class="fmeta">${m.join("")}</div>`:""})()}
+      <div class="ftime"><span>${t("fStart")} ${fmtT(r.start)}</span><span>${t("fEnd")} ${fmtT(r.end)}</span></div>
+      ${r.eng?(r.tempo&&Math.abs(r.tempo-1)>=0.02?`<div class="fpts">${fx(r.tempo>1?"fEngFaster":"fEngSlower",{n:numFmt(Math.round(Math.abs(r.tempo-1)*100))})}</div>`:"")
         +(r.shift!=null&&Math.abs(r.shift)>=0.75?`<div class="fpts">${fx("fEngPitch",{n:(r.shift>0?"−":"+")+numFmt(Math.round(Math.abs(r.shift)))})}</div>`:"")
-        :`<div class="fpts">${fx("fPts",{a:numFmt(r.s),b:numFmt(r.s2)})}</div>`}
-      ${r.vmAgree===true?`<div class="fpts fok">${t("fVmAgree")}</div>`:r.vmAgree===false?`<div class="fpts fwarn">${fx("fVmDisagree",{s:fEsc(isAr()?SURAHS[vp.surah-1][0]:SURAHS[vp.surah-1][1])})}</div>`:""}
-      ${r.agree===true?`<div class="fpts fok">${t("fAgree")}</div>`:r.agree===false&&vp?`<div class="fpts fwarn">${fx("fDisagree",{s:fEsc(isAr()?SURAHS[vp.surah-1][0]:SURAHS[vp.surah-1][1])})}</div>`:""}
+        :""}
+      ${r.vmAgree===false?`<div class="fpts fwarn">${fx("fVmDisagree",{s:fEsc(isAr()?SURAHS[vp.surah-1][0]:SURAHS[vp.surah-1][1])})}</div>`:""}
+      ${r.agree===false&&vp?`<div class="fpts fwarn">${fx("fDisagree",{s:fEsc(isAr()?SURAHS[vp.surah-1][0]:SURAHS[vp.surah-1][1])})}</div>`:""}
       <div class="facts">
         <button class="btn-gold" data-fact="from" data-fi="${i}">${ic("play")}${t("fPlayFrom")}</button>
         <button data-fact="sec" data-fi="${i}">${ic("repeat")}${t("fPlaySec")}</button>
@@ -615,20 +582,6 @@ function finderFromEngine(parts,list){
   }
   return out.length?out:list;
 }
-/* the engine's reasons, in the user's language (codes from js/engine/verify.js) */
-function finderReasonTx(x){
-  switch(x.k){
-    case "agree":return fx("fRAgree",{n:numFmt(x.inl),s:numFmt(Math.round(x.span)),m:numFmt(x.mel)});
-    case "points":return fx("fRPoints",{n:numFmt(x.inl)});
-    case "melody":return fx("fRMelody",{m:numFmt(x.mel)});
-    case "finderConfirmed":return t("fRFinderConf");
-    case "finderPossible":return t("fRFinderPoss");
-    case "verseAgree":return t("fRVerseAgree");
-    case "verseContradict":return t("fRVerseContra");
-    case "rival":return t("fRRival");
-    default:return "";
-  }
-}
 /* the clip's pitch and speed change, measured by melody against the archive (js/engine: melody hash vote, then the
    alignment around the best places): {semis, k, code, score} when a recording matches the melody well (>= 0.75) and the
    clip is clearly changed (>= 0.75 semitone or >= 4 % speed), else null. Needs the melody index; any failure gives null. */
@@ -662,7 +615,7 @@ async function finderRun(blob){
        were wrong because index parts of two builds were mixed) */
     const vmm=await vmManifest(),key=await finderKey(blob),ck=key&&key+":"+FINDER.build+":"+((vmm&&vmm.built)||"")+":"+(useVerses?1:0)+":p9";
     const hit=ck&&finderCacheGet(ck);
-    if(hit){FINDER.vmFound=hit.vmFound||[];finderStatus();finderRender(finderUnpack(hit.list),(hit.notes||[]).concat(t("fCached")),hit.verses,hit.searched);return}
+    if(hit){FINDER.vmFound=hit.vmFound||[];finderStatus();finderRender(finderUnpack(hit.list),hit.notes||[],hit.verses,hit.searched);return}
     if(blob.size>400e6)toast(t("fBigFile"));
     let dec;try{dec=await finderDecode(blob)}catch(e){finderStatus();$("#fResults").innerHTML=`<div class="card fres fnone"><p>${t(blob.size>150e6?"fTooLong":"fBad")}</p></div>`;return}
     if(dec.x.length<4*FPRINT.FP.sr){finderStatus();$("#fResults").innerHTML=`<div class="card fres fnone"><p>${t("fTooShort")}</p></div>`;return}
@@ -731,7 +684,7 @@ async function finderRun(blob){
             if(p&&ss.length){const inL=ss.includes(p.surah)||ss.includes(p.surah2);if(inL)r.agree=true;else if(p.level==="confirmed")r.agree=false}
             /* a weak sound match that contradicts clearly recognised verses is left out */
             if(r.level==="possible"&&r.agree===false){r.drop=true;dropped=true}});
-          list=list.filter(r=>!r.drop);if(dropped)notes.push(t("fDropped"));
+          list=list.filter(r=>!r.drop);
         }
       }catch(e){AYAH.onModel=null;notes.push(t("fVerseErr"));verses=null}
     }
@@ -753,7 +706,7 @@ async function finderRun(blob){
           r.mapVerse={surah:su,ayah:Math.min(...same.map(x=>x[2])),surah2:same[same.length-1][3],ayah2:Math.max(...same.filter(x=>x[3]===same[same.length-1][3]).map(x=>x[4])),level:"confirmed",conf:Math.round(same.reduce((a,x)=>a+x[5],0)/same.length),alts:[]};
         }
       }
-      if(vmDropped){list=list.filter(r=>!r.drop);notes.push(t("fVmDropped"))}
+      if(vmDropped){list=list.filter(r=>!r.drop)}
     }catch(e){}
     /* the recognition engine (docs/RECOGNITION-APP.md): melody, verse and landmark candidates, two independent
        alignments per recording, the clip's parts, each with a measured confidence level. Its answer replaces the sound
@@ -821,7 +774,7 @@ async function finderAbout(){
   finderRecLabel();
   $("#fVerseOpt").checked=S.fVerses!==false;
   try{const m=await finderManifest();const n=m.recs.filter(r=>r[1]>0).length;
-    $("#fAbout").textContent=fx("fAboutTx",{n:numFmt(n),h:numFmt(Math.round(m.hours)),d:m.built})+(m.failed&&m.failed.length?" "+fx("fFailed",{n:numFmt(m.failed.length)}):"")}
+    $("#fAbout").textContent=fx("fAboutTx",{n:numFmt(n),h:numFmt(Math.round(m.hours)),d:m.built})}
   catch(e){$("#fAbout").textContent=""}
 }
 const _showF=show;show=function(id){_showF(id);if(id==="finder")finderAbout()};

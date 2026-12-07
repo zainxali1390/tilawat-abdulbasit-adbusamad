@@ -1,6 +1,6 @@
 // Step 14 functional test: "Find a recitation" in the real app page, with the recognition engine in it.
 //   node test_app.js SETDIR [ORT_DIR]      SETDIR: cases.json + clips (the local test set); app served at :8765
-// Checks, for each clip: a result card, its level, the engine's reasons, the place in the original within 0.5 s, a card
+// Checks, for each clip: a result card, its level, the place in the original within 0.5 s, a card
 // per part for joined clips, Arabic labels, the fallback to the sound search when the engine's indexes are unreachable,
 // and "No reliable match" for a clip that is not recitation. No page errors anywhere.
 const {chromium}=require('playwright');const fs=require('fs');const path=require('path');
@@ -25,7 +25,7 @@ let fails=0;const ok=(c,m)=>{console.log((c?'PASS ':'FAIL ')+m);if(!c)fails++};
   await p.waitForFunction(()=>window.__s||FINDER.busy,null,{timeout:30000});
   await p.waitForFunction(()=>!FINDER.busy&&document.querySelector('#fResults').innerHTML.length>0,null,{timeout:300000});
   return p.evaluate(()=>({list:finderLast.map(r=>({code:r.code,level:r.level,start:r.start,clipA:r.clipA,clipB:r.clipB,eng:!!r.eng,reasons:(r.reasons||[]).map(x=>x.k)})),
-    badges:[...document.querySelectorAll('#fResults .fbadge')].map(x=>x.textContent),reasons:[...document.querySelectorAll('#fResults .freasons li')].map(x=>x.textContent),
+    badges:[...document.querySelectorAll('#fResults .fbadge')].map(x=>x.textContent),
     text:document.querySelector('#fResults').innerText}));
  }
  const p=await page();
@@ -40,12 +40,11 @@ let fails=0;const ok=(c,m)=>{console.log((c?'PASS ':'FAIL ')+m);if(!c)fails++};
    /* the short middle part of a three-part join is a measured limitation (docs/RECOGNITION-PARTS.md: 36/48 found) */
    if(!good&&c.variant==='join3_same'&&g.a>0&&g.b<c.segments[c.segments.length-1].b)console.log('KNOWN '+msg+' (measured limitation, Step 13)');else ok(good,msg);
   }
-  ok(r.reasons.length>0,`${c.variant}: reasons shown ("${(r.reasons[0]||'').slice(0,60)}…")`);
  }
  ok(p.errs.length===0,'no page errors (English) '+JSON.stringify(p.errs.slice(0,3)));
  /* Arabic */
  const pa=await page({lang:'ar'}),ra=await find(pa,path.join(DIR,cases[0].file));
- ok(ra.badges.some(x=>/تطابق مؤكد|ثقة عالية/.test(x))&&ra.reasons.some(x=>/[؀-ۿ]/.test(x)),`Arabic: badge "${ra.badges[0]}", reason "${(ra.reasons[0]||'').slice(0,50)}"`);
+ ok(ra.badges.some(x=>/تطابق مؤكد|ثقة عالية/.test(x)),`Arabic: badge "${ra.badges[0]}"`);
  ok(pa.errs.length===0,'no page errors (Arabic)');
  /* the engine's indexes unreachable: the sound search's answer stays */
  const pb=await page({blockIndexes:true}),rb=await find(pb,path.join(DIR,cases[0].file));
