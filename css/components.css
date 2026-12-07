@@ -639,13 +639,9 @@ body.light .nav{box-shadow:0 -8px 24px -14px rgba(60,40,10,.25)}
 .qic svg,.coll .cic svg{position:relative;z-index:1;filter:drop-shadow(0 1.5px 1.5px rgba(0,0,0,.28))}
 .qic svg *,.coll .cic svg *{fill:rgba(255,255,255,.24)}
 [data-go=translation] .qic svg *{fill:none}
-/* opening photo: the picture's own backdrop is green, so its colour is softened and it takes a light wash of the chosen
-   background colour (that colour's hue, the photo's own light and shade), mostly at the edges, so it matches every theme;
-   the face keeps its natural tones */
-.sp2-photo img{filter:saturate(.6)}
-.sp2-photo::after{content:"";position:absolute;inset:0;pointer-events:none;mix-blend-mode:color;opacity:.75;
-  background:var(--card2);background:oklch(from var(--card2) .45 min(calc(c * 1.4), .07) h);
-  -webkit-mask-image:radial-gradient(40% 32% at 52% 30%,transparent 0,transparent 50%,#000 100%),radial-gradient(24% 14% at 24% 80%,transparent 0,transparent 45%,#000 100%),linear-gradient(180deg,transparent 0,transparent 6%,#000 26%,#000 80%,transparent 100%);
-  -webkit-mask-composite:source-in,source-in;
-  mask-image:radial-gradient(40% 32% at 52% 30%,transparent 0,transparent 50%,#000 100%),radial-gradient(24% 14% at 24% 80%,transparent 0,transparent 45%,#000 100%),linear-gradient(180deg,transparent 0,transparent 6%,#000 26%,#000 80%,transparent 100%);
-  mask-composite:intersect,intersect;animation:spIn 1.6s ease-out both}
+/* opening photo: the picture's own backdrop is green; instead of tinting the photo, the chosen background colour closes
+   in from the edges (a soft vignette), so the backdrop matches every theme while he and the mosque keep their real colours */
+.sp2-photo img{filter:saturate(.82)}
+.sp2-photo::after{content:"";position:absolute;inset:0;pointer-events:none;animation:spIn 1.6s ease-out both;
+  background:radial-gradient(78% 66% at 50% 44%,transparent 0,transparent 52%,color-mix(in srgb,var(--bg) 55%,transparent) 82%,var(--bg) 100%),
+    linear-gradient(180deg,var(--bg) 0,transparent 14%,transparent 84%,var(--bg) 100%)}
