@@ -593,6 +593,24 @@ body.light .nav{box-shadow:0 -8px 24px -14px rgba(60,40,10,.25)}
 .fbadge{box-shadow:inset 0 1px 0 var(--sheen)}
 /* nothing playing: no empty info box, tabs or favourite button */
 #player.noplay .seg,#player.noplay #ptInfo,#player.noplay #ptText,#player.noplay #favBtn{display:none}
+/* home tiles and collections: each icon on its own glossy jewel-tone badge, two-tone symbol (Dec 2026) */
+.tile[data-go=surahs]{--a:#2fae7e;--a2:#7fe0b4}
+.tile[data-go=khatam]{--a:#d9902b;--a2:#f6cf7a}
+.tile[data-go=mushaf]{--a:#3f86de;--a2:#8fc0ff}
+.tile[data-go=translation]{--a:#8b67dc;--a2:#c3adff}
+.tile[data-go=favourites]{--a:#e0567a;--a2:#ff9db5}
+.tile[data-go=prefs]{--a:#3aa3ad;--a2:#8adbe2}
+.coll[data-colmode=live]{--a:#e0567a;--a2:#ff9db5}
+.coll[data-colmode=radio]{--a:#3f86de;--a2:#8fc0ff}
+.tile .tic{width:46px;height:46px;border-radius:15px;display:grid;place-items:center}
+.tile .tic,.coll .cic{position:relative;overflow:hidden;
+  background:linear-gradient(150deg,var(--a2) -25%,var(--a) 55%,color-mix(in srgb,var(--a) 68%,#000) 125%);
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.45),inset 0 -5px 10px -4px rgba(0,0,0,.35),0 10px 20px -10px color-mix(in srgb,var(--a) 95%,transparent)}
+.tile .tic::after,.coll .cic::after{content:"";position:absolute;left:-10%;right:-10%;top:-38%;height:72%;border-radius:50%;
+  background:linear-gradient(180deg,rgba(255,255,255,.42),rgba(255,255,255,.06));pointer-events:none}
+.tile .tic svg,.coll .cic svg{position:relative;z-index:1;width:24px;height:24px;color:#fff;filter:drop-shadow(0 1.5px 1.5px rgba(0,0,0,.28))}
+.tile .tic svg *,.coll .cic svg *{fill:rgba(255,255,255,.24)}
+.tile[data-go=translation] .tic svg *{fill:none}
 /* opening photo: the picture's own backdrop is green; instead of tinting the photo, the chosen background colour closes
    in from the edges (a soft vignette), so the backdrop matches every theme while he and the mosque keep their real colours */
 .sp2-photo img{filter:saturate(.82)}
