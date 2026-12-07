@@ -2,13 +2,16 @@
 recording or a known copy, at Confirmed / High / Possible, with the clip's start placed within 1 s: the card's start minus its clipA, so a clip that opens on a pause counts), and the wrong cards.
     python3 hard_score.py OUT.jsonl [OUT2.jsonl ...]        (several files: shards of one run)
     python3 hard_score.py --compare BEFORE.jsonl AFTER.jsonl  (per edit, before → after)
-    --copies FILE (repeatable): copies found by hard_copies.mjs count as right (keyed by clip name, both runs)"""
+    --copies FILE (repeatable): copies found by hard_copies.mjs count as right (keyed by clip name, both runs)
+    --start: a card also counts when its start is within 1 s of the clip's own start (Dec 2026: on speed-changed clips the
+             card's start can be right while its clip offset comes from a less exact alignment)"""
 import json, sys
 from collections import defaultdict, OrderedDict
 
 LV = ('confirmed', 'high', 'possible')
 
 
+START = False
 COPIES = {}   # --copies FILE (hard_copies.mjs): {clip name: [codes shown to hold the same audio]}
 
 
@@ -32,7 +35,7 @@ def score(R):
         ok = {r['code'], *(r.get('copies') or []), *COPIES.get(r['name'], [])}
         at, k = r['segments'][0]['at'], r['segments'][0].get('rate', 1)
         cards = [c for c in r.get('list') or [] if c.get('level') in LV]
-        right = [c for c in cards if c['code'] in ok and c.get('start') is not None and abs(c['start'] - (c.get('clipA') or 0) * k - at) <= 1.0]
+        right = [c for c in cards if c['code'] in ok and c.get('start') is not None and (abs(c['start'] - (c.get('clipA') or 0) * k - at) <= 1.0 or (START and abs(c['start'] - at) <= 1.0))]
         if right:
             best = min(LV.index(c['level']) for c in right)
             t[LV[best]] += 1
@@ -48,6 +51,9 @@ def row(t):
                                                           t['wrong_confirmed'], t['wrong_high'], t['wrong_possible'], t['ms'] / max(1, t['n']) / 1000)
 
 
+if '--start' in sys.argv:
+    START = True
+    sys.argv.remove('--start')
 while '--copies' in sys.argv:
     i = sys.argv.index('--copies')
     for k, v in json.load(open(sys.argv[i + 1])).items():

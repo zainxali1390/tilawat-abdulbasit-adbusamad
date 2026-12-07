@@ -7,7 +7,8 @@
    hidden): "confirmed" gave no false match in the hidden runs; "high" stays at or above 98 % precision. Pure function. */
 (function(G){
 const V=G.VERIFY||(G.VERIFY={});
-V.RULES={confirmInl:6,highInl:4,highMel:0.8,possibleMel:0.8,copyInl:6};
+V.RULES={confirmInl:6,highInl:4,highMel:0.8,possibleMel:0.8,possibleSpan:8,copyInl:6};
+const spanOf=x=>x.ts&&x.ts.clipB!=null&&x.ts.clipA!=null?x.ts.clipB-x.ts.clipA:Infinity;
 const strength=x=>[x.agree?1:0,x.lm.inl,x.mel.score];
 const cmp=(a,b)=>{const A=strength(a),B=strength(b);for(let i=0;i<3;i++)if(A[i]!==B[i])return B[i]-A[i];return 0};
 /* list: [{code, lm:{inl, span, k, b}, mel:{score, k, at, shift}, agree, verse, ts}] (run_exact.js / MATCH);
@@ -41,7 +42,10 @@ V.decide=function(list,finder,opt){
   else if(!contra&&top.agree&&top.mel.score>=R.highMel&&(top.lm.inl>=R.highInl||(top.lm.inl>=3&&top.verse==="agree")))level="high";
   /* "possible": measured per route (verify_eval.mjs). Agreement on only 3 points gave 1 right and 26 wrong in the hidden
      runs, so it is not enough on its own; the finder's own "possible" and a strong melody with landmark support are */
-  else if(fl==="possible"||(top.mel.score>=R.possibleMel&&top.lm.inl>=3)||(strong&&contra))level="possible";
+  /* the melody route without agreement also needs the match to cover at least 8 s of the clip (Dec 2026, hard-edit set with
+     the full melody index: all 4 wrong "possible" cards in the hidden runs were short sub-lines of 2-6 s at odd pitch shifts;
+     the right ones covered 10 s or more) */
+  else if(fl==="possible"||(top.mel.score>=R.possibleMel&&top.lm.inl>=3&&(top.agree||spanOf(top)>=R.possibleSpan))||(strong&&contra))level="possible";
   if(level==="none"){reasons.length=0;reasons.push({k:"noEvidence"});
     /* the voice check (js/engine/voice.js, Step 7) is only ever a reason here: "unlike" = the voice does not resemble
        Abdul Basit's recordings (about 28 % of other reciters, 0.5-0.6 % of his own clips) */

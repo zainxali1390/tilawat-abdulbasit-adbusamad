@@ -19,6 +19,13 @@ d = V.decide([C('A', 9, 0.9, true, 'contradict')], []);
 ok(d.level === 'possible' && d.reasons.some(r => r.k === 'verseContradict'), 'a contradiction by the verses lowers a strong match to possible');
 d = V.decide([C('A', 4, 0.85, false)], []);
 ok(d.level === 'possible', 'possible: strong melody with landmark support');
+{const S = (a, b) => Object.assign(C('A', 6, 0.93, false), {ts: {start: 50, end: 50 + b - a, clipA: a, clipB: b}});
+d = V.decide([S(11.6, 17.2)], []);
+ok(d.level === 'none', 'the melody route without agreement needs 8 s of the clip: a 5.6 s sub-line is not shown (Dec 2026 hard set)');
+d = V.decide([S(0, 12)], []);
+ok(d.level === 'possible', 'the melody route without agreement: a 12 s match stays possible');
+d = V.decide([Object.assign(C('A', 4, 0.85, true), {ts: {start: 50, end: 54, clipA: 0, clipB: 4}})], []);
+ok(d.level !== 'none', 'a short match whose sound and melody agree is not held back by the span rule');}
 d = V.decide([C('A', 1, 0.3, false)], [{code: 'A', level: 'possible', start: 50}]);
 ok(d.level === 'possible' && d.top.ts.src === 'finder', "possible: the finder's own possible, with the finder's time");
 d = V.decide([C('B', 5, 0.95, true), C('A', 2, 0.4, false)], [{code: 'A', level: 'confirmed', start: 77, end: 97, clipA: 0, clipB: 20}]);
