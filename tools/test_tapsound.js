@@ -1,5 +1,5 @@
 // Tap sounds: node tools/test_tapsound.js TONE.mp3   (app served at :8765)
-// Checks that a tap on a tile, a button or a switch makes one click (a Web Audio sound is really started),
+// Checks that a tap (with no recitation playing) on a tile, a button or a switch makes one click (a Web Audio sound is really started),
 // that the slider and plain text make none, that the switch in Audio Settings turns it off and on, that a
 // recitation keeps playing while clicks sound, in English and Arabic, with no page errors.
 const {chromium}=require('playwright');const fs=require('fs');const tone=fs.readFileSync(process.argv[2]);
@@ -20,9 +20,16 @@ let fails=0;const ok=(c,m)=>{console.log((c?'PASS ':'FAIL ')+m);if(!c)fails++};
   let a=await n();ok(a.tap===1&&a.osc===1,`${lang}: tile tap → one click (${a.tap}/${a.osc})`);
   await p.click('#surahs [data-play]');await p.waitForTimeout(400);
   a=await n();ok(a.tap===2,`${lang}: surah row tap → click (${a.tap})`);
+  /* while the recitation plays: no click; paused: clicks again */
+  await p.waitForFunction(()=>!au.paused);
+  await p.click('#player [data-ptab="info"]').catch(()=>{});await p.click('#favBtn');await p.waitForTimeout(150);
+  ok((await n()).tap===2,`${lang}: no click while a recitation is playing`);
+  await p.evaluate(()=>au.pause());await p.click('#favBtn');await p.waitForTimeout(150);
+  ok((await n()).tap===3,`${lang}: paused → clicks again`);
+  await p.evaluate(()=>au.play());await p.waitForTimeout(200);
   const playing=await p.evaluate(()=>!au.paused);
   await p.locator('#plSeek').click({force:true}).catch(()=>{});await p.waitForTimeout(150);
-  ok((await n()).tap===2,`${lang}: the seek slider makes no click`);
+  ok((await n()).tap===3,`${lang}: the seek slider makes no click`);
   await p.click('#player [data-back]').catch(()=>{});await p.waitForTimeout(150);
   ok(playing&&await p.evaluate(()=>!au.paused||au.ended),`${lang}: the recitation keeps playing while clicks sound`);
   await p.evaluate(()=>go('audio'));await p.waitForTimeout(300);

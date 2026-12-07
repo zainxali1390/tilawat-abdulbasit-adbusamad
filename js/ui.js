@@ -55,10 +55,17 @@ $("#sq").addEventListener("input",renderSurahs);
 /* ---- tap sounds ----
    A soft click on each tap (Settings → Audio → Tap Sounds). A web app can't read the phone's sound settings, so
    the click is made with Web Audio, which an iPhone mutes in silent mode (and Android plays at the media volume).
-   It is made in code (no file), started only after the first tap, and the audio is put to sleep again when idle. */
+   It is made in code (no file), started only after the first tap, and the audio is put to sleep again when idle.
+   No click while a recitation is playing. */
 const TAP=(()=>{
   let ctx=null,idle=0;
   const SEL='button,a[href],[data-go],[data-play],[data-act],[data-tab],[data-back],[role=button],label,select,input[type=checkbox],input[type=radio]';
+  /* silent while a recitation is playing (the app's player, or a YouTube khatma) */
+  function reciting(){
+    try{if(typeof au!=="undefined"&&!au.paused&&!au.ended)return true}catch(e){}
+    try{if(typeof ytP!=="undefined"&&ytP&&ytP.getPlayerState&&ytP.getPlayerState()===1)return true}catch(e){}
+    return false;
+  }
   function click(){
     const AC=window.AudioContext||window.webkitAudioContext;if(!AC)return;
     try{
@@ -76,7 +83,9 @@ const TAP=(()=>{
   document.addEventListener("click",e=>{
     const el=e.target&&e.target.closest&&e.target.closest(SEL);
     if(!el||el.disabled||el.matches("input[type=range]"))return;
-    setTimeout(()=>{if(S.tapSnd)click()},0);
+    /* "playing?" is taken at the moment of the tap: the tap that starts a recitation still clicks, the one that pauses it doesn't */
+    const quiet=reciting();
+    setTimeout(()=>{if(S.tapSnd&&!quiet)click()},0);
   },true);
   return {n:0,click};
 })();
