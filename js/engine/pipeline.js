@@ -82,6 +82,8 @@ E.run=async function(o){
       k:p.ts.k,shift:p.mel.shift!=null?p.mel.shift:null,reasons:d.reasons,copies};
   });
   step("done",1);
-  return {parts,pcm:ing.pcm,dur:ing.dur,skippedMelody:skipMel};
+  /* every line compared, for measurement (tools/engine/eval/run_finder.js); not shown */
+  const lineLog=lines.map(l=>({code:l.code,inl:l.lm.inl,mel:+(l.mel.score||0).toFixed(3),k:l.mel.k,shift:l.mel.shift,agree:!!l.agree,verse:l.verse,start:l.ts?+l.ts.start.toFixed(2):null,clipA:l.ts?l.ts.clipA:null,clipB:l.ts?l.ts.clipB:null}));
+  return {parts,pcm:ing.pcm,dur:ing.dur,skippedMelody:skipMel,lineLog,short:short.map(s=>({code:s.code,t:s.t,src:s.src}))};
 };
 })(typeof window!=="undefined"?window:globalThis);

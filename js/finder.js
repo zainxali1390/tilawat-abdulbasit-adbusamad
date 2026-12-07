@@ -54,8 +54,8 @@ Object.assign(I18N.en,{
   fOrPlace:"The same words also occur at:",
   fDisagree:"The recording's label doesn't list Sūrah {s}.",
   fNet:"Part of the index couldn't be downloaded.",fRetry:"Try again",fShared:"Clip received",fVmDisagree:"The verses heard ({s}) don't match this recording here, so this is only a possible match.",fAround:"around {t}",fCat:"Category",fStart:"Starts",fEnd:"Ends",fCopy:"Copy link",fOrig:"Original file",fLinkCopied:"Link copied (opens the recording at {t})",
-  fSame:"The same recording, also in the library:",fNotFound:"The original recording wasn't found",
-  fNotFoundTx:"None of the {n} recordings in the library is the one in your clip.",
+  fSame:"The same recording, also in the library:",fNotFound:"No reliable match",
+  fNotFoundTx:"The verses were recognised, but no recording matched the sound of your clip.",
   fOthers:"Other recordings of this passage ({n}):",fShowAll:"Show all {n}",
   fRiwaya:"Riwayah",fRiwayaNone:"not stated in the label",fSpeedTempo:"Your clip plays about {n}% faster or slower than the original.",
   fBigFile:"This file is very large. If it can't be read, trim it to the part with the recitation.",fTooLong:"This file is too long to read in the browser. Trim it to the part with the recitation (a few minutes) and try again.",
@@ -67,8 +67,8 @@ Object.assign(I18N.ar,{
   fOrPlace:"الكلمات نفسها تأتي أيضًا في:",
   fDisagree:"بيانات التسجيل لا تذكر سورة {s}.",
   fNet:"تعذّر تنزيل جزء من الفهرس.",fRetry:"حاول مجددًا",fShared:"تم استلام المقطع",fVmDisagree:"الآيات المسموعة ({s}) لا توافق هذا التسجيل هنا، لذا هذا تطابق محتمل فقط.",fAround:"قرب {t}",fCat:"التصنيف",fStart:"البداية",fEnd:"النهاية",fCopy:"نسخ الرابط",fOrig:"الملف الأصلي",fLinkCopied:"نُسخ الرابط (يفتح التسجيل عند {t})",
-  fSame:"التسجيل نفسه موجود أيضًا في المكتبة:",fNotFound:"لم يُعثر على التسجيل الأصلي",
-  fNotFoundTx:"لا يوجد بين {n} تسجيلًا في المكتبة التسجيل الذي في مقطعك.",
+  fSame:"التسجيل نفسه موجود أيضًا في المكتبة:",fNotFound:"لا يوجد تطابق موثوق",
+  fNotFoundTx:"عُرفت الآيات، لكن لم يطابق أيُّ تسجيل صوتَ مقطعك.",
   fOthers:"تسجيلات أخرى لهذا الموضع ({n}):",fShowAll:"عرض الكل ({n})",
   fRiwaya:"الرواية",fRiwayaNone:"غير مذكورة في البيانات",fSpeedTempo:"مقطعك أسرع أو أبطأ من الأصل بنحو {n}٪.",
   fBigFile:"الملف كبير جدًا. إن تعذّرت قراءته فقصّه إلى جزء التلاوة.",fTooLong:"الملف أطول من أن يُقرأ في المتصفح. قصّه إلى جزء التلاوة (بضع دقائق) وحاول مجددًا.",
@@ -460,7 +460,7 @@ function finderNotFoundHTML(verses,searched){
      that were recognised agree with each other (one surah, verses in order) */
   const places=[];for(const v of verses){const p=v.place;if(p&&p.level==="confirmed"&&!places.some(q=>q.surah===p.surah&&Math.abs(q.ayah-p.ayah)<=2))places.push(p)}
   if(places.length>1&&new Set(places.map(p=>p.surah)).size>1&&!places.every((p,i)=>!i||p.surah>=places[i-1].surah))places.length=0;
-  let h=`<div class="card fres fnone"><b>${t("fNotFound")}</b><p>${fx("fNotFoundTx",{n:numFmt(searched)})}</p></div>`;
+  let h=`<div class="card fres fnone"><b>${t("fNotFound")}</b><p>${t("fNotFoundTx")}</p></div>`;
   if(!places.length)return h;
   h+=`<div class="card fres verses">${places.map(p=>finderVerseHTML(p)).join("")}
     <div class="facts"><button data-fact="mushaf" data-su="${places[0].surah}" data-ay="${places[0].ayah}">${ic("mushaf")}${t("fVerses")}</button></div></div>`;

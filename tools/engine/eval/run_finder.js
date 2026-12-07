@@ -32,7 +32,9 @@ const cases=JSON.parse(fs.readFileSync(path.join(DIR,'cases.json'))).filter((c,i
        const fsr=finderSearch;finderSearch=async(...a)=>{const r=await fsr(...a);
          try{window.__cands.push({mode:a[3],f:a[2],blocks:r.blocks.map(b=>({t0:+(b.t0*SEC_PER_FRAME).toFixed(1),c:b.c.map(c=>[r.man.recs[c.rec][0],c.s,c.sp,+(c.off*SEC_PER_FRAME).toFixed(1)])}))})}catch(e){}
          return r};
-       window.__wrapped=true}});
+       /* the engine's every compared line (js/engine/pipeline.js lineLog) and its shortlist */
+       const er=ENGINE.run;ENGINE.run=async(...a)=>{const r=await er(...a);try{window.__eng={lines:r.lineLog,short:r.short,skipped:r.skippedMelody}}catch(e){}return r};
+       window.__wrapped=true}window.__eng=null});
    await p.setInputFiles('#fFile',path.join(DIR,c.file));
    await p.waitForFunction(()=>window.__started||FINDER.busy,null,{timeout:30000});
    await p.waitForFunction(()=>!FINDER.busy&&document.querySelector('#fResults').innerHTML.length>0,null,{timeout:600000});
@@ -40,7 +42,7 @@ const cases=JSON.parse(fs.readFileSync(path.join(DIR,'cases.json'))).filter((c,i
      o.copies=(r.copies||[]).map(x=>x.code);if(r.verse&&r.verse.place){const q=r.verse.place;o.verse={s:q.surah,a:q.ayah,s2:q.surah2,a2:q.ayah2,l:q.level}}
      if(r.mapVerse)o.mapVerse={s:r.mapVerse.surah,a:r.mapVerse.ayah,l:r.mapVerse.level};return o}),
      nf:[...document.querySelectorAll('#fResults .verses .fverse')].length,
-     text:document.querySelector('#fResults').innerText.slice(0,1500),cands:window.__cands}));
+     text:document.querySelector('#fResults').innerText.slice(0,1500),cands:window.__cands,eng:window.__eng}));
   }catch(e){res={error:String(e.message).slice(0,200),list:[]}}
   fs.appendFileSync(OUT,JSON.stringify({name:c.name,variant:c.variant,hide,code:c.code,copies:c.copies,segments:c.segments,other_copies:c.other_copies,ms:Date.now()-t0,...res})+'\n');
   console.log(c.name,hide?'hidden':'',res.list.slice(0,2).map(r=>(r.code===c.code?'RIGHT ':'')+r.level+' '+(r.start!=null?r.start.toFixed(1):'')).join(' | '),Math.round((Date.now()-t0)/1000)+'s');
