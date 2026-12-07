@@ -51,3 +51,32 @@ function renderSurahs(){
   $("#slist").innerHTML=idx.length?idx.map(surahRow).join(""):`<div class="empty">${t("noResults")}</div>`;
 }
 $("#sq").addEventListener("input",renderSurahs);
+
+/* ---- tap sounds ----
+   A soft click on each tap (Settings → Audio → Tap Sounds). A web app can't read the phone's sound settings, so
+   the click is made with Web Audio, which an iPhone mutes in silent mode (and Android plays at the media volume).
+   It is made in code (no file), started only after the first tap, and the audio is put to sleep again when idle. */
+const TAP=(()=>{
+  let ctx=null,idle=0;
+  const SEL='button,a[href],[data-go],[data-play],[data-act],[data-tab],[data-back],[role=button],label,select,input[type=checkbox],input[type=radio]';
+  function click(){
+    const AC=window.AudioContext||window.webkitAudioContext;if(!AC)return;
+    try{
+      if(!ctx)ctx=new AC();
+      if(ctx.state==="suspended")ctx.resume();
+      const t=ctx.currentTime+0.005,o=ctx.createOscillator(),g=ctx.createGain();
+      o.type="sine";o.frequency.setValueAtTime(1500,t);o.frequency.exponentialRampToValueAtTime(700,t+0.03);
+      g.gain.setValueAtTime(0.0001,t);g.gain.exponentialRampToValueAtTime(0.12,t+0.003);g.gain.exponentialRampToValueAtTime(0.0001,t+0.045);
+      o.connect(g).connect(ctx.destination);o.start(t);o.stop(t+0.05);
+      clearTimeout(idle);idle=setTimeout(()=>{try{ctx.suspend()}catch(e){}},1500);
+      TAP.n++;
+    }catch(e){}
+  }
+  /* after the tap's own handler, so turning the switch on clicks and turning it off doesn't */
+  document.addEventListener("click",e=>{
+    const el=e.target&&e.target.closest&&e.target.closest(SEL);
+    if(!el||el.disabled||el.matches("input[type=range]"))return;
+    setTimeout(()=>{if(S.tapSnd)click()},0);
+  },true);
+  return {n:0,click};
+})();
