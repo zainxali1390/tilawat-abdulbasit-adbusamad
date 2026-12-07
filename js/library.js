@@ -10,10 +10,6 @@
      for radio / TV sections, as their sources say) — never a guessed venue
    - type: radio / TV / public / home / studio / … from the recording's section (as its source labels it), or from a
      radio or TV location */
-/* country tiles: the country's flag (emoji, drawn by the phone's own emoji font) and a jewel-tone colour, cycled */
-const LIB_FLAGS={egypt:"EG",saudi:"SA",kuwait:"KW",palestine:"PS",syria:"SY",iraq:"IQ",jordan:"JO",lebanon:"LB",uae:"AE",qatar:"QA",bahrain:"BH",libya:"LY",morocco:"MA",algeria:"DZ",iran:"IR",pakistan:"PK",india:"IN",malaysia:"MY",safrica:"ZA",uk:"GB",usa:"US"};
-function libFlag(id){const c=LIB_FLAGS[id];if(!c)return id==="home"?"\u{1F3E1}":"\u{1F30D}";return String.fromCodePoint(...[...c].map(x=>0x1F1E6+x.charCodeAt(0)-65))}
-const LIB_TONES=[["#2fae7e","#7fe0b4"],["#3f86de","#8fc0ff"],["#8b67dc","#c3adff"],["#d9902b","#f6cf7a"],["#e0567a","#ff9db5"],["#3aa3ad","#8adbe2"]];
 const LIB_COUNTRIES=[
   {id:"egypt",en:"Egypt",ar:"مصر",areas:["egypt"]},
   {id:"saudi",en:"Saudi Arabia",ar:"السعودية",areas:["saudi"]},
@@ -165,7 +161,7 @@ function renderCollections(){
       (kh?`<button class="card libother" data-libkhatma>${fx2("libInKhatma",{n:numFmt(kh)})}</button>`:"");
   }else{
     const cs=L.countries.filter(c=>c.m[M]);
-    $("#colList").innerHTML=`<div class="agrid">${cs.map((c,i)=>{const np=c.locList.filter(l=>l.m[M]).length;return `<button class="card atile" data-libc="${c.id}" style="--a:${LIB_TONES[i%LIB_TONES.length][0]};--a2:${LIB_TONES[i%LIB_TONES.length][1]}"><span class="aflag" aria-hidden="true">${libFlag(c.id)}</span><span class="an">${libName(c)}</span>${isAr()?"":`<span class="aa">${c.ar}</span>`}<span class="ac">${nRec(c.m[M])} · ${np} ${libUnit(M,np)}</span></button>`}).join("")}</div>`;
+    $("#colList").innerHTML=`<div class="agrid">${cs.map(c=>{const np=c.locList.filter(l=>l.m[M]).length;return `<button class="card atile" data-libc="${c.id}"><span class="an">${libName(c)}</span>${isAr()?"":`<span class="aa">${c.ar}</span>`}<span class="ac">${nRec(c.m[M])} · ${np} ${libUnit(M,np)}</span></button>`}).join("")}</div>`;
   }
   libHomeCount();
 }
