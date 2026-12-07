@@ -18,8 +18,11 @@ E.run=async function(o){
      is empty in normal use) */
   const ex=o.exclude instanceof Set?o.exclude:new Set(o.exclude||[]);
   step("melody",0);
-  const ing=await E.ingest(o.blob,{maxSecs:600});
-  const q=G.MELODY.unpack(G.MELODY.pack(G.MELODY.f0(ing.pcm)));
+  /* the clip decoded at 16 kHz and its melody are kept for the same clip: the finder may run the engine twice (a quick
+     check during the edit searches, then the full run) */
+  let ing,q;
+  if(E._clip&&E._clip.blob===o.blob){({ing,q}=E._clip)}
+  else{ing=await E.ingest(o.blob,{maxSecs:600});q=G.MELODY.unpack(G.MELODY.pack(G.MELODY.f0(ing.pcm)));E._clip={blob:o.blob,ing,q}}
   /* the melody window fetched around a suggested place: the clip at any tempo from 0.75, the 15 s search pad, margin */
   const W=ing.dur/0.75+30;
   /* melody candidates */
@@ -29,7 +32,8 @@ E.run=async function(o){
      melody candidate search (a hash vote and 30 alignments, about 1 s and 30 small downloads) is skipped; the other
      candidates, both alignments and the levels still run. Measured on the fresh test set (docs/RECOGNITION-FINAL.md). */
   const covered=(o.finder||[]).filter(f=>f.level==="confirmed"&&f.clipA!=null).reduce((s,f)=>s+Math.max(0,f.clipB-f.clipA),0);
-  const skipMel=o.full!==true&&covered>=0.8*ing.dur;
+  /* o.quick (the finder's check during the edit searches): only the landmark candidates, the first few (K=o.K) */
+  const skipMel=o.quick||(o.full!==true&&covered>=0.8*ing.dur);
   if(!skipMel)try{
     const mhm=await G.ARCHIVE.mhManifest(),look=await G.ARCHIVE.melodyLookup(G.MELODY.hashes(q,{expand:true}).map(x=>x[0]));
     const vote=G.MELODY.hashVote(q,look,{top:60,avgPost:mhm.entries/mhm.hashes}).list.filter(v=>!ex.has(mhm.recs[v.rec])).slice(0,30);
@@ -40,7 +44,7 @@ E.run=async function(o){
   const sus=[...new Set((o.places||[]).flatMap(p=>[p.su,p.su2]).filter(Boolean))],vis={};
   for(const s of sus)vis[s]=await G.ARCHIVE.verses(s);
   const verse=G.CAND.verses(o.places||[],s=>vis[s],2).filter(x=>!ex.has(x.code));
-  const short=G.CAND.fuse({lm,verse,mel:G.CAND.melody(mel)},{K:30});
+  const short=G.CAND.fuse({lm,verse,mel:G.CAND.melody(mel)},{K:o.K||30});
   /* every line in every shortlisted recording */
   step("checking",0.5);
   const recOf=new Map(man.recs.map((r,i)=>[r[0],i])),lines=[];
@@ -76,9 +80,14 @@ E.run=async function(o){
     const over=lines.filter(l=>l.ts&&Math.min(l.ts.clipB,p.ts.clipB)-Math.max(l.ts.clipA,p.ts.clipA)>0.5*(p.ts.clipB-p.ts.clipA));
     const fin=(o.finder||[]).filter(f=>{if(f.clipA==null)return false;const ov=Math.min(f.clipB,p.ts.clipB)-Math.max(f.clipA,p.ts.clipA);return ov>0.5*(p.ts.clipB-p.ts.clipA)&&ov>0.5*(f.clipB-f.clipA)});
     const d=G.VERIFY.decide(over,fin);
-    const ts=d.top&&d.top.code===p.code?p.ts:(d.top&&d.top.ts);
+    /* the time (VERIFY.decide's rule): the part's own line when its sound and melody agree; when the answer rests on the
+       sound search's confirmation instead (decide returns the finder's own place, src "finder"), that place and its clip
+       stretch, not a weaker line of the same recording elsewhere (Dec 2026: a chipmunk clip got the right recording at
+       the wrong time this way once the verses were no longer there to favour the right line) */
+    const fts=d.top&&d.top.ts&&d.top.ts.src==="finder"?d.top.ts:null;
+    const ts=fts||(d.top&&d.top.code===p.code?p.ts:(d.top&&d.top.ts));
     const copies=d.copies.map(c=>{const l=lines.find(x=>x.code===c.code&&x.ts);return {code:c.code,start:l?l.ts.start:null,end:l?l.ts.end:null}}).filter(c=>c.start!=null);
-    return {level:d.level,code:d.top?d.top.code:null,clipA:p.ts.clipA,clipB:p.ts.clipB,start:ts?ts.start:null,end:ts?ts.end:null,
+    return {level:d.level,code:d.top?d.top.code:null,clipA:fts?fts.clipA:p.ts.clipA,clipB:fts?fts.clipB:p.ts.clipB,start:ts?ts.start:null,end:ts?ts.end:null,
       k:p.ts.k,shift:p.mel.shift!=null?p.mel.shift:null,reasons:d.reasons,copies};
   });
   step("done",1);

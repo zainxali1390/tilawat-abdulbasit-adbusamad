@@ -42,7 +42,7 @@ const cases=JSON.parse(fs.readFileSync(path.join(DIR,'cases.json'))).filter((c,i
      o.copies=(r.copies||[]).map(x=>x.code);if(r.verse&&r.verse.place){const q=r.verse.place;o.verse={s:q.surah,a:q.ayah,s2:q.surah2,a2:q.ayah2,l:q.level}}
      if(r.mapVerse)o.mapVerse={s:r.mapVerse.surah,a:r.mapVerse.ayah,l:r.mapVerse.level};return o}),
      nf:[...document.querySelectorAll('#fResults .verses .fverse')].length,
-     text:document.querySelector('#fResults').innerText.slice(0,1500),cands:window.__cands,eng:window.__eng}));
+     text:document.querySelector('#fResults').innerText.slice(0,1500),cands:window.__cands,eng:window.__eng,times:FINDER.times}));
   }catch(e){res={error:String(e.message).slice(0,200),list:[]}}
   fs.appendFileSync(OUT,JSON.stringify({name:c.name,variant:c.variant,hide,code:c.code,copies:c.copies,segments:c.segments,other_copies:c.other_copies,ms:Date.now()-t0,...res})+'\n');
   console.log(c.name,hide?'hidden':'',res.list.slice(0,2).map(r=>(r.code===c.code?'RIGHT ':'')+r.level+' '+(r.start!=null?r.start.toFixed(1):'')).join(' | '),Math.round((Date.now()-t0)/1000)+'s');

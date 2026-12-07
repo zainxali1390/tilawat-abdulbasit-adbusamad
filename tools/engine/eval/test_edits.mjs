@@ -72,5 +72,17 @@ const src = fs.readFileSync(path.join(ROOT, 'js/finder.js'), 'utf8');
 ok(/\["p",8\]/.test(src) && /\["p",-8\]/.test(src) && /\["r",1\/1\.5\]/.test(src), 'the finder tries pitch ±5…±8 and speed ×1.33/×1.5');
 ok(/tries\.unshift\(\["e",/.test(src), 'the finder tries an echo-removed search early');
 ok(/finderGuide\(blob\)/.test(src), 'the finder tries the melody-guided pitch/speed search first');
+/* the follow-up echo search (Dec 2026): taken from the pitch/tempo search whose best recording led clearly */
+{ const m = src.match(/function finderFollowUp\([\s\S]*?\n}\n/); ok(!!m, 'finderFollowUp exists');
+  const fu = new Function(m[0] + 'return finderFollowUp;')();
+  const S = (s, s2) => ({blocks: [{c: [{s}, ...(s2 != null ? [{s: s2}] : [])]}]});
+  const tries = [['e', [0, 1]], ['r', 1 / 1.03], ['p', 5], ['t', 1.1], ['pt', [2, 1.1]]];
+  ok(JSON.stringify(fu(tries, [S(1), S(3), S(3, 1), S(6, 3), S(4, 3), S(3, 2), ])) === '[5,1]', 'follow-up: pitch +5 led 6 to 3 -> echo search at [5, 1]');
+  ok(fu(tries, [S(1), S(3), S(3, 1), S(14, 13), S(9, 8), S(3, 2)]) === null, 'follow-up: no clear lead (14 vs 13) -> none (the hidden runs\' near ties)');
+  ok(fu(tries, [S(1), S(3), S(12, 0), S(3, 3), S(2), S(2)]) === null, 'follow-up: a lead in a plain speed search is not used');
+  ok(JSON.stringify(fu(tries, [S(1), S(3), S(3), S(3, 3), S(5, 1), S(2)])) === '[0,1.1]', 'follow-up: a tempo search lead -> [0, k]');
+  ok(JSON.stringify(fu(tries, [S(1), S(3), S(3), S(3, 3), S(2), S(8, 2)])) === '[2,1.1]', 'follow-up: a pitch+tempo search lead -> its change'); }
+ok(/needVerses=!\(quick\|\|confCover>=0\.8\*dur\)/.test(src), 'the speech model is skipped only when the sound confirmed >= 80 % of the clip');
+ok(/1\.5,1\.56\]/.test(src), 'the melody guide reads tempi up to 1.56 (chipmunk clips)');
 ok(/fEchoNote:"Found after/.test(src) && /fEchoNote:"وُجد/.test(src), 'the echo note exists in English and Arabic');
 console.log(fails ? fails + ' FAILED' : 'all passed'); process.exit(fails ? 1 : 0);
