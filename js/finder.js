@@ -613,7 +613,7 @@ async function finderRun(blob){
     const man=await finderManifest();
     /* results are remembered per index build ("p4": none remembered by earlier versions is reused, some of which
        were wrong because index parts of two builds were mixed) */
-    const vmm=await vmManifest(),key=await finderKey(blob),ck=key&&key+":"+FINDER.build+":"+((vmm&&vmm.built)||"")+":"+(useVerses?1:0)+":p9";
+    const vmm=await vmManifest(),key=await finderKey(blob),ck=key&&key+":"+FINDER.build+":"+((vmm&&vmm.built)||"")+":"+(useVerses?1:0)+":p10";
     const hit=ck&&finderCacheGet(ck);
     if(hit){FINDER.vmFound=hit.vmFound||[];finderStatus();finderRender(finderUnpack(hit.list),hit.notes||[],hit.verses,hit.searched);return}
     if(blob.size>400e6)toast(t("fBigFile"));
