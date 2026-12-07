@@ -1,0 +1,6 @@
+Recording index of 25 Nov 2026 (commit 9987e970db9, 3,081 recordings, 1,351 h) against today (1,988, 908 h).
+in the library now under the same code: 372
+not in the library under that code: 2709 (1212 h)
+  of which the same audio is in the app now (frac >= 0.02): 358 (153 h)
+  borderline (0.005-0.02, maybe another transfer or a part): 234
+  no copy found (< 0.005): 2117 (953 h)
