@@ -593,52 +593,6 @@ body.light .nav{box-shadow:0 -8px 24px -14px rgba(60,40,10,.25)}
 .fbadge{box-shadow:inset 0 1px 0 var(--sheen)}
 /* nothing playing: no empty info box, tabs or favourite button */
 #player.noplay .seg,#player.noplay #ptInfo,#player.noplay #ptText,#player.noplay #favBtn{display:none}
-/* home shortcuts (Dec 2026): two large feature cards (Surahs, Mushaf) with a calligraphic watermark, then a row of four
-   round shortcuts. Each has its own jewel-tone colour on a filled icon badge; the collections' icons match. */
-[data-go=surahs]{--a:#2fae7e;--a2:#7fe0b4}
-[data-go=mushaf]{--a:#3f86de;--a2:#8fc0ff}
-.qround[data-go=khatam]{--a:#d9902b;--a2:#f6cf7a}
-.qround[data-go=translation]{--a:#8b67dc;--a2:#c3adff}
-.qround[data-go=favourites]{--a:#e0567a;--a2:#ff9db5}
-.qround[data-go=prefs]{--a:#3aa3ad;--a2:#8adbe2}
-.coll[data-colmode=live]{--a:#e0567a;--a2:#ff9db5}
-.coll[data-colmode=radio]{--a:#3f86de;--a2:#8fc0ff}
-.quick{margin-top:14px}
-.qbig{display:grid;grid-template-columns:1fr 1fr;gap:11px}
-.qcard{position:relative;overflow:hidden;min-height:128px;border-radius:20px;padding:14px;display:flex;flex-direction:column;
-  justify-content:space-between;align-items:flex-start;text-align:start;color:#fff;border:1px solid rgba(255,255,255,.14);
-  background:radial-gradient(90% 80% at 100% 0%,color-mix(in srgb,var(--a2) 55%,transparent),transparent 60%),
-    linear-gradient(155deg,var(--a) 0%,color-mix(in srgb,var(--a) 62%,#06121f) 100%);
-  box-shadow:inset 0 1px 0 rgba(255,255,255,.28),0 14px 26px -14px color-mix(in srgb,var(--a) 90%,transparent);transition:transform .15s}
-.qcard:active{transform:scale(.97)}
-.qcard .qic{width:42px;height:42px;border-radius:13px;display:grid;place-items:center;background:rgba(255,255,255,.18);
-  box-shadow:inset 0 1px 0 rgba(255,255,255,.3);backdrop-filter:blur(4px)}
-.qcard .qic svg{width:23px;height:23px;color:#fff}
-.qcard .qt{display:flex;flex-direction:column;gap:2px;position:relative;z-index:1}
-.qcard .qt b{font-size:17px;font-weight:600;letter-spacing:.2px}
-.qcard .qt small{font-size:11.5px;opacity:.82;line-height:1.3}
-.qwm{position:absolute;inset-inline-end:10px;top:-2px;font-family:var(--ar);font-size:58px;line-height:1;color:#fff;opacity:.13;pointer-events:none}
-.qrow{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin-top:16px}
-.qround{display:flex;flex-direction:column;align-items:center;gap:7px;font-size:12px;font-weight:500;color:var(--text);background:none;border:0;padding:2px 0}
-.qround .qic{width:56px;height:56px;border-radius:50%;display:grid;place-items:center;
-  background:linear-gradient(150deg,var(--a2) -25%,var(--a) 55%,color-mix(in srgb,var(--a) 68%,#000) 125%);
-  box-shadow:inset 0 1px 0 rgba(255,255,255,.35),0 0 0 4px color-mix(in srgb,var(--a) 14%,transparent),0 10px 20px -10px color-mix(in srgb,var(--a) 90%,transparent);transition:transform .15s}
-.qround .qic svg{width:24px;height:24px;color:#fff}
-.qround:active .qic{transform:scale(.92)}
-.coll .cic{background:linear-gradient(150deg,var(--a2) -20%,var(--a) 55%,color-mix(in srgb,var(--a) 70%,#000) 120%);
-  box-shadow:inset 0 1px 0 rgba(255,255,255,.35),0 8px 18px -8px color-mix(in srgb,var(--a) 85%,transparent)}
-.coll .cic svg{color:#fff}
-@media (max-width:340px){.qround .qic{width:50px;height:50px}.qround{font-size:11px}.qcard{min-height:116px}}
-/* icons that look real: a glass shine across the top of every shortcut badge, a darker edge underneath, and a soft fill
-   inside the icon's own shape (two tones), like app icons on a phone */
-.qic,.coll .cic{position:relative;overflow:hidden}
-.qic::after,.coll .cic::after{content:"";position:absolute;left:-10%;right:-10%;top:-38%;height:72%;border-radius:50%;
-  background:linear-gradient(180deg,rgba(255,255,255,.42),rgba(255,255,255,.06));pointer-events:none}
-.qround .qic{box-shadow:inset 0 1px 0 rgba(255,255,255,.45),inset 0 -5px 10px -4px rgba(0,0,0,.35),
-  0 0 0 4px color-mix(in srgb,var(--a) 14%,transparent),0 12px 22px -10px color-mix(in srgb,var(--a) 95%,transparent)}
-.qic svg,.coll .cic svg{position:relative;z-index:1;filter:drop-shadow(0 1.5px 1.5px rgba(0,0,0,.28))}
-.qic svg *,.coll .cic svg *{fill:rgba(255,255,255,.24)}
-[data-go=translation] .qic svg *{fill:none}
 /* opening photo: the picture's own backdrop is green; instead of tinting the photo, the chosen background colour closes
    in from the edges (a soft vignette), so the backdrop matches every theme while he and the mosque keep their real colours */
 .sp2-photo img{filter:saturate(.82)}

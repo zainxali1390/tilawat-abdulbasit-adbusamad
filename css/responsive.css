@@ -34,7 +34,7 @@ img,svg{max-width:100%}
   .has-nav .body{padding-bottom:32px}
   #home .body{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);column-gap:36px;align-content:start}
   #home .home-title{grid-column:1/-1}
-
+  #home .grid{grid-template-columns:repeat(3,1fr)}
   #home .hcol2 .sec:first-child{margin-top:16px}
   .agrid{grid-template-columns:repeat(4,1fr)}
   .slist{grid-template-columns:repeat(3,1fr)}

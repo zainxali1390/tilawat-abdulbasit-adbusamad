@@ -32,7 +32,7 @@ function renderFavs(){
   const q=norm($("#fq").value||"");
   const items=S.favs.map((tr,i)=>[tr,i]).filter(([tr])=>!q||norm(trTitle(tr)+trSub(tr)).includes(q));
   $("#favList").innerHTML=items.length?`<div class="card">${items.map(([tr,i])=>rowHTML(tr,`data-play="fav:${i}"`)).join("")}</div>`
-    :`<div class="empty u-pt60">${ic("heart")}<b>${t("noFav")}</b>${t("noFavSub")}</div>`;
+    :`<div class="empty u-pt60">${ic("star")}<b>${t("noFav")}</b>${t("noFavSub")}</div>`;
 }
 /* Live and Radio are two views of the same collection: radio sections (and BBC) go to Radio, everything else to Live */
 const isRadioSec=(a,sc)=>a.id==="bbc"||/radio/i.test(sc.en);
