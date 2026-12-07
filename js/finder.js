@@ -448,7 +448,7 @@ function finderCardHTML(r,i,n){
         ${su?`<button data-fact="verses" data-fi="${i}" data-su="${su}" data-ay="${vp&&vp.surah===su?vp.ayah:""}">${ic("mushaf")}${t("fVerses")}</button>`:""}
         <button data-fact="link" data-fi="${i}">${ic("share")}${t("fCopy")}</button>
         <a class="fbtnlink" href="${fEsc(r.tr.url)}" target="_blank" rel="noopener">${ic("upload")}${t("fOrig")}</a>
-        <button data-fact="save" data-fi="${i}">${ic("star")}${t("fSave")}</button>
+        <button data-fact="save" data-fi="${i}">${ic("heart")}${t("fSave")}</button>
       </div>
       ${r.copies.length?`<div class="fcopies"><small>${t("fSame")}</small>${r.copies.map((c,j)=>finderRowHTML(c,i,j)).join("")}</div>`:""}
     </div>`;
