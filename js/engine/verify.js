@@ -7,7 +7,7 @@
    hidden): "confirmed" gave no false match in the hidden runs; "high" stays at or above 98 % precision. Pure function. */
 (function(G){
 const V=G.VERIFY||(G.VERIFY={});
-V.RULES={confirmInl:6,highInl:4,highMel:0.8,possibleMel:0.8,possibleSpan:8,copyInl:6};
+V.RULES={confirmInl:6,highInl:4,highMel:0.8,possibleMel:0.8,possibleSpan:10,copyInl:6};
 const spanOf=x=>x.ts&&x.ts.clipB!=null&&x.ts.clipA!=null?x.ts.clipB-x.ts.clipA:Infinity;
 const strength=x=>[x.agree?1:0,x.lm.inl,x.mel.score];
 const cmp=(a,b)=>{const A=strength(a),B=strength(b);for(let i=0;i<3;i++)if(A[i]!==B[i])return B[i]-A[i];return 0};
@@ -44,7 +44,9 @@ V.decide=function(list,finder,opt){
      runs, so it is not enough on its own; the finder's own "possible" and a strong melody with landmark support are */
   /* the melody route without agreement also needs the match to cover at least 8 s of the clip (Dec 2026, hard-edit set with
      the full melody index: all 4 wrong "possible" cards in the hidden runs were short sub-lines of 2-6 s at odd pitch shifts;
-     the right ones covered 10 s or more) */
+     the right ones covered 10 s or more). Raised from 8 to 10 s when the 924 khatma tracks were added to the indexes:
+     with twice the hours to match against, the hidden runs gave 2 wrong "possible" cards of 8.2 and 9.0 s on this route;
+     no right card of this route in any saved run covered less than 10 s (docs/RECOGNITION-KHATMAS.md) */
   else if(fl==="possible"||(top.mel.score>=R.possibleMel&&top.lm.inl>=3&&(top.agree||spanOf(top)>=R.possibleSpan))||(strong&&contra))level="possible";
   if(level==="none"){reasons.length=0;reasons.push({k:"noEvidence"});
     /* the voice check (js/engine/voice.js, Step 7) is only ever a reason here: "unlike" = the voice does not resemble
