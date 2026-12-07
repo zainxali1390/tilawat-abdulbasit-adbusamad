@@ -178,14 +178,14 @@ function finderVote(lms,shards,tunit){
 /* search: the whole clip if short, otherwise 15 s blocks every 7.5 s (to find several sections in a long video).
    mode "r": the clip resampled by factor (speed and pitch changed together); mode "t": times stretched by factor
    (speed changed, pitch kept) */
-async function finderSearch(x,onStep,factor,mode,budget){
+async function finderSearch(x,onStep,factor,mode,budget,dens){
   const man=await finderManifest();
   const sr=FPRINT.FP.sr,dur=x.length/sr;
   let all,ydur,T;
   /* mode "p": pitch shifted by factor semitones (tempo kept); mode "pt": factor=[semitones, tempo k] */
   const ps=mode==="p"?factor:mode==="pt"||mode==="e"?factor[0]:0,pk=mode==="pt"||mode==="e"?factor[1]:1;
   /* mode "e": echo removed (js/fp.js fingerprintDerev), factor=[semitones, tempo k] (0, 1: neither changed) */
-  if(mode==="e"){all=FPRINT.fingerprintDerev(x,FPRINT.QUERY,ps,pk);ydur=dur*pk;T=Math.ceil(x.length/FPRINT.FP.hop*pk)}
+  if(mode==="e"){all=FPRINT.fingerprintDerev(x,dens||FPRINT.QUERY,ps,pk);ydur=dur*pk;T=Math.ceil(x.length/FPRINT.FP.hop*pk)}
   else if(ps){all=FPRINT.fingerprintShift(x,FPRINT.QUERY,ps,pk);ydur=dur*pk;T=Math.ceil(x.length/FPRINT.FP.hop*pk)}
   else if(mode==="t"&&factor!==1){all=FPRINT.fingerprintTempo(x,FPRINT.QUERY,factor);ydur=dur*factor;T=Math.ceil(x.length/FPRINT.FP.hop*factor)}
   else{const y=factor&&factor!==1?FPRINT.resample(x,factor):x;all=FPRINT.fingerprint(y,FPRINT.QUERY);ydur=y.length/sr;T=Math.ceil(y.length/FPRINT.FP.hop)}
@@ -194,7 +194,7 @@ async function finderSearch(x,onStep,factor,mode,budget){
   else{const W=Math.round(15/SEC_PER_FRAME),H=Math.round(7.5/SEC_PER_FRAME);
     for(let s=0;s<T;s+=H){const lms=all.filter(([h,tq])=>tq>=s&&tq<s+W);if(lms.length>=20)blocks.push({t0:s,t1:s+W,lms});if(s+W>=T)break}}
   /* long clips: fewer landmarks per block, so the download stays small */
-  const per=blocks.length>1?Math.max(90,Math.round((budget||2400)/blocks.length)):Math.min(900,budget||900);
+  const per=blocks.length>1?Math.max(90,Math.round((budget||2400)/blocks.length)):Math.min(dens?4000:900,budget||900);
   for(const b of blocks)if(b.lms.length>per){const step=b.lms.length/per;b.lms=Array.from({length:per},(_,i)=>b.lms[Math.floor(i*step)])}
   const shards=await finderFetchAll(blocks.flatMap(b=>b.lms.map(l=>l[0])),onStep);
   for(const b of blocks){b.c=finderVote(b.lms,shards,man.tunit||1)}
@@ -600,6 +600,14 @@ async function finderQuick(blob,searches,man,dur){
     const cov=eng.parts.filter(p=>p.level==="confirmed").reduce((a,p)=>a+Math.max(0,p.clipB-p.clipA),0);
     return cov>=0.8*dur}catch(e){return false}
 }
+/* the semitone echo search (tries[from..to]) whose best recording led most clearly: votes >= 5 and >= 1.6 times the next */
+function finderEchoBest(tries,searches,from,to){
+  let best=null;
+  for(let i=from;i<=to&&i<tries.length;i++){const r=searches[i+1];if(!r)continue;
+    for(const b of r.blocks){const c=b.c||[];if(!c.length)continue;const s=c[0].s,s2=c[1]?c[1].s:0;
+      if(s>=5&&s>=1.6*Math.max(s2,1)&&(!best||s>best.s))best={s,f:tries[i][1]}}}
+  return best&&best.f;
+}
 /* the follow-up echo search's change [semitones, tempo]: from the pitch or tempo search whose best recording led most
    clearly (votes >= 4 and at least twice the next recording's); null when none did. searches[i+1] is tries[i] */
 function finderFollowUp(tries,searches){
@@ -638,7 +646,7 @@ async function finderGuide(blob){
 }
 /* ---------- the search ---------- */
 async function finderRun(blob){
-  if(FINDER.busy)return;FINDER.busy=true;FINDER.last=blob;
+  if(FINDER.busy)return;FINDER.busy=true;FINDER.last=blob;FINDER.run=(FINDER.run||0)+1;FINDER.bg=null;
   /* how long each stage took (ms), for measurement only (tools/engine/eval/run_finder.js) */
   const T0=performance.now(),TM=FINDER.times={},mark=k=>{TM[k]=Math.round(performance.now()-T0)};
   $("#fResults").innerHTML="";
@@ -684,10 +692,18 @@ async function finderRun(blob){
       /* speed: after the echo search and after the common edits, a quick check by the recognition engine (landmark lines
          and melody on one timeline, the first 5 candidates). When it already confirms most of the clip, the remaining
          searches cannot add to it and are skipped; the full engine run below still checks everything again */
-      const eAt=tries.findIndex(x=>x[0]==="e"),checks=new Set([eAt,eAt+12]);let followed=false;
+      /* echo and a raised or lowered voice together: the echo search only finds these at the exact pitch change (half a
+         semitone off finds nothing; hard-edit set, Dec 2026), and the echo hides the melody the guide would measure it
+         from. So when the clip clearly carries an echo (FPRINT.echoScore >= 0.06), the echo search runs at every whole
+         semitone from -8 to +8, right after the plain echo search. Clips without an echo never run these */
+      const echo=FPRINT.echoScore?FPRINT.echoScore(dec.x):0;TM.echo=+echo.toFixed(3);
+      const eAt=tries.findIndex(x=>x[0]==="e"),lad=[];
+      if(echo>=0.06)for(const s of [1,-1,2,-2,3,-3,4,-4,5,-5,6,-6,7,-7,8,-8])if(!(g&&Math.abs(g.semis-s)<0.3&&Math.abs(g.k-1)<0.02))lad.push(["e",[s,1]]);
+      tries.splice(eAt+1,0,...lad);
+      const checks=new Set([eAt,eAt+lad.length,eAt+lad.length+12]);let followed=false;
       for(let i=0;i<tries.length;i++){
-        const [m,f]=tries[i];
-        const res2=await finderSearch(dec.x,(a,b)=>finderStatus(t("fSpeed"),"",(i+a/b)/tries.length),f,m,dur>90?1200:600),r2=finderSections(res2,true);searches.push(res2);TM.tries=i+1;
+        const [m,f,dn]=tries[i];
+        const res2=await finderSearch(dec.x,(a,b)=>finderStatus(t("fSpeed"),"",(i+a/b)/tries.length),f,m,dn?(dur>90?4800:4000):(dur>90?1200:600),dn?[20,8]:null),r2=finderSections(res2,true);searches.push(res2);TM.tries=i+1;
         if(r2.some(r=>r.level==="confirmed")){list=r2;res=res2;edit={mode:m,f};
           /* a pitch change that equals the speed change is a plain speed-up or slow-down (both changed together) */
           if(m==="e")notes.push(t("fEchoNote"));
@@ -696,6 +712,10 @@ async function finderRun(blob){
           else if(m!=="e"){const pct=numFmt(Math.round(Math.abs((m==="r"?1/f:f)-1)*100));notes.push(fx(m==="r"?"fSpeedNote":"fSpeedTempo",{n:pct}))}
           break}
         if(checks.has(i)&&await finderQuick(blob,searches,man,dur)){quick=true;TM.quick=i+1;break}
+        /* after the semitone echo searches: the one whose best recording led most clearly (5+ votes, 1.6 times the next)
+           once more with four times the sound points; the same confirmation bar applies (hard-edit set: 6-7 votes at the
+           right pitch become 9-14, wrong pitches stay at 0) */
+        if(lad.length&&i===eAt+lad.length){const b=finderEchoBest(tries,searches,eAt+1,eAt+lad.length);if(b){tries.splice(i+1,0,["e",b,1]);checks.clear();checks.add(i+1).add(i+13)}}
         /* echo and a pitch shift together: the echo hides most of the sound points, and the melody too, so neither the
            echo search nor the pitch searches alone confirm it. After the last search, when one pitch or tempo search
            clearly pointed at one recording (4+ votes, twice the next), the echo search once more at that change */
@@ -771,18 +791,6 @@ async function finderRun(blob){
         engPcm=eng.pcm;
         list=finderFromEngine(eng.parts,list);
         for(const r of list)if(!(r.verse&&r.verse.place)&&!r.mapVerse)try{await finderMapVerse(r)}catch(e){}
-        /* the speech model was skipped (the sound confirmed the clip) but a card has no verses from the library's analysis
-           (some recordings are not analysed at every point): it listens to that card's stretch only, to show the verses.
-           Shown on the card only; the identification is already decided */
-        const miss=useVerses&&!needVerses?list.filter(r=>!(r.verse&&r.verse.place)&&!r.mapVerse&&r.clipA!=null):[];
-        if(miss.length){try{
-          AYAH.onModel=f=>finderStatus(t("fModel"),Math.round(f*100)+"%",f);
-          const vs=await ayahRecognise(dec.ab,finderVerseWins(miss,dec.ab.duration),(i,n)=>{if(AYAH.ready)finderStatus(t("fVersesStep"),"",n>1?i/n:null)},rate);
-          AYAH.onModel=null;TM.asr=2;
-          miss.forEach((r,i)=>{const v=vs[i];if(!v)return;let p=v.place;
-            if(v.text&&(!p||p.level!=="confirmed")){const w=ayahPlaceIn(v.text,trSurahs(r.tr));if(w)p=w}
-            if(p&&(p.level==="confirmed"||p.within))r.verse={...v,place:p}});
-        }catch(e){AYAH.onModel=null}}
         /* the clip's own sound, measured (js/engine/features.js): kept apart from the identification, and never read as the
            age of the original (an old recording can be clear, a new one noisy) */
         if(ENGINE.transforms){try{const q=ENGINE.transforms(eng.pcm.subarray(0,16000*120));const tx=finderQualityTx(q);if(tx)notes.push(tx)}catch(e){}}
@@ -800,6 +808,20 @@ async function finderRun(blob){
     const searched=man.recs.filter(r=>r[1]>0).length;
     mark("total");finderStatus();finderRender(list,notes,verses,searched);
     if(ck)finderCachePut(ck,{list:finderPack(list),notes,verses,searched,vmFound:FINDER.vmFound});
+    /* the speech model was skipped (the sound confirmed the clip) but a card has no verses from the library's analysis
+       (some recordings are not analysed at every point): the card is shown at once, and the speech model then listens
+       to that card's stretch only, in the background, and adds the verses to it. The identification is already decided.
+       A new search started meanwhile wins: this result is then dropped. FINDER.bg: for the tests */
+    const miss=useVerses&&!needVerses?list.filter(r=>!(r.verse&&r.verse.place)&&!r.mapVerse&&r.clipA!=null):[];
+    if(miss.length){const run=FINDER.run;FINDER.bg=(async()=>{try{
+      const vs=await ayahRecognise(dec.ab,finderVerseWins(miss,dec.ab.duration),null,rate);
+      if(FINDER.run!==run)return;let any=false;
+      miss.forEach((r,i)=>{const v=vs[i];if(!v)return;let p=v.place;
+        if(v.text&&(!p||p.level!=="confirmed")){const w=ayahPlaceIn(v.text,trSurahs(r.tr));if(w)p=w}
+        if(p&&(p.level==="confirmed"||p.within)){r.verse={...v,place:p};any=true}});
+      TM.bg=Math.round(performance.now()-T0);
+      if(any&&FINDER.run===run&&!FINDER.busy){finderRender(list,notes,verses,searched);if(ck)finderCachePut(ck,{list:finderPack(list),notes,verses,searched,vmFound:FINDER.vmFound})}
+    }catch(e){}})()}
   }catch(e){
     finderStatus();
     const k=e&&e.code==="noindex"?"fNoIndex":(e&&e.code==="net"?"fNet":"fOffline");

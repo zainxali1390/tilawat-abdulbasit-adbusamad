@@ -1,0 +1,44 @@
+Hard-edit set, 117 clips, in the app, present and hidden; --start scoring, proven copies counted.
+
+edit                    n  conf high poss  found   wrong c/h/p  secs
+chipmunk1.5           13    13    0    0     13     0/  0/  0    5.2
+chipmunk1.5 (hidden)  13     0    0    0      0     0/  0/  0   14.6
+clean                 13    13    0    0     13     0/  0/  0    0.6
+clean (hidden)        13     0    0    0      0     0/  0/  0   15.6
+echo_strong           13    13    0    0     13     0/  0/  0    1.3
+echo_strong (hidden)  13     0    0    0      0     0/  0/  0   18.4
+hall                  13     9    0    2     11     0/  0/  0    5.1
+hall (hidden)         13     0    0    0      0     0/  0/  0   12.1
+lowbit8k              13    12    0    0     12     0/  0/  0    1.6
+lowbit8k (hidden)     13     0    0    0      0     0/  0/  0   14.4
+mix_all               13     8    1    0      9     0/  0/  0    7.2
+mix_all (hidden)      13     0    0    0      0     0/  0/  0   11.5
+mix_echo_pitch        13    10    0    0     10     0/  0/  0    5.6
+mix_echo_pitch (hidden)  13     0    0    0      0     0/  0/  0   13.8
+noise0                13    10    0    0     10     0/  0/  0    3.0
+noise0 (hidden)       13     0    0    0      0     0/  0/  0   14.5
+pitch+8               13    12    0    0     12     0/  0/  0    5.9
+pitch+8 (hidden)      13     0    0    0      0     0/  0/  0   11.0
+ALL                  234   100    1    2    103     0/  0/  0    9.0
+
+## speed-20261207 -> this change
+edit                  n   found before -> after   (confirmed before -> after)   wrong c/h before -> after
+chipmunk1.5           13    13 ->  13            ( 13 ->  13)              0/0 -> 0/0
+chipmunk1.5 (hidden)  13     0 ->   0            (  0 ->   0)              0/0 -> 0/0
+clean                 13    13 ->  13            ( 13 ->  13)              0/0 -> 0/0
+clean (hidden)        13     0 ->   0            (  0 ->   0)              0/0 -> 0/0
+echo_strong           13    13 ->  13            ( 13 ->  13)              0/0 -> 0/0
+echo_strong (hidden)  13     0 ->   0            (  0 ->   0)              0/0 -> 0/0
+hall                  13    11 ->  11            (  9 ->   9)              0/0 -> 0/0
+hall (hidden)         13     0 ->   0            (  0 ->   0)              0/0 -> 0/0
+lowbit8k              13    12 ->  12            ( 12 ->  12)              0/0 -> 0/0
+lowbit8k (hidden)     13     0 ->   0            (  0 ->   0)              0/0 -> 0/0
+mix_all               13     9 ->   9            (  8 ->   8)              0/0 -> 0/0
+mix_all (hidden)      13     0 ->   0            (  0 ->   0)              0/0 -> 0/0
+mix_echo_pitch        13     7 ->  10            (  7 ->  10)              0/0 -> 0/0
+mix_echo_pitch (hidden)  13     0 ->   0            (  0 ->   0)              0/0 -> 0/0
+noise0                13    10 ->  10            ( 10 ->  10)              0/0 -> 0/0
+noise0 (hidden)       13     0 ->   0            (  0 ->   0)              0/0 -> 0/0
+pitch+8               13    12 ->  12            ( 12 ->  12)              0/0 -> 0/0
+pitch+8 (hidden)      13     0 ->   0            (  0 ->   0)              0/0 -> 0/0
+ALL                  234   100 -> 103            ( 97 -> 100)

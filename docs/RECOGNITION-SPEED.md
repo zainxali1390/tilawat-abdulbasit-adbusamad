@@ -59,9 +59,43 @@ When the recording is not in the library, every search still runs, so the answer
 - `test_app.js` on 7 current clips (clean, pitch +8, echo, ×1.5, all edits, hall, echo + pitch): all found at Confirmed, start within 0.2 s. Arabic, fallback with the indexes blocked, and noise ("No reliable match") pass. No page errors.
 - `test_card.js`: the 2 clips whose recordings are still in the library pass in English and Arabic. The other 5 come from 3 recordings that are no longer in the library index; the old code gives the same empty result.
 
-Service worker v67; result cache key `p11`.
+Service worker v67; result cache key `p11`. (Later: v68, below.)
 
 ## Still hard
 
 - When the guide can't measure the change, ×1.5 clips still need all 43 searches (about 25–30 s here).
-- Echo with a raised voice is found in 7 of 13 clips, and all edits combined in 9 of 13. When they fail, the answer is "No reliable match", not a wrong recording.
+- All edits combined is found in 9 of 13 clips. When it fails, the answer is "No reliable match", not a wrong recording.
+- For echo with a raised voice, see the update below.
+
+## Update: echo with a raised voice (7 Dec 2026)
+
+Your request: "Make it find the echo and raised voice clips too."
+
+**Why they were missed:** the echo search only finds these clips at the exact pitch change. In an offline test against the index (`lab`), the echo search at exactly +5 semitones gave the right recording a clear lead in 12 of 13 clips; at 4.5 or 5.5 it found nothing. The app never ran the echo search at +5. The echo also hides the melody the guide would measure the change from.
+
+**What changed:**
+
+1. **Echo detector** (`FPRINT.echoScore`, `js/fp.js`): an echo leaves a bump in how similar each moment's sound is to the moment 0.13–0.85 s later; speech alone does not. On the hard-edit set every strong-echo clip scored 0.10–0.21, and every other clip 0.024 or less (clean, noise, low bit rate, pitch, chipmunk, hall reverb, light echo).
+2. **Echo search at every whole semitone** from −8 to +8, but only when the detector finds an echo (score ≥ 0.06). Clips without an echo never run these searches.
+3. **One dense echo search:** after those, the semitone step where one recording led most clearly (5+ votes, 1.6 times the next) runs again with four times the sound points. The same bar for "Confirmed" applies: at the right pitch the votes rise (for example 5 → 13), and at wrong pitches they stay at 0.
+4. **Verses added in the background:** when a card has no verses from the library's analysis, the card now appears at once and the speech model adds the verses a few seconds later. (In the first version of this change it ran before the card was shown, which cost 5–7 s on about half of the clean clips.)
+
+**Results** (117 clips, present and hidden, `results/echo-pitch-20261207/score.txt`):
+
+| | Before | After |
+|---|---|---|
+| Echo + pitch +5, found | 7 | **10** |
+| Echo + pitch +5, average time | 10.7 s | **5.6 s** |
+| All 117, found | 100 | **103** |
+| Wrong cards (present / hidden) | 0 / 0 | **0 / 0** |
+
+No other kind of edit changed. Clean clips still show the card in 0.6 s on average.
+
+**Of the 3 still not counted:**
+- **h12:** the card names a different file at the right place, which the melody check proves holds the same audio (melody 0.90). The scorer counts only the original file's times, so it is not counted.
+- **h00:** at +5, the dense search gives the right recording 9 points against 4 for the next. "Confirmed" needs 10 (2.5 times the next). The bar is not lowered: it is what keeps wrong recordings from being shown.
+- **h10:** at +5, the right recording ties with others (4 against 4), so there is nothing to confirm.
+
+Tests: `test_edits.mjs` adds checks for the echo detector (plain sound 0.025; repeated and single echo 0.17 and 0.22) and for the dense-search rule. All tests pass.
+
+Service worker v68.

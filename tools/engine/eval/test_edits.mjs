@@ -72,6 +72,25 @@ const src = fs.readFileSync(path.join(ROOT, 'js/finder.js'), 'utf8');
 ok(/\["p",8\]/.test(src) && /\["p",-8\]/.test(src) && /\["r",1\/1\.5\]/.test(src), 'the finder tries pitch ±5…±8 and speed ×1.33/×1.5');
 ok(/tries\.unshift\(\["e",/.test(src), 'the finder tries an echo-removed search early');
 ok(/finderGuide\(blob\)/.test(src), 'the finder tries the melody-guided pitch/speed search first');
+/* the echo detector (Dec 2026): a slap-back echo is seen, plain speech-like sound is not. A quickly changing line of short
+   syllables (60-180 ms), as recitation is: the long steady notes above hide an echo from this measure, as they would */
+{ let sd = 7; const r2 = () => (sd = (sd * 1103515245 + 12345) % 2147483648) / 2147483648;
+  const n = SR * 20, y = new Float32Array(n); let t = 0;
+  while (t < n) { const d = Math.round(SR * (0.06 + 0.12 * r2())), f0 = 120 + 200 * r2(), k = Math.floor(1 + 6 * r2()); let ph = 0;
+    for (let i = 0; i < d && t + i < n; i++) { ph += 2 * Math.PI * f0 / SR; let v = 0; for (let h = 1; h <= 10; h++) v += Math.sin(h * ph) * (h === k ? 1 : 0.25 / h); y[t + i] = 0.3 * v * Math.min(1, i / 80, (d - i) / 80); }
+    t += d + (r2() < 0.15 ? Math.round(SR * 0.1) : 0); }
+  const e0 = F.echoScore(y), e1 = F.echoScore(echo(y, [[0.18, 0.7], [0.36, 0.5], [0.54, 0.35]])), e2 = F.echoScore(echo(y, [[0.25, 0.8]]));
+  ok(e0 < 0.06 && e1 >= 0.06 && e2 >= 0.06, `echo detector: plain ${e0.toFixed(3)}, repeated echo ${e1.toFixed(3)}, single echo ${e2.toFixed(3)} (threshold 0.06)`); }
+ok(/echo>=0\.06\)for\(const s of \[1,-1,2,-2/.test(src), 'with an echo, the finder runs the echo search at every whole semitone -8..+8');
+/* the dense echo search (Dec 2026): picked from the semitone echo searches where one recording led clearly */
+{ const m = src.match(/function finderEchoBest\([\s\S]*?\n}\n/); ok(!!m, 'finderEchoBest exists');
+  const eb = new Function(m[0] + 'return finderEchoBest;')();
+  const S = (s, s2) => ({blocks: [{c: [{s}, ...(s2 != null ? [{s: s2}] : [])]}]});
+  const tr = [['e', [0, 1]], ['e', [1, 1]], ['e', [-1, 1]], ['e', [5, 1]], ['e', [-5, 1]]];
+  ok(JSON.stringify(eb(tr, [S(1), S(3), S(3, 3), S(3), S(6, 3), S(3, 2)], 1, 4)) === '[5,1]', 'dense echo search: +5 led 6 to 3 -> [5, 1]');
+  ok(eb(tr, [S(1), S(3), S(4, 3), S(3), S(4, 4), S(3, 2)], 1, 4) === null, 'dense echo search: no step with 5+ votes -> none');
+  ok(eb(tr, [S(1), S(3), S(3, 3), S(3), S(6, 5), S(3, 2)], 1, 4) === null, 'dense echo search: 6 vs 5 is no clear lead -> none'); }
+ok(/finderSearch\(x,onStep,factor,mode,budget,dens\)/.test(src) && /tries\.splice\(i\+1,0,\["e",b,1\]\)/.test(src), 'the dense echo search runs once, right after the semitone searches');
 /* the follow-up echo search (Dec 2026): taken from the pitch/tempo search whose best recording led clearly */
 { const m = src.match(/function finderFollowUp\([\s\S]*?\n}\n/); ok(!!m, 'finderFollowUp exists');
   const fu = new Function(m[0] + 'return finderFollowUp;')();
