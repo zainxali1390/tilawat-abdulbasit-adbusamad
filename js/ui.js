@@ -7,9 +7,8 @@ function applyTheme(){
   const b=BGS.find(x=>x[0]===S.bgc)||BGS[0], o=light?5:1;
   const r=document.body.style;
   ["--bg","--bg2","--card","--card2"].forEach((k,i)=>r.setProperty(k,b[o+i]));
-  const sp=$("#splash").style; /* opening screen always uses the dark version, like the design */
-  ["--bg","--bg2","--card","--card2"].forEach((k,i)=>sp.setProperty(k,b[1+i]));
-  sp.setProperty("--gold","#d3b06e");sp.setProperty("--gold2","#eed59e");sp.setProperty("--text","#ece7dd");sp.setProperty("--muted","#a8a294");sp.setProperty("--line","rgba(211,176,110,.24)");sp.setProperty("--line2","rgba(211,176,110,.12)");
+  /* opening screen follows the theme too (light or dark); clear values older versions set on it */
+  const sp=$("#splash").style;["--bg","--bg2","--card","--card2","--gold","--gold2","--text","--muted","--line","--line2"].forEach(k=>sp.removeProperty(k));
   /* light theme: a soft deep bronze for gold text and icons (readable on pale backgrounds), a brighter gold for gradients */
   r.setProperty("--gold",light?"#6e500f":"#d3b06e");r.setProperty("--gold2",light?"#c99a3e":"#eed59e");
   $('meta[name="theme-color"]').content=b[o];

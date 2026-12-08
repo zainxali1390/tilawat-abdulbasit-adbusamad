@@ -47,7 +47,10 @@ body.lang-ar .sp2 .ttl-en .a,body.lang-ar .sp2 .ttl-en .b{font-size:clamp(17px,5
   -webkit-mask-image:linear-gradient(180deg,#000 0,#000 86%,transparent 100%),linear-gradient(90deg,transparent 0,#000 6%,#000 94%,transparent 100%);
   -webkit-mask-composite:source-in;mask-image:linear-gradient(180deg,#000 0,#000 86%,transparent 100%),linear-gradient(90deg,transparent 0,#000 6%,#000 94%,transparent 100%);mask-composite:intersect;
   animation:spIn 1.6s ease-out both}
-body.light .sp2-photo img{opacity:.95}
+body.light .sp2-photo img{opacity:.95;
+  /* on a pale background the photo's cut edges show, so fade the sides and bottom further */
+  -webkit-mask-image:linear-gradient(180deg,#000 0,#000 78%,transparent 100%),linear-gradient(90deg,transparent 0,#000 20%,#000 90%,transparent 100%);
+  mask-image:linear-gradient(180deg,#000 0,#000 78%,transparent 100%),linear-gradient(90deg,transparent 0,#000 20%,#000 90%,transparent 100%)}
 @keyframes spIn{from{opacity:0;transform:scale(1.05)}to{opacity:1;transform:none}}
 .splash-tag{margin-top:6px;color:var(--gold);font-family:var(--serif);font-size:clamp(17px,4.8vw,21px);letter-spacing:.06em;word-spacing:.5em}
 body.lang-ar .splash-tag{font-family:var(--arui);font-size:16px;letter-spacing:0;word-spacing:0}
