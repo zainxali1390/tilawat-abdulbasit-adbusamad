@@ -126,9 +126,10 @@ async function finderShardBytes(url){
   }
   throw err;
 }
+const finderParse=buf=>{const dv=new DataView(buf),start=new Uint32Array(17);let o=32;for(let i=0;i<16;i++){start[i]=o;o+=4*dv.getUint16(i*2,true)}start[16]=o;return {dv,start}};
 function finderShard(s){
   if(!FINDER.shards.has(s))FINDER.shards.set(s,finderShardBytes(FINDER.base+"s/"+hex2(s>>8)+"/"+hex2(s&255)+".bin?b="+FINDER.build)
-    .then(buf=>{const dv=new DataView(buf),start=new Uint32Array(17);let o=32;for(let i=0;i<16;i++){start[i]=o;o+=4*dv.getUint16(i*2,true)}start[16]=o;return {dv,start}})
+    .then(finderParse)
     .catch(e=>{FINDER.shards.delete(s);throw e}));
   return FINDER.shards.get(s);
 }
@@ -136,6 +137,8 @@ function finderShard(s){
    Only when many are missing (no connection) does it stop */
 async function finderFetchAll(hashes,onProgress){
   const need=[...new Set(hashes.map(h=>h>>4))];
+  /* the finder saved on this phone (js/finder-local.js): every part it has is read at once, without downloading */
+  if(typeof flShards==="function"){const got=await flShards(need.filter(s=>!FINDER.shards.has(s)));for(const [s,buf] of got)FINDER.shards.set(s,Promise.resolve(finderParse(buf)))}
   let done=0,i=0;const total=need.length,m=new Map();let failed=0;const limit=Math.max(3,total*0.1);
   async function worker(){while(i<need.length&&failed<=limit){const s=need[i++];try{m.set(s,await finderShard(s))}catch(e){failed++}done++;if(onProgress&&failed<=limit&&(done%20===0||done===total))onProgress(done,total)}}
   await Promise.all(Array.from({length:Math.min(8,need.length)},worker));
@@ -359,7 +362,7 @@ async function finderRefine(res,list){
 const VMAP={man:null,sh:new Map()};
 function vmShard(code){let h=0x811c9dc5;for(const b of new TextEncoder().encode(code)){h^=b;h=Math.imul(h,0x01000193)>>>0}return h%64}
 async function vmManifest(){if(VMAP.man!==null)return VMAP.man;try{const r=await fetch("vm/manifest.json",{cache:"no-cache"});VMAP.man=r.ok?await r.json():false}catch(e){VMAP.man=false}return VMAP.man}
-function vmPart(s){if(!VMAP.sh.has(s))VMAP.sh.set(s,fetch("vm/"+hex2(s)+".json?b="+encodeURIComponent((VMAP.man&&VMAP.man.built)||"")).then(r=>r.ok?r.json():{}).catch(()=>({})));return VMAP.sh.get(s)}
+function vmPart(s){if(!VMAP.sh.has(s))VMAP.sh.set(s,(typeof flVm==="function"?flVm(s,VMAP.man&&VMAP.man.built):Promise.resolve(null)).then(v=>v||fetch("vm/"+hex2(s)+".json?b="+encodeURIComponent((VMAP.man&&VMAP.man.built)||"")).then(r=>r.ok?r.json():{})).catch(()=>({})));return VMAP.sh.get(s)}
 async function vmOf(code){const m=await vmManifest();if(!m||!m.recs[code])return null;return (await vmPart(vmShard(code)))[code]||null}
 /* the stretches of a recording between a and b seconds that the analysis placed with at least this level */
 const vmPlaces=(w,a,b,lvl)=>(w||[]).filter(x=>x[0]<b&&x[0]+30>a&&x[6]>=lvl&&x[1]);

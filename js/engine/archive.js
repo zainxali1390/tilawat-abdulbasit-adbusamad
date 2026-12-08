@@ -20,7 +20,9 @@ A.melodyLookup=async function(hashes){
   const man=await A.mhManifest(),sub=man.sub||64,keys=[...new Set(hashes.map(h=>Math.floor(h/sub)))].filter(k=>!shardCache.has(man.build+"|"+k));
   await pool(keys,8,async key=>{
     const p="mh/s/"+(key>>8).toString(16).padStart(2,"0")+"/"+(key&255).toString(16).padStart(2,"0")+".bin?b="+man.build;
-    const b=await getBin(p);let lists=null;
+    /* the finder saved on the phone (js/finder-local.js): undefined = not saved there, null = no such part */
+    const l=A.localShard?await A.localShard(key,man.build):undefined;
+    const b=l===undefined?await getBin(p):l;let lists=null;
     if(b){const dv=new DataView(b.buffer,b.byteOffset,b.byteLength),counts=[];let off=sub*4;lists=new Map();
       for(let i=0;i<sub;i++)counts.push(dv.getUint32(i*4,true));
       for(let i=0;i<sub;i++){if(counts[i])lists.set(i,new Uint32Array(b.buffer.slice(b.byteOffset+off,b.byteOffset+off+counts[i]*4)));off+=counts[i]*4}}

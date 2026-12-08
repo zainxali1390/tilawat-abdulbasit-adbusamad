@@ -603,3 +603,8 @@ body.light .nav{box-shadow:0 -8px 24px -14px rgba(60,40,10,.25)}
 .fmorebtns{margin-top:8px}
 .fmorebox{margin-top:10px;padding-top:10px;border-top:1px solid var(--line2);display:flex;flex-direction:column;gap:3px}
 .fmorebox>small{font-size:12.5px;color:var(--muted);margin-bottom:4px}
+
+.flocal{display:flex;align-items:center;gap:10px;margin:12px 0 0;padding:10px 12px;border-radius:12px;background:var(--card2);text-align:start}
+.flocal .tx{flex:1;min-width:0;display:flex;flex-direction:column;gap:2px}
+.flocal b{font-size:13px}.flocal small{font-size:12px;line-height:1.45;color:var(--muted)}
+.flocal .fbtn2{flex:none}.flocal.ready b{color:var(--gold)}.flocal.old{border:1px dashed var(--gold)}

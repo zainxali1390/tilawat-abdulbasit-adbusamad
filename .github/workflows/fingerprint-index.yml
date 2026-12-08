@@ -58,6 +58,7 @@ jobs:
       - run: |
           rm -rf fp
           python3 tools/fingerprint/build_index.py merge --recs recs.json --parts parts --out fp
+          python3 tools/fingerprint/make_packs.py fp   # bundles for "Download the finder" (js/finder-local.js)
       - run: |
           git config user.name "recording-index bot"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
