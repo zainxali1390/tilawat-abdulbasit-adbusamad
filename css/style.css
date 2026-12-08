@@ -14,7 +14,7 @@
 body.light{
   --bg:#e7f3ed;--bg2:#d8ebe2;--card:#f6fbf9;--card2:#ecf6f1;
   --line:rgba(90,80,60,.18);--line2:rgba(90,80,60,.09);
-  --text:#1f2523;--muted:#66625a;--on-gold:#fffaf0;
+  --text:#1f2523;--muted:#5c5850;--on-gold:#fffaf0;
 }
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
 html,body{margin:0;height:100%}
