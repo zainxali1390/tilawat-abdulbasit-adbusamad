@@ -10,7 +10,7 @@ function applyTheme(){
   /* opening screen follows the theme too (light or dark); clear values older versions set on it */
   const sp=$("#splash").style;["--bg","--bg2","--card","--card2","--gold","--gold2","--text","--muted","--line","--line2"].forEach(k=>sp.removeProperty(k));
   /* light theme: a soft deep bronze for gold text and icons (readable on pale backgrounds), a brighter gold for gradients */
-  r.setProperty("--gold",light?"#6e500f":"#d3b06e");r.setProperty("--gold2",light?"#c99a3e":"#eed59e");
+  r.setProperty("--gold",light?"#5c4108":"#d3b06e");r.setProperty("--gold2",light?"#c99a3e":"#eed59e");
   $('meta[name="theme-color"]').content=b[o];
   $$("#themeChips .chip").forEach(c=>c.classList.toggle("on",c.dataset.theme===S.theme));
   renderSwatches();

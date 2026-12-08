@@ -278,7 +278,7 @@ $$("[data-tr]").forEach(b=>b.addEventListener("click",()=>{S.trMode=b.dataset.tr
 
 function renderSwatches(){
   const L=document.body.classList.contains("light");
-  $("#swatches").innerHTML=BGS.map(a=>`<button data-bgc="${a[0]}" class="${a[0]===S.bgc?"on":""}" style="background:radial-gradient(circle,#c9a04e 0 5px,transparent 6px),linear-gradient(135deg,${L?a[7]+","+a[6]:a[4]+","+a[1]});border:1.5px solid #c9a04e" aria-label="${a[0]}"></button>`).join("");
+  $("#swatches").innerHTML=BGS.map(a=>`<button data-bgc="${a[0]}" class="${a[0]===S.bgc?"on":""}" style="background:radial-gradient(circle,#c9a04e 0 5px,transparent 6px),linear-gradient(135deg,${L?a[7]+","+a[6]:"color-mix(in oklab,"+a[4]+" 45%,"+a[6]+"),color-mix(in oklab,"+a[4]+" 70%,"+a[5]+")"});border:1.5px solid #c9a04e" aria-label="${a[0]}" title="${a[0]}"></button>`).join("");
 }
 $("#swatches").addEventListener("click",e=>{const b=e.target.closest("[data-bgc]");if(!b)return;S.bgc=b.dataset.bgc;save();applyTheme()});
 $$("#themeChips .chip").forEach(c=>c.addEventListener("click",()=>{S.theme=c.dataset.theme;save();applyTheme()}));

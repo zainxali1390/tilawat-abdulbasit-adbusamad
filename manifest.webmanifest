@@ -9,8 +9,8 @@
   "scope": "./",
   "display": "standalone",
   "orientation": "any",
-  "background_color": "#0c1a13",
-  "theme_color": "#0c1a13",
+  "background_color": "#092014",
+  "theme_color": "#092014",
   "categories": [
     "books",
     "education",

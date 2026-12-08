@@ -1,6 +1,6 @@
 /* Base: colour variables, fonts, page and screen frame */
 :root{
-  --bg:#0c1a13;--bg2:#11221a;--card:#162a20;--card2:#1b3126;
+  --bg:#092014;--bg2:#0d281b;--card:#133021;--card2:#193728;
   --line:rgba(211,176,110,.24);--line2:rgba(211,176,110,.12);
   --gold:#d3b06e;--gold2:#eed59e;--on-gold:#1c1810;
   --text:#ece7dd;--muted:#a8a294;
@@ -12,9 +12,9 @@
   --st:env(safe-area-inset-top,0px);--sb:env(safe-area-inset-bottom,0px);
 }
 body.light{
-  --bg:#d4ede0;--bg2:#c2e5d4;--card:#eef9f4;--card2:#e0f3e9;
+  --bg:#c8efdb;--bg2:#b1e7cc;--card:#edfaf4;--card2:#d9f4e7;
   --line:rgba(110,85,40,.24);--line2:rgba(110,85,40,.12);
-  --text:#1f2523;--muted:#4d4a43;--on-gold:#2a1e08;
+  --text:#1f2523;--muted:#423f38;--on-gold:#2a1e08;
 }
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
 html,body{margin:0;height:100%}
