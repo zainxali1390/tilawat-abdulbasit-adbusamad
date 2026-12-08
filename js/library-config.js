@@ -23,7 +23,7 @@ const rs=r=>r?(S.lang==="ar"&&r.styleAr?r.styleAr:r.style):"";
 
 /* background colours: [id, dark bg, bg2, card, card2, light bg, bg2, card, card2]; vibrant tones; gold accents stay the same */
 const BGS = [
- ["green","#042519","#072e20","#0c3627","#113e2d","#c6f1e1","#aeead4","#ecfbf6","#d8f5eb"],
+ ["green","#021a11","#042217","#07291d","#0b3022","#b4e9d6","#9adfc6","#e6f9f2","#cff2e5"],
  ["teal","#092020","#0d2828","#133030","#193737","#c8efef","#b1e7e7","#edfafa","#d9f4f4"],
  ["ocean","#091720","#0d1e28","#132530","#192c37","#c8e1ef","#b1d3e7","#edf5fa","#d9eaf4"],
  ["blue","#071421","#0b1a2a","#102032","#162639","#c7daf0","#b0cae8","#ecf3fb","#d9e6f5"],
