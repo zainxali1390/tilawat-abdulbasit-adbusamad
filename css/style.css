@@ -12,9 +12,9 @@
   --st:env(safe-area-inset-top,0px);--sb:env(safe-area-inset-bottom,0px);
 }
 body.light{
-  --bg:#e7f3ed;--bg2:#d8ebe2;--card:#f6fbf9;--card2:#ecf6f1;
-  --line:rgba(90,80,60,.18);--line2:rgba(90,80,60,.09);
-  --text:#1f2523;--muted:#5c5850;--on-gold:#fffaf0;
+  --bg:#d4ede0;--bg2:#c2e5d4;--card:#eef9f4;--card2:#e0f3e9;
+  --line:rgba(110,85,40,.24);--line2:rgba(110,85,40,.12);
+  --text:#1f2523;--muted:#4d4a43;--on-gold:#2a1e08;
 }
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
 html,body{margin:0;height:100%}

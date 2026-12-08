@@ -23,10 +23,10 @@ const rs=r=>r?(S.lang==="ar"&&r.styleAr?r.styleAr:r.style):"";
 
 /* background colours: [id, dark bg, bg2, card, card2, light bg, bg2, card, card2]; balanced, medium-saturation tones; gold accents stay the same */
 const BGS = [
- ["green","#0c1a13","#11221a","#162a20","#1b3126","#e7f3ed","#d8ebe2","#f6fbf9","#ecf6f1"],
- ["teal","#0c191a","#112122","#16282a","#1b2f31","#e7f2f3","#d8e9eb","#f6fbfb","#ecf5f6"],
- ["navy","#0c111a","#111722","#161c2a","#1b2331","#e7ebf3","#d8dfeb","#f6f8fb","#eceff6"],
- ["purple","#130c1a","#191122","#20162a","#261b31","#ede7f3","#e2d8eb","#f9f6fb","#f1ecf6"],
- ["burgundy","#1a0c0f","#221115","#2a161b","#311b21","#f3e7ea","#ebd8dd","#fbf6f7","#f6ecef"],
- ["brown","#1a130c","#221a11","#2a2016","#31261b","#f3ede7","#ebe2d8","#fbf9f6","#f6f1ec"],
- ["black","#131313","#1a1a1a","#202020","#262626","#ededed","#e2e2e2","#f9f9f9","#f1f1f1"]];
+ ["green","#0c1a13","#11221a","#162a20","#1b3126","#d4ede0","#c2e5d4","#eef9f4","#e0f3e9"],
+ ["teal","#0c191a","#112122","#16282a","#1b2f31","#d4ebed","#c2e2e5","#eef8f9","#e0f1f3"],
+ ["navy","#0c111a","#111722","#161c2a","#1b2331","#d4dced","#c2cee5","#eef2f9","#e0e6f3"],
+ ["purple","#130c1a","#191122","#20162a","#261b31","#e0d4ed","#d4c2e5","#f4eef9","#e9e0f3"],
+ ["burgundy","#1a0c0f","#221115","#2a161b","#311b21","#edd4da","#e5c2cb","#f9eef1","#f3e0e5"],
+ ["brown","#1a130c","#221a11","#2a2016","#31261b","#ede1d4","#e5d5c2","#f9f4ee","#f3eae0"],
+ ["black","#131313","#1a1a1a","#202020","#262626","#e0e0e0","#d4d4d4","#f4f4f4","#e9e9e9"]];

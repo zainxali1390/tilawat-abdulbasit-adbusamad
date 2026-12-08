@@ -11,7 +11,7 @@ function applyTheme(){
   ["--bg","--bg2","--card","--card2"].forEach((k,i)=>sp.setProperty(k,b[1+i]));
   sp.setProperty("--gold","#d3b06e");sp.setProperty("--gold2","#eed59e");sp.setProperty("--text","#ece7dd");sp.setProperty("--muted","#a8a294");sp.setProperty("--line","rgba(211,176,110,.24)");sp.setProperty("--line2","rgba(211,176,110,.12)");
   /* light theme: a soft deep bronze for gold text and icons (readable on pale backgrounds), a brighter gold for gradients */
-  r.setProperty("--gold",light?"#83601f":"#d3b06e");r.setProperty("--gold2",light?"#c19a52":"#eed59e");
+  r.setProperty("--gold",light?"#6e500f":"#d3b06e");r.setProperty("--gold2",light?"#c99a3e":"#eed59e");
   $('meta[name="theme-color"]').content=b[o];
   $$("#themeChips .chip").forEach(c=>c.classList.toggle("on",c.dataset.theme===S.theme));
   renderSwatches();

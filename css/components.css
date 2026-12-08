@@ -568,8 +568,8 @@ body.light{--sheen:rgba(255,255,255,.7);--shade:0 10px 24px -14px rgba(60,40,10,
 .app{background:
   radial-gradient(90% 38% at 50% -6%,color-mix(in srgb,var(--gold) 13%,transparent),transparent 70%),
   radial-gradient(120% 60% at 50% 0%,var(--card2),var(--bg) 72%)}
-body.light .app{background:radial-gradient(90% 38% at 50% -6%,color-mix(in srgb,var(--gold) 16%,transparent),transparent 70%),
-  radial-gradient(120% 60% at 50% 0%,var(--card),var(--bg) 72%)}
+body.light .app{background:radial-gradient(90% 38% at 50% -6%,color-mix(in srgb,var(--gold2) 10%,transparent),transparent 70%),
+  radial-gradient(120% 60% at 50% 0%,color-mix(in srgb,var(--card) 60%,var(--bg)),var(--bg) 72%)}
 .card,.tile,.chip{background:var(--surface);box-shadow:inset 0 1px 0 var(--sheen),var(--shade);
   border-color:color-mix(in srgb,var(--gold) 20%,transparent)}
 .card{border-color:color-mix(in srgb,var(--gold) 18%,transparent)}
@@ -604,3 +604,6 @@ body.light .nav{box-shadow:0 -8px 24px -14px rgba(60,40,10,.25)}
 .fmorebox{margin-top:10px;padding-top:10px;border-top:1px solid var(--line2);display:flex;flex-direction:column;gap:3px}
 .fmorebox>small{font-size:12.5px;color:var(--muted);margin-bottom:4px}
 
+/* light theme: gold buttons use the brighter gold so they stay clear, not muddy (the darker --gold is for text) */
+body.light .pp,body.light .npage button{background:linear-gradient(180deg,color-mix(in srgb,var(--gold2) 80%,#fff),var(--gold2))}
+body.light .btn-gold{background:linear-gradient(180deg,color-mix(in srgb,var(--gold2) 80%,#fff) 0%,var(--gold2) 60%,color-mix(in srgb,var(--gold2) 80%,var(--gold)) 100%)}
