@@ -59,6 +59,7 @@ Object.assign(I18N.en,{
   fOthers:"Other recordings of this passage ({n}):",fShowAll:"Show all {n}",
   fRiwaya:"Riwayah",fRiwayaNone:"not stated in the label",fSpeedTempo:"Your clip plays about {n}% faster or slower than the original.",
   fBigFile:"This file is very large. If it can't be read, trim it to the part with the recitation.",fTooLong:"This file is too long to read in the browser. Trim it to the part with the recitation (a few minutes) and try again.",
+  fShare:"Share",fSameAyah:"This ayah in other recordings",fSurahRecs:"Other recitations of this surah",fMoreLoading:"Looking through the library…",fMoreNone:"No other recording of this in the library.",fSameAyahH:"Ayah {a} in other recordings ({n}):",fSurahRecsH:"Other recitations of Sūrah {s} ({n}):",fShareTx:"Sheikh Abdul Basit · {s} · from {t}",
   cEgRadio:"Egyptian Radio",cEgHist:"Egyptian recording",cMosque:"Mosque recording",cIntlRadio:"Radio outside Egypt",cRadioUn:"Radio · station not named",cOther:"Other recording",cStudio:"Studio set"});
 Object.assign(I18N.ar,{
   fVerseOpt:"تعرّف أيضًا على الآيات (٧٧ ميغابايت، تُنزَّل مرة واحدة)",fModel:"جارٍ تجهيز التعرّف على الآيات…",
@@ -69,7 +70,7 @@ Object.assign(I18N.ar,{
   fNet:"تعذّر تنزيل جزء من الفهرس.",fRetry:"حاول مجددًا",fShared:"تم استلام المقطع",fVmDisagree:"الآيات المسموعة ({s}) لا توافق هذا التسجيل هنا، لذا هذا تطابق محتمل فقط.",fAround:"قرب {t}",fCat:"التصنيف",fStart:"البداية",fEnd:"النهاية",fCopy:"نسخ الرابط",fOrig:"الملف الأصلي",fLinkCopied:"نُسخ الرابط (يفتح التسجيل عند {t})",
   fSame:"التسجيل نفسه موجود أيضًا في المكتبة:",fNotFound:"لا يوجد تطابق موثوق",
   fNotFoundTx:"عُرفت الآيات، لكن لم يطابق أيُّ تسجيل صوتَ مقطعك.",
-  fOthers:"تسجيلات أخرى لهذا الموضع ({n}):",fShowAll:"عرض الكل ({n})",
+  fShare:"شارك",fSameAyah:"نفس الآية في تسجيلات أخرى",fSurahRecs:"تلاوات أخرى للسورة",fMoreLoading:"جارٍ البحث في المكتبة…",fMoreNone:"لا يوجد تسجيل آخر لهذا في المكتبة.",fSameAyahH:"الآية {a} في تسجيلات أخرى ({n}):",fSurahRecsH:"تلاوات أخرى لسورة {s} ({n}):",fShareTx:"الشيخ عبد الباسط عبد الصمد · {s} · من {t}",fOthers:"تسجيلات أخرى لهذا الموضع ({n}):",fShowAll:"عرض الكل ({n})",
   fRiwaya:"الرواية",fRiwayaNone:"غير مذكورة في البيانات",fSpeedTempo:"مقطعك أسرع أو أبطأ من الأصل بنحو {n}٪.",
   fBigFile:"الملف كبير جدًا. إن تعذّرت قراءته فقصّه إلى جزء التلاوة.",fTooLong:"الملف أطول من أن يُقرأ في المتصفح. قصّه إلى جزء التلاوة (بضع دقائق) وحاول مجددًا.",
   cEgRadio:"الإذاعة المصرية",cEgHist:"تسجيل مصري",cMosque:"تسجيل في مسجد",cIntlRadio:"إذاعة خارج مصر",cRadioUn:"إذاعة · المحطة غير مذكورة",cOther:"تسجيل آخر",cStudio:"تسجيل استوديو"});
@@ -405,6 +406,7 @@ function finderVerseHTML(p,label){
   return `<div class="fverse ${p.level}">${p.level==="confirmed"?"":`<small>${t("fVersesPoss")}</small>`}
     <b class="fsura"><span lang="ar" dir="rtl">${fEsc(R.ar)}</span><span>${fEsc(R.en)}</span></b>
     <span class="fay">${fx(one?"fAyat":"fAyatN",{a:R.ayat})}</span>
+    <p class="fayt" lang="ar" dir="rtl" data-su="${p.surah}" data-ay="${p.ayah}" hidden></p>
     ${p.alts&&p.alts.length?`<small class="falts">${t("fOrPlace")} ${p.alts.map(x=>fEsc((isAr()?SURAHS[x.surah-1][0]:SURAHS[x.surah-1][1])+" "+numFmt(x.ayah))).join(" · ")}</small>`:""}
   </div>`;
 }
@@ -447,10 +449,11 @@ function finderCardHTML(r,i,n){
         <button data-fact="sec" data-fi="${i}">${ic("repeat")}${t("fPlaySec")}</button>
         <button data-fact="full" data-fi="${i}">${ic("list")}${t("fFull")}</button>
         ${su?`<button data-fact="verses" data-fi="${i}" data-su="${su}" data-ay="${vp&&vp.surah===su?vp.ayah:""}">${ic("mushaf")}${t("fVerses")}</button>`:""}
-        <button data-fact="link" data-fi="${i}">${ic("share")}${t("fCopy")}</button>
+        <button data-fact="link" data-fi="${i}">${ic("share")}${t(navigator.share?"fShare":"fCopy")}</button>
         <a class="fbtnlink" href="${fEsc(r.tr.url)}" target="_blank" rel="noopener">${ic("upload")}${t("fOrig")}</a>
         <button data-fact="save" data-fi="${i}">${ic("heart")}${t("fSave")}</button>
       </div>
+      ${su?`<div class="facts fmorebtns">${vp?`<button data-fact="sameayah" data-fi="${i}">${ic("list")}${t("fSameAyah")}</button>`:""}<button data-fact="surahrecs" data-fi="${i}" data-su="${su}">${ic("list")}${t("fSurahRecs")}</button></div><div class="fmorebox" hidden></div>`:""}
       ${r.copies.length?`<div class="fcopies"><small>${t("fSame")}</small>${r.copies.map((c,j)=>finderRowHTML(c,i,j)).join("")}</div>`:""}
     </div>`;
 }
@@ -513,6 +516,39 @@ function finderRender(list,notes,verses,searched){
     return;
   }
   box.innerHTML=nt+list.map((r,i)=>finderCardHTML(r,i,list.length)).join("");
+  finderAyahTexts(box);
+}
+/* the words of the ayah heard at the start of the clip, as the Telegram finders show it */
+async function finderAyahTexts(box){
+  const els=[...box.querySelectorAll(".fayt")];if(!els.length)return;
+  try{await loadQuran()}catch(e){return}
+  for(const el of els){const su=+el.dataset.su,ay=+el.dataset.ay;if(!su||!ay||ay>SURAHS[su-1][2])continue;
+    let off=0;for(let k=0;k<su-1;k++)off+=SURAHS[k][2];const tx=QLINES[off+ay-1];if(!tx)continue;
+    el.textContent="﴿"+tx.trim()+"﴾ "+numFmt(ay);el.hidden=false}
+}
+/* "this ayah in other recordings" and "other recitations of this surah", listed inside the result's card */
+async function finderMore(r,i,kind,su,box){
+  const vp=r.verse&&r.verse.place?r.verse.place:r.mapVerse;
+  const skip=new Set([r.tr.k,...r.copies.map(c=>c.tr.k)]);
+  if(box.dataset.kind===kind&&!box.hidden){box.hidden=true;return}
+  box.dataset.kind=kind;box.hidden=false;box.innerHTML=`<small>${t("fMoreLoading")}</small>`;
+  let list=[],head="";
+  if(kind==="sameayah"&&vp){
+    su=vp.surah;const ay=vp.ayah,seen=new Set();
+    let found=[];try{found=await vmFind(su,ay)}catch(e){}
+    for(const x of found){const tr=trFromCode(x.code);if(!tr||skip.has(tr.k)||seen.has(tr.k))continue;seen.add(tr.k);list.push({tr,at:x.at,map:true})}
+    list.sort((x,y)=>finderCat(x.tr).rank-finderCat(y.tr).rank);
+    for(const tr of finderSurahRecs(su,ay))if(!skip.has(tr.k)&&!seen.has(tr.k)&&finderCovers(tr,su,ay)===true){seen.add(tr.k);list.push({tr,at:0})}
+    head=fx("fSameAyahH",{a:numFmt(ay),n:numFmt(list.length)});
+  }else{
+    list=finderSurahRecs(su).filter(tr=>!skip.has(tr.k)).map(tr=>({tr,at:0}));
+    head=fx("fSurahRecsH",{s:fEsc(isAr()?SURAHS[su-1][0]:SURAHS[su-1][1]),n:numFmt(list.length)});
+  }
+  r.more=list;
+  if(!list.length){box.innerHTML=`<small>${t("fMoreNone")}</small>`;return}
+  const row=(o,k)=>`<div class="fcopy"><div class="tx"><span>${trTitle(o.tr)}</span><small>${finderSubTx(o.tr)}${o.map?" · "+fx("fAround",{t:fmtT(o.at)}):""}</small></div><button class="playc" data-fact="morep" data-fi="${i}" data-fk="${k}">${ic("play")}</button></div>`;
+  box.innerHTML=`<small>${head}</small>${list.slice(0,8).map(row).join("")}${list.length>8?`<button class="fmore" data-fact="moreall" data-fi="${i}">${fx("fShowAll",{n:numFmt(list.length)})}</button>`:""}`;
+  box._row=row;
 }
 /* play only the matched section */
 let finderStopAt=null;
@@ -529,12 +565,18 @@ $("#fResults").addEventListener("click",async e=>{
   if(a==="allothers"){const box=b.closest(".fothers");box.querySelector(".foth").innerHTML=finderOthers.map((o,k)=>finderOtherHTML(o,k)).join("");b.remove();return}
   if(a==="mushaf"){finderOpenVerse(+b.dataset.su,+b.dataset.ay||1);return}
   const r=finderLast[+b.dataset.fi];if(!r)return;
+  if(a==="sameayah"||a==="surahrecs"){finderMore(r,+b.dataset.fi,a,+b.dataset.su||0,b.closest(".fres").querySelector(".fmorebox"));return}
+  if(a==="morep"){const o=(r.more||[])[+b.dataset.fk];if(o){finderStopAt=null;playTrack(o.tr,{at:Math.max(0,o.at-5),quiet:true});go("player")}return}
+  if(a==="moreall"){const box=b.closest(".fmorebox");box.innerHTML=box.firstElementChild.outerHTML+(r.more||[]).map(box._row).join("");return}
   if(a==="copy"){const c=r.copies[+b.dataset.fj];if(c){finderStopAt=null;playTrack(c.tr,{at:c.start,quiet:true});go("player")}}
   else if(a==="from"){finderStopAt=null;playTrack(r.tr,{at:r.start,quiet:true});go("player")}
   else if(a==="sec"){playTrack(r.tr,{at:r.start,quiet:true});finderStopAt={k:r.tr.k,t:r.end}}
   else if(a==="full"){finderStopAt=null;playTrack(r.tr,{at:0,quiet:true});go("player")}
   else if(a==="verses"){finderOpenVerse(+b.dataset.su,+b.dataset.ay||1)}
-  else if(a==="link"){const url=shareLink(r.tr,r.start);try{await navigator.clipboard.writeText(url);toast(fx("fLinkCopied",{t:fmtT(r.start)}))}catch(err){toast(url)}}
+  else if(a==="link"){const url=shareLink(r.tr,r.start);
+    if(navigator.share){const vp=r.verse&&r.verse.place?r.verse.place:r.mapVerse,sx=vp?(R=>R[isAr()?"ar":"en"]+" · "+R.ayat)(ayahRange(vp)):trTitle(r.tr).replace(/<[^>]*>/g,"");
+      try{await navigator.share({title:t("fShare"),text:fx("fShareTx",{s:sx,t:fmtT(r.start)}),url});return}catch(err){if(err&&err.name==="AbortError")return}}
+    try{await navigator.clipboard.writeText(url);toast(fx("fLinkCopied",{t:fmtT(r.start)}))}catch(err){toast(url)}}
   else if(a==="save"){
     if(!S.favs.some(x=>x&&x.k===r.tr.k))S.favs.unshift(r.tr);
     if(S.pins){const at=Math.floor(r.start),e2=S.pins[r.tr.k]||{tr:r.tr,m:[]};if(!e2.m.some(x=>Math.abs(x-at)<=3))e2.m=e2.m.concat(at).sort((x,y)=>x-y);S.pins[r.tr.k]=e2}
