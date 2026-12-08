@@ -138,9 +138,10 @@ function flUI(){
   if(saved){title.textContent=t("flReady");tx.textContent=fx("flReadyTx",{d:FLOCAL.date||"—"});btn.textContent=t("flDel");btn.dataset.a="del";box.className="flocal ready";return}
   title.textContent=t("flTitle");tx.textContent=fx("flTx",{n:numFmt(size)});btn.textContent=t("flGet");btn.dataset.a="get";box.className="flocal";
 }
+/* a copy already saved on the phone is still used, though the card that offered the download was removed (8 Dec) */
+flInit();
 (()=>{const box=document.getElementById("fLocal");if(!box)return;
   box.querySelector("button").addEventListener("click",e=>{if(e.currentTarget.dataset.a==="del")flRemove();else flDownload()});
-  flInit();
   /* the saved copy is compared with the current index as soon as the index list is known */
   finderManifest().then(flUI).catch(()=>{});
 })();
