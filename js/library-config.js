@@ -21,12 +21,12 @@ const EG_BASE={L:"audio/",LV:"https://raw.githubusercontent.com/zainxali1390/til
 const rt=r=>r?(S.lang==="ar"&&r.titleAr?r.titleAr:r.title):"";
 const rs=r=>r?(S.lang==="ar"&&r.styleAr?r.styleAr:r.style):"";
 
-/* background colours: [id, dark bg, bg2, card, card2, light bg, bg2, card, card2]; gold accents stay the same */
+/* background colours: [id, dark bg, bg2, card, card2, light bg, bg2, card, card2]; soft, low-saturation tones; gold accents stay the same */
 const BGS = [
- ["green","#07140d","#0c1e14","#0f2419","#132c1f","#dfece2","#cde2d3","#f0f7f2","#e4f0e7"],
- ["teal","#061416","#0b1f22","#0e272b","#123035","#d9ecec","#c5e1e1","#eef7f7","#e0f0f0"],
- ["navy","#070d1a","#0c1426","#0f1a30","#14223b","#dde5f4","#c9d5ee","#eff3fb","#e3eaf7"],
- ["purple","#110a1a","#1a1026","#21142f","#2a1a3b","#e9def4","#d9c8ec","#f5f0fb","#ece2f7"],
- ["burgundy","#16070b","#220c12","#2a1017","#34141d","#f2dde1","#e7c7cd","#fbf0f2","#f4e3e6"],
- ["brown","#140e08","#1f160d","#271c11","#302315","#efe1cc","#e3cfb2","#f9f1e5","#f1e4d0"],
- ["black","#0a0a0a","#121212","#171717","#1e1e1e","#e4e4e4","#d3d3d3","#f4f4f4","#eaeaea"]];
+ ["green","#111a16","#16221c","#1c2922","#222f29","#ecf3f0","#e0ebe6","#f8fbfa","#f1f6f4"],
+ ["teal","#111a1a","#162122","#1c2829","#222e2f","#ecf3f3","#e0eaeb","#f8fbfb","#f1f6f6"],
+ ["navy","#11141a","#161a22","#1c2029","#22272f","#eceff3","#e0e4eb","#f8f9fb","#f1f3f6"],
+ ["purple","#15111a","#1c1622","#221c29","#28222f","#efecf3","#e5e0eb","#faf8fb","#f3f1f6"],
+ ["burgundy","#1a1113","#221619","#291c1f","#2f2226","#f3ecee","#ebe0e3","#fbf8f9","#f6f1f2"],
+ ["brown","#1a1611","#221c16","#29221c","#2f2922","#f3f0ec","#ebe6e0","#fbfaf8","#f6f4f1"],
+ ["black","#161616","#1c1c1c","#222222","#292929","#f0f0f0","#e6e6e6","#fafafa","#f4f4f4"]];

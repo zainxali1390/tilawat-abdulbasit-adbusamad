@@ -63,7 +63,7 @@ img,svg{max-width:100%}
   .home-title .ttl-ar{font-size:26px}
 }
 /* press feedback: whatever is tapped dims and shrinks a little so you can see it was pressed */
-.tapd{box-shadow:inset 0 0 0 999px rgba(214,176,100,.16)!important;transition:transform .09s ease,box-shadow .09s ease,opacity .09s ease}
+.tapd{box-shadow:inset 0 0 0 999px rgba(205,178,128,.16)!important;transition:transform .09s ease,box-shadow .09s ease,opacity .09s ease}
 body.light .tapd{box-shadow:inset 0 0 0 999px rgba(120,90,30,.13)!important}
 .tapd.tsm{transform:scale(.94)}
 .tapd.tmd{transform:scale(.975)}

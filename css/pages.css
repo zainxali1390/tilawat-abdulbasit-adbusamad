@@ -1,5 +1,5 @@
 /* Simple stand-alone pages (privacy policy, "page not found") in the app's colours */
-:root{--bg:#07140d;--card:#0f2419;--gold:#d6b064;--gold2:#f0d595;--text:#efe6cf;--muted:#a59a7c;--line:rgba(214,176,100,.25)}
+:root{--bg:#111a16;--card:#1c2922;--gold:#cdb280;--gold2:#e6d3a8;--text:#ece7dd;--muted:#a8a294;--line:rgba(205,178,128,.22)}
 @media (prefers-color-scheme:light){:root{--bg:#dfece2;--card:#f0f7f2;--gold:#9a7428;--gold2:#7a5a1c;--text:#1d2a22;--muted:#5d6b62;--line:rgba(120,90,30,.25)}}
 *{box-sizing:border-box}
 body{margin:0;background:var(--bg);color:var(--text);font:16px/1.6 Inter,system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
