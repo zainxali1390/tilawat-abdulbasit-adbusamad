@@ -17,7 +17,7 @@ if(!P.mic)P.mic='<rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5.5 1
 
 Object.assign(I18N.en,{fTitle:"Find a recitation",fIntro:"Choose or record a clip of Sheikh Abdul Basit to find which recording it comes from, where, and the verses recited.",
   fChoose:"Choose from gallery",fChooseA:"Audio file",fRecord:"Record",fStop:"Stop recording",fTip:"10–30 seconds of clear recitation works best. Your clip stays on your phone.",
-  fReading:"Reading the audio…",fListening:"Listening…",fSearching:"Searching the library…",fSpeed:"Still searching…",
+  fReading:"Reading the audio…",fServer:"Searching on the server…",fListening:"Listening…",fSearching:"Searching the library…",fSpeed:"Still searching…",
   fConfirmed:"Confirmed match",fPossible:"Possible match",fNone:"No reliable match",fNoneTx:"No recording in the library matches this clip. Try 15–30 seconds of clear recitation.",
   fAt:"In the recording: {a} – {b}",fSec:"Section {n}",fClip:"from {a} to {b} in your clip",
   fPlayFrom:"Play from here",fPlaySec:"Play this section",fFull:"Full recitation",fVerses:"Read the surah",fSave:"Save",fSaved:"Saved to Favourites, with a pin at the match",
@@ -33,7 +33,7 @@ Object.assign(I18N.en,{fTitle:"Find a recitation",fIntro:"Choose or record a cli
   fEngFaster:"Your clip plays about {n}% faster than the original.",fEngSlower:"Your clip plays about {n}% slower than the original.",fEngPitch:"Your clip's pitch differs from the original by about {n} semitones.",fEchoNote:"Found after removing echo from the clip."});
 Object.assign(I18N.ar,{fTitle:"ابحث عن تلاوة بمقطع",fIntro:"اختر أو سجّل مقطعًا للشيخ عبد الباسط لتعرف التسجيل الذي جاء منه، وموضعه، والآيات المتلوّة.",
   fChoose:"اختر من معرض الصور",fChooseA:"ملف صوتي",fRecord:"تسجيل",fStop:"إيقاف التسجيل",fTip:"الأفضل من ١٠ إلى ٣٠ ثانية من تلاوة واضحة. يبقى مقطعك على هاتفك.",
-  fReading:"جارٍ قراءة الصوت…",fListening:"جارٍ الاستماع…",fSearching:"جارٍ البحث في المكتبة…",fSpeed:"لا يزال البحث جاريًا…",
+  fReading:"جارٍ قراءة الصوت…",fServer:"جارٍ البحث على الخادم…",fListening:"جارٍ الاستماع…",fSearching:"جارٍ البحث في المكتبة…",fSpeed:"لا يزال البحث جاريًا…",
   fConfirmed:"تطابق مؤكد",fPossible:"تطابق محتمل",fNone:"لا يوجد تطابق موثوق",fNoneTx:"لا يطابق هذا المقطع أي تسجيل في المكتبة. جرّب ١٥–٣٠ ثانية من تلاوة واضحة.",
   fAt:"في التسجيل: {a} – {b}",fSec:"المقطع {n}",fClip:"من {a} إلى {b} في مقطعك",
   fPlayFrom:"شغّل من هنا",fPlaySec:"شغّل هذا الجزء",fFull:"التلاوة كاملة",fVerses:"اقرأ السورة",fSave:"حفظ",fSaved:"حُفظت في المفضلة مع تثبيت عند الموضع",
@@ -77,6 +77,9 @@ Object.assign(I18N.ar,{
 Object.assign(I18N.fr,{fTitle:"Retrouver une récitation"});Object.assign(I18N.de,{fTitle:"Rezitation finden"});Object.assign(I18N.tr,{fTitle:"Kıraati bul"});
 
 /* exclude: recordings left out of the search (used by tests, like "self" in tools/fingerprint/check_audio.py) */
+/* the finder server (server/server.js): the same finder running on a server with the whole index loaded, like the
+   Yanbou Majlis bot. Empty: every search runs on the phone. When the server can't be reached the phone searches. */
+const FINDER_SERVER="";
 const FINDER={base:"fp/",man:null,manErr:null,shards:new Map(),busy:false,cache:null,exclude:null};
 const fx=(k,o)=>t(k).replace(/\{(\w)\}/g,(_,x)=>o[x]);
 const SEC_PER_FRAME=FPRINT.FP.hop/FPRINT.FP.sr;
@@ -153,6 +156,23 @@ async function finderDecode(blob){
   return {x:out.getChannelData(0).slice(0),ab,cut:ab.duration>maxS};
 }
 
+/* send the clip to the finder server as 16 kHz mono WAV (at most 5 minutes: about 9 MB); null when it can't answer */
+async function finderServer(url,dec){
+  try{
+    finderStatus(t("fServer"));
+    const sr=16000,dur=Math.min(dec.ab.duration,300),n=Math.max(1,Math.ceil(dur*sr));
+    const OAC=window.OfflineAudioContext||window.webkitOfflineAudioContext;const oc=new OAC(1,n,sr);
+    const src=oc.createBufferSource();src.buffer=dec.ab;src.connect(oc.destination);src.start(0,0,dur);
+    const x=(await oc.startRendering()).getChannelData(0),b=new ArrayBuffer(44+n*2),v=new DataView(b);
+    const w=(o,str)=>{for(let i=0;i<str.length;i++)v.setUint8(o+i,str.charCodeAt(i))};
+    w(0,"RIFF");v.setUint32(4,36+n*2,true);w(8,"WAVEfmt ");v.setUint32(16,16,true);v.setUint16(20,1,true);v.setUint16(22,1,true);
+    v.setUint32(24,sr,true);v.setUint32(28,sr*2,true);v.setUint16(32,2,true);v.setUint16(34,16,true);w(36,"data");v.setUint32(40,n*2,true);
+    for(let i=0;i<n;i++)v.setInt16(44+i*2,Math.max(-32768,Math.min(32767,Math.round(x[i]*32767))),true);
+    const ctl=new AbortController(),tm=setTimeout(()=>ctl.abort(),90000);
+    try{const r=await fetch(url.replace(/\/$/,"")+"/find",{method:"POST",body:new Blob([b],{type:"audio/wav"}),signal:ctl.signal});
+      if(!r.ok)return null;return await r.json()}finally{clearTimeout(tm)}
+  }catch(e){return null}
+}
 /* candidates for one block of the clip. A recording scores by how many DIFFERENT moments of the clip agree on
    the same time offset (±1 frame), and over how many seconds of the clip they are spread: a real match agrees all
    along the clip, while chance agreement comes from one or two moments only. */
@@ -707,6 +727,15 @@ async function finderRun(blob){
     let dec;try{dec=await finderDecode(blob)}catch(e){finderStatus();$("#fResults").innerHTML=`<div class="card fres fnone"><p>${t(blob.size>150e6?"fTooLong":"fBad")}</p></div>`;return}
     if(dec.x.length<4*FPRINT.FP.sr){finderStatus();$("#fResults").innerHTML=`<div class="card fres fnone"><p>${t("fTooShort")}</p></div>`;return}
     const dur=dec.x.length/FPRINT.FP.sr;mark("decode");
+    /* the finder server first: one upload, the search runs there with everything loaded; its answer is the app's own */
+    const srvUrl=S.fServerUrl||FINDER_SERVER;
+    if(srvUrl&&!window.__FINDER_SERVER_OFF&&S.fServer!==false&&navigator.onLine!==false){
+      const srv=await finderServer(srvUrl,dec);mark("server");
+      if(srv&&Array.isArray(srv.list)){TM.server=1;FINDER.vmFound=srv.vmFound||[];
+        const list=finderUnpack(srv.list);finderStatus();finderRender(list,srv.notes||[],srv.verses||null,srv.searched);
+        if(ck)finderCachePut(ck,{list:srv.list,notes:srv.notes||[],verses:srv.verses||null,searched:srv.searched,vmFound:FINDER.vmFound});
+        return}
+    }
     finderStatus(t("fListening"));
     await new Promise(r=>setTimeout(r,30));
     const prog=(a,b)=>finderStatus(t("fSearching"),"",a/b);

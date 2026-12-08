@@ -1,0 +1,9 @@
+{
+  "name": "abdulbasit-finder-server",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Runs the app's Find a recitation on a server, like the Yanbou Majlis bot",
+  "main": "server.js",
+  "scripts": { "start": "node server.js" },
+  "dependencies": { "playwright": "1.49.1" }
+}
