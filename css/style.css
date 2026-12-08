@@ -1,8 +1,8 @@
 /* Base: colour variables, fonts, page and screen frame */
 :root{
-  --bg:#111a16;--bg2:#16221c;--card:#1c2922;--card2:#222f29;
-  --line:rgba(205,178,128,.24);--line2:rgba(205,178,128,.12);
-  --gold:#cdb280;--gold2:#e6d3a8;--on-gold:#1c1810;
+  --bg:#0c1a13;--bg2:#11221a;--card:#162a20;--card2:#1b3126;
+  --line:rgba(211,176,110,.24);--line2:rgba(211,176,110,.12);
+  --gold:#d3b06e;--gold2:#eed59e;--on-gold:#1c1810;
   --text:#ece7dd;--muted:#a8a294;
   --parch:#f3e7c9;--parch2:#e8d6a8;--ink:#2a2213;
   --ui:'Inter',system-ui,-apple-system,'Segoe UI',Roboto,sans-serif;
@@ -12,7 +12,7 @@
   --st:env(safe-area-inset-top,0px);--sb:env(safe-area-inset-bottom,0px);
 }
 body.light{
-  --bg:#ecf3f0;--bg2:#e0ebe6;--card:#f8fbfa;--card2:#f1f6f4;
+  --bg:#e7f3ed;--bg2:#d8ebe2;--card:#f6fbf9;--card2:#ecf6f1;
   --line:rgba(90,80,60,.18);--line2:rgba(90,80,60,.09);
   --text:#1f2523;--muted:#66625a;--on-gold:#fffaf0;
 }

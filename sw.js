@@ -12,7 +12,7 @@
  * All paths are relative to this file, so the app works from a GitHub Pages sub-folder, a custom
  * domain or a local server without changes. Change VERSION whenever the list below changes.
  */
-const VERSION = 'v80';
+const VERSION = 'v81';
 const PREFIX = 'abdulbasit-';
 const SHELL_CACHE = PREFIX + 'shell-' + VERSION;
 const QURAN_CACHE = PREFIX + 'quran-v1';   // package versions are fixed, so these never go stale
@@ -56,7 +56,7 @@ self.addEventListener('activate', event => {
 
 const OFFLINE_PAGE = '<!DOCTYPE html><html lang="en"><head><meta charset="UTF-8">' +
   '<meta name="viewport" content="width=device-width, initial-scale=1"><title>Offline</title>' +
-  '<style>body{margin:0;min-height:100vh;display:grid;place-items:center;background:#111a16;color:#cdb280;' +
+  '<style>body{margin:0;min-height:100vh;display:grid;place-items:center;background:#0c1a13;color:#d3b06e;' +
   'font-family:system-ui,sans-serif;text-align:center;padding:24px}</style></head><body>' +
   '<p>You are offline and the app has not been saved on this device yet.<br>Connect to the internet and open it once.</p>' +
   '<p dir="rtl">أنت غير متصل بالإنترنت. افتح التطبيق مرة واحدة مع الاتصال ليُحفظ على جهازك.</p></body></html>';
