@@ -15,11 +15,11 @@ let fails=0;const ok=(c,m)=>{console.log((c?'PASS ':'FAIL ')+m);if(!c)fails++};
  await p.goto('http://localhost:8765/#home');await p.waitForTimeout(2600);
  const W=ms=>p.waitForTimeout(ms);
  const state=()=>p.evaluate(()=>({pls:S.pls.map(x=>({name:x.name,ks:x.items.map(t=>t.k)})),cur:cur&&cur.k,q:Q.list.map(t=>t.k)}));
- ok(await p.isVisible('#home [data-go="playlists"]'),'home has a Playlists card');
- ok((await p.textContent('#plsCount')).trim()==='Make your own lists','card says there are none yet');
+ ok(await p.isVisible('#home .grid [data-go="playlists"]'),'home has a Playlists shortcut next to Favourites');
+ ok(!(await p.$('#home .coll[data-go="playlists"]')),'not in Collections');
 
  // empty state
- await p.click('#home [data-go="playlists"]');await W(400);
+ await p.click('#home .grid [data-go="playlists"]');await W(400);
  ok(await p.isVisible('#playlists #plsList .empty'),'Playlists screen: empty message');
 
  // play surah 1, add it to a new playlist from the player
@@ -54,7 +54,6 @@ let fails=0;const ok=(c,m)=>{console.log((c?'PASS ':'FAIL ')+m);if(!c)fails++};
  // playlists screen and the playlist screen
  await p.evaluate(()=>go('playlists'));await W(400);
  ok((await p.textContent('#plsList .plrow small')).trim()==='3 recitations','list shows "3 recitations"');
- ok((await p.textContent('#plsCount')).trim()==='1 playlist','home card shows "1 playlist"');
  await p.click('#plsList .plrow .tx');await W(400);
  ok(await p.evaluate(()=>location.hash)==='#playlist','tapping it opens the playlist');
  ok((await p.textContent('#plName')).trim()==='Morning','title is the playlist name');
@@ -109,7 +108,7 @@ let fails=0;const ok=(c,m)=>{console.log((c?'PASS ':'FAIL ')+m);if(!c)fails++};
 
  // Arabic
  await p.evaluate(()=>{S.lang='ar';save();applyLang();go('playlists')});await W(500);
- ok((await p.textContent('#playlists h1')).trim()==='قوائم التشغيل','Arabic title');
+ ok((await p.textContent('#playlists h1')).trim()==='القوائم','Arabic title');
  ok((await p.textContent('#plsList .plrow:nth-child(2) small')).trim()==='3 تلاوات','Arabic count');
  await p.evaluate(()=>{S.lang='en';save();applyLang()});await W(300);
 

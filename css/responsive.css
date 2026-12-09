@@ -13,7 +13,7 @@ img,svg{max-width:100%}
   .bar{padding:0 16px}
   .home-title .ttl-ar{font-size:38px}
   .home-title .ttl-en{font-size:22px}
-  .grid{grid-template-columns:repeat(3,1fr)}
+  .grid{grid-template-columns:repeat(4,1fr)}
   .agrid{grid-template-columns:repeat(3,1fr)}
   .slist{display:grid;grid-template-columns:1fr 1fr;column-gap:28px}
   #player .body,#prefs .body,#appearance .body,#audio .body,#notifs .body,#about .body,#more .body,#language .body{max-width:620px;margin:0 auto;width:100%}
@@ -32,7 +32,7 @@ img,svg{max-width:100%}
   .has-nav .body{padding-bottom:32px}
   #home .body{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);column-gap:36px;align-content:start}
   #home .home-title{grid-column:1/-1}
-  #home .grid{grid-template-columns:repeat(3,1fr)}
+  #home .grid{grid-template-columns:repeat(4,1fr)}
   #home .hcol2 .sec:first-child{margin-top:16px}
   .agrid{grid-template-columns:repeat(4,1fr)}
   .slist{grid-template-columns:repeat(3,1fr)}
