@@ -58,7 +58,7 @@ $("#sq").addEventListener("input",renderSurahs);
    No click while a recitation is playing. */
 const TAP=(()=>{
   let ctx=null,idle=0;
-  const SEL='button,a[href],[data-go],[data-play],[data-act],[data-tab],[data-back],[role=button],label,select,input[type=checkbox],input[type=radio]';
+  const SEL='button,a[href],[data-go],[data-play],[data-act],[data-tab],[data-back],[role=button],label,select,input[type=checkbox],input[type=radio],.row:has(>[data-play]),.row:has(>[data-kplay]),.s:has(>[data-play]),.plrow';
   /* silent while a recitation is playing (the app's player, or a YouTube khatma) */
   function reciting(){
     try{if(typeof au!=="undefined"&&!au.paused&&!au.ended)return true}catch(e){}

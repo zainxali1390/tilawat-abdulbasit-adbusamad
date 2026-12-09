@@ -204,14 +204,17 @@ function drawKhatma(){
   $("#kResume").textContent=(done.size?t("resumeAt"):t("startKhatma"))+" · "+(L[next]?trTitle(L[next]):"");
   $("#kList").innerHTML=`<div class="card">${L.map((tr,i)=>`<div class="row${done.has(i)?" isdone":""}${cur&&cur.k===tr.k?" playing":""}">${done.has(i)?`<svg class="done" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">${P.check}</svg>`:""}<div class="tx"><b>${i+1}. ${trTitle(tr)}</b>${K.rec||isAr()?"":`<small>${tr.tAr}</small>`}</div><button class="playc" data-kplay="${i}">${ic("play")}</button></div>`).join("")}</div>`;
 }
-$("#kList").addEventListener("click",e=>{const b=e.target.closest("[data-kplay]");if(!b)return;kPlay(+b.dataset.kplay)});
+$("#kList").addEventListener("click",e=>{const b=e.target.closest("[data-kplay]");
+  if(b){const i=+b.dataset.kplay,tr=kCur.list[i];if(cur&&tr&&cur.k===tr.k){au.paused?au.play().catch(()=>{}):au.pause();return}kPlay(i,false);syncRows();return}
+  const row=e.target.closest(".row");if(!row||e.target.closest("button,a"))return;const rb=row.querySelector("[data-kplay]");if(!rb)return;
+  const i=+rb.dataset.kplay,tr=kCur.list[i];if(cur&&tr&&cur.k===tr.k){go("player");return}kPlay(i,true)});
 $("#kResume").addEventListener("click",()=>{const pr=kp(kCur.K.id);kPlay(kCur.K.yt?0:Math.min(pr.last||0,kCur.list.length-1))});
 $("#kReset").addEventListener("click",()=>{S.kp[kCur.K.id]={done:[],last:0};save();kCur.K.yt?ytUpdate(kCur.K):drawKhatma()});
-function kPlay(i){
+function kPlay(i,open){
   if(kCur.K&&kCur.K.yt){const n=Math.min(kp(kCur.K.id).last|0,kCur.K.ytCount-1);if(ytP&&ytP.playVideoAt)ytP.playVideoAt(n);return}
   const K=kCur.K;if(!kCur.list.length)return;
   const list=kCur.list.map((tr,j)=>Object.assign({},tr,{kh:K.id,ki:j}));
-  kp(K.id).last=i;save();playQueue(list,i);go("player");
+  kp(K.id).last=i;save();playQueue(list,i);if(open!==false)go("player");
 }
 function kMarkDone(tr){
   if(!tr||!tr.kh)return;const pr=kp(tr.kh);

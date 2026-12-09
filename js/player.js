@@ -34,6 +34,7 @@ function playTrack(tr,opt){
   S.recent=[tr,...S.recent.filter(x=>x&&x.k!==tr.k)].slice(0,20);save();
   updatePlayer();renderRecent();
   if($("#playlist").classList.contains("on")&&typeof renderPlaylist==="function")renderPlaylist();
+  syncRows();
   if($("#loc").classList.contains("on"))renderLoc();if($("#collections").classList.contains("on")&&$("#cq").value)renderCollections();
   if("mediaSession" in navigator){
     try{navigator.mediaSession.metadata=new MediaMetadata({title:trTitle(tr),artist:"Abdul Basit Abdul Samad",album:trSub(tr)});
@@ -109,7 +110,7 @@ function updatePlayer(){
   const has=!!cur;
   const title=has?trTitle(cur):t("nothing");
   const sub=has?trSub(cur):t("nothingSub");
-  $("#npTitle").textContent=title;$("#npSub").textContent=sub;$("#npShare").hidden=!cur;
+  $("#npTitle").textContent=title;$("#npSub").textContent=sub;$("#npShare").hidden=!cur;$("#npPlAdd").hidden=!cur;
   $("#npMore").hidden=!has;if(has)$("#npMoreTx").textContent=t(cur.pl&&typeof plGet==="function"&&plGet(cur.pl)?"openPl":cur.kh?"openKhatma":cur.eg?"moreFromSec":"allSurahs");
   $("#plTitle").textContent=title;$("#plSub").textContent=sub;
   $("#plAr").textContent=has&&cur.n&&!cur.eg&&!isAr()?SURAHS[cur.n-1][0]:"";
@@ -125,7 +126,39 @@ function updatePlayer(){
   $$("[data-act=repeat]").forEach(b=>{b.classList.toggle("act",!!S.repeat);b.setAttribute("aria-pressed",S.repeat?"true":"false")});
   updatePP();
 }
-function updatePP(){const p=!au.paused&&!!cur;$$("[data-ppic]").forEach(s=>s.innerHTML=P[p?"pause":"play"])}
+function updatePP(){const p=!au.paused&&!!cur;$$("[data-ppic]").forEach(s=>s.innerHTML=P[p?"pause":"play"]);syncRows()}
+/* which recitation a play button plays (without playing it), so lists can show the one playing */
+function specKey(spec){
+  try{const [kind,a,b]=spec.split(":");
+    if(kind==="surah"){const r=curRec();return r?r.id+":"+a:null}
+    if(kind==="eg"){const [ai,si,ii]=spec.split(":").slice(1).map(Number);return egTrack(ai,si,ii).k}
+    if(kind==="recent")return (S.recent[+a]||{}).k;
+    if(kind==="fav")return (S.favs[+a]||{}).k;
+    if(kind==="pl"){const p=plGet(a==="cur"?plCur:a);return p&&p.items[+b||0]?p.items[+b||0].k:null}
+  }catch(e){}return null}
+/* every list row: marked while it is the recitation loaded, its button shows pause while it plays */
+function syncRows(){
+  const on=!au.paused&&!!cur;
+  $$(".row>[data-play],.s>[data-play],.row>[data-kplay]").forEach(b=>{
+    const k=b.dataset.play?specKey(b.dataset.play):(typeof kCur!=="undefined"&&kCur.list&&kCur.list[+b.dataset.kplay]||{}).k;
+    const mine=!!cur&&!!k&&cur.k===k,row=b.parentElement;
+    row.classList.toggle("playing",mine);
+    const want=mine&&on?"pause":"play";if(b.dataset.ico!==want){b.dataset.ico=want;b.innerHTML=ic(want)}
+    b.setAttribute("aria-label",t(want==="pause"?"pauseLbl":"playLbl"));
+  });
+}
+/* the play button of a row: the recitation already loaded plays/pauses; another one starts, staying on this screen */
+function playBtn(spec){
+  const k=specKey(spec);
+  if(cur&&k&&cur.k===k){au.paused?au.play().catch(()=>{}):au.pause();return}
+  startPlay(spec);syncRows();
+}
+/* tapping a row: open it in Now Playing (starting it if it is not the one loaded) */
+function openRow(spec){
+  const k=specKey(spec);
+  if(!(cur&&k&&cur.k===k))startPlay(spec);
+  if(cur)go("player");
+}
 /* ---- position display and seeking ----
    One place decides what time is shown (shownTime): a seek that is still in progress (seekT), a position waiting
    for the recording to load (pendingSeek), otherwise the audio's own position. Reports of the old position that
@@ -202,8 +235,11 @@ document.addEventListener("click",e=>{
     else if(k==="prev")step(-1);else if(k==="next")step(1);
     else if(k==="repeat"){S.repeat=!S.repeat;save();updatePlayer();toast(t(S.repeat?"repOn":"repOff"))}
     return}
+  /* a play button plays (or pauses) right there; tapping the rest of the row opens it in Now Playing */
   const p=e.target.closest("[data-play]");
-  if(p){startPlay(p.dataset.play);if(cur)go("player");return}
+  if(p){playBtn(p.dataset.play);return}
+  const row=e.target.closest(".row,.s");
+  if(row&&!row.closest("#sheet")&&!row.hasAttribute("data-plopen")&&!e.target.closest("button,a,input,select,label")){const b=row.querySelector(":scope>[data-play]");if(b){openRow(b.dataset.play);return}}
   const g=e.target.closest("[data-go]");if(g){go(g.dataset.go);return}
   const tb=e.target.closest("[data-tab]");if(tb){go(tb.dataset.tab,true);return}
   if(e.target.closest("[data-back]")){back();return}

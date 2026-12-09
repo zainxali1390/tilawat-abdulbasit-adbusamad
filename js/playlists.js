@@ -42,7 +42,7 @@ function plToggle(id,tr){
   if(i>=0){p.items.splice(i,1);toast(fill2("plRemoved",{p:p.name}))}else{const c=Object.assign({},tr);delete c.pl;p.items.push(c);toast(fill2("plAdded",{p:p.name}))}
   save();renderPlaylists();if(plCur===id)renderPlaylist();updatePlBtn();
 }
-function updatePlBtn(){const b=$("#plAddBtn");if(!b)return;const inAny=!!cur&&S.pls.some(p=>plHas(p,cur));b.classList.toggle("on",inAny)}
+function updatePlBtn(){const inAny=!!cur&&S.pls.some(p=>plHas(p,cur));["#plAddBtn","#npPlAdd"].forEach(s=>{const b=$(s);if(b)b.classList.toggle("on",inAny)})}
 
 /* sheets: add the current recitation to a playlist, name a new one or rename, and a recitation's options */
 function plSheet(title,html,mode){
@@ -98,5 +98,8 @@ $("#plItems").addEventListener("click",e=>{const m=e.target.closest("[data-plite
 $("#plsNew").addEventListener("click",()=>openNewSheet(false));
 $("#plMenuBtn").addEventListener("click",openPlMenu);
 $("#plAddBtn").addEventListener("click",openAddSheet);
+$("#npPlAdd").addEventListener("click",openAddSheet);
 plCur=S.plOpen||null;
 renderPlaylists();
+/* Play all: always starts the playlist from the top (a row's play button pauses the one playing instead) */
+$("#plPlayAll").addEventListener("click",()=>{startPlay("pl:cur:0");syncRows()});

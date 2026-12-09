@@ -637,3 +637,7 @@ body.light .btn-gold{background:linear-gradient(180deg,color-mix(in srgb,var(--g
 .li[disabled]{opacity:.35}
 .u-pt40{padding-top:40px!important}
 .tile span{text-align:center;line-height:1.2;padding:0 2px;overflow-wrap:anywhere}
+.npacts{display:flex;align-items:center;gap:2px}
+#npPlAdd.on{color:var(--gold2)}
+#npPlAdd{margin-right:2px}
+.row:has(>[data-play]),.row:has(>[data-kplay]),.s:has(>[data-play]){cursor:pointer}

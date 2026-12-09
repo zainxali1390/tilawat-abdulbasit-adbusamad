@@ -19,6 +19,7 @@ function show(id){
   if(id!=="mushaf"&&typeof stopVerses==="function"&&vQ)stopVerses();
   if(id==="area")renderArea();
   if(id==="loc")renderLoc();
+  if(typeof syncRows==="function")setTimeout(syncRows,0);
   window.scrollTo(0,0);
 }
 function go(id,replace){

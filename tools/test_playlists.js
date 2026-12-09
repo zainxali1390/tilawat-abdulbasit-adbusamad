@@ -1,5 +1,6 @@
 // Playlists: node tools/test_playlists.js TONE.mp3   (app served at :8765, e.g. node tools/engine/eval/serve.js 8765 .)
-// Every recording is replaced by TONE (a short sound file). Makes a playlist from the player, adds and removes
+// Every recording is replaced by TONE (a short sound file). Auto-next is off while recitations are added (a short
+// tone would otherwise end and move on mid-step) and on for the playback checks. Makes a playlist from the player, adds and removes
 // recitations, reorders, plays it in order (next and auto-next follow the playlist), renames, keeps it after a
 // reload, checks Arabic, and deletes it.
 const {chromium}=require('playwright');const fs=require('fs');
@@ -11,7 +12,7 @@ let fails=0;const ok=(c,m)=>{console.log((c?'PASS ':'FAIL ')+m);if(!c)fails++};
  await ctx.route(u=>/\.mp3(\?|$)/i.test(u.pathname),r=>r.fulfill({body:tone,contentType:'audio/mpeg'}));
  await ctx.route(/archive\.org\/metadata|googleapis|gstatic|mp3quran\.net\/api/,r=>r.abort());
  const p=await ctx.newPage();const errs=[];p.on('pageerror',e=>errs.push(e.message));
- await p.goto('http://localhost:8765/');await p.evaluate(()=>{S.lang='en';S.autoNext=true;S.repeat=false;S.pls=[];S.pos={};save()});
+ await p.goto('http://localhost:8765/');await p.evaluate(()=>{S.lang='en';S.autoNext=false;S.repeat=false;S.pls=[];S.pos={};save()});
  await p.goto('http://localhost:8765/#home');await p.waitForTimeout(2600);
  const W=ms=>p.waitForTimeout(ms);
  const state=()=>p.evaluate(()=>({pls:S.pls.map(x=>({name:x.name,ks:x.items.map(t=>t.k)})),cur:cur&&cur.k,q:Q.list.map(t=>t.k)}));
@@ -71,6 +72,7 @@ let fails=0;const ok=(c,m)=>{console.log((c?'PASS ':'FAIL ')+m);if(!c)fails++};
  const order=[ks[2],ks[1],ks[0]];
 
  // play all follows the playlist, next and auto-next too
+ await p.evaluate(()=>{S.autoNext=true;save()});
  await p.click('#plPlayAll');await W(700);
  s=await state();ok(s.cur===order[0]&&s.q.join()===order.join(),'Play all starts the first and queues the playlist');
  await p.evaluate(()=>step(1));await W(600);
@@ -120,6 +122,16 @@ let fails=0;const ok=(c,m)=>{console.log((c?'PASS ':'FAIL ')+m);if(!c)fails++};
  s=await state();ok(s.pls.length===1&&s.pls[0].name==='Empty one','second tap deletes');
  ok(await p.evaluate(()=>location.hash)==='#playlists','and goes back to the list');
 
+ // the Now Playing card on the home screen has its own Add to playlist button
+ await p.evaluate(()=>{startPlay('surah:112');go('home')});await W(600);
+ ok(await p.isVisible('#npPlAdd'),'Now Playing card: Add to playlist button shown');
+ ok(!(await p.evaluate(()=>$('#npPlAdd').classList.contains('on'))),'not marked before adding');
+ await p.click('#npPlAdd');await W(400);
+ ok(await p.isVisible('#sheet.on [data-pltoggle]'),'it opens the add sheet');
+ await p.click('[data-pltoggle]');await W(200);await p.evaluate(()=>closeSheet());await W(250);
+ s=await state();ok(s.pls[0].ks.includes(s.cur),'the recitation is added from the home screen');
+ ok(await p.evaluate(()=>$('#npPlAdd').classList.contains('on')),'button marked once added');
+ ok(await p.evaluate(()=>location.hash)==='#home','stays on the home screen');
  // More menu has it too
  await p.evaluate(()=>go('more'));await W(300);ok(await p.isVisible('#more [data-go="playlists"]'),'More menu has Playlists');
  ok(!errs.length,'no page errors '+errs.join(' | '));

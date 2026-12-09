@@ -80,7 +80,7 @@
     <div class="card np" id="npCard">
       <div class="np-top">
         <span class="np-lbl" data-i18n="nowPlaying"></span>
-        <button class="ib npshare" id="npShare" aria-label="Share this recitation" hidden><svg data-ic="share"></svg></button>
+        <span class="npacts"><button class="ib npshare" id="npPlAdd" aria-label="Add to playlist" hidden><svg data-ic="listadd"></svg></button><button class="ib npshare" id="npShare" aria-label="Share this recitation" hidden><svg data-ic="share"></svg></button></span>
       </div>
       <div class="np-src" id="npSrc" role="button" tabindex="0">
         <h3 id="npTitle"></h3>
@@ -235,7 +235,7 @@
 <section class="screen" id="playlist">
   <div class="bar"><button class="ib" data-back aria-label="Back"><svg class="flip" data-ic="back"></svg></button><h1 id="plName"></h1><button class="ib" id="plMenuBtn" aria-label="Playlist options"><svg data-ic="more3"></svg></button></div>
   <div class="body">
-    <div class="plhead"><span id="plMeta"></span><button class="btn-gold plplay" id="plPlayAll" data-play="pl:cur:0"><svg data-ic="play"></svg><span data-i18n="playAll"></span></button></div>
+    <div class="plhead"><span id="plMeta"></span><button class="btn-gold plplay" id="plPlayAll"><svg data-ic="play"></svg><span data-i18n="playAll"></span></button></div>
     <div id="plItems"></div>
   </div>
 </section>

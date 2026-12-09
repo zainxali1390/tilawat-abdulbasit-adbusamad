@@ -37,3 +37,8 @@ Object.assign(I18N.ar,{openPl:"افتح هذه القائمة"});
 Object.assign(I18N.fr,{openPl:"Ouvrir cette playlist"});
 Object.assign(I18N.de,{openPl:"Diese Playlist öffnen"});
 Object.assign(I18N.tr,{openPl:"Bu listeyi aç"});
+Object.assign(I18N.en,{playLbl:"Play",pauseLbl:"Pause"});
+Object.assign(I18N.ar,{playLbl:"تشغيل",pauseLbl:"إيقاف مؤقت"});
+Object.assign(I18N.fr,{playLbl:"Lire",pauseLbl:"Pause"});
+Object.assign(I18N.de,{playLbl:"Abspielen",pauseLbl:"Pause"});
+Object.assign(I18N.tr,{playLbl:"Oynat",pauseLbl:"Duraklat"});
