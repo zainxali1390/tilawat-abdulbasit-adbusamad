@@ -1,0 +1,2306 @@
+[
+{
+"name": "h00-clean",
+"file": "h00-clean.mp3",
+"code": "e:RD:sy-033.mp3",
+"copies": [],
+"variant": "clean",
+"segments": [
+{
+"a": 0,
+"b": 20.0,
+"code": "e:RD:sy-033.mp3",
+"at": 525.28,
+"rate": 1
+}
+]
+},
+{
+"name": "h00-tempo1.25",
+"file": "h00-tempo1.25.mp3",
+"code": "e:RD:sy-033.mp3",
+"copies": [],
+"variant": "tempo1.25",
+"segments": [
+{
+"a": 0,
+"b": 20.0,
+"code": "e:RD:sy-033.mp3",
+"at": 525.28,
+"rate": 1.25
+}
+]
+},
+{
+"name": "h00-tempo0.8",
+"file": "h00-tempo0.8.mp3",
+"code": "e:RD:sy-033.mp3",
+"copies": [],
+"variant": "tempo0.8",
+"segments": [
+{
+"a": 0,
+"b": 20.0,
+"code": "e:RD:sy-033.mp3",
+"at": 525.28,
+"rate": 0.8
+}
+]
+},
+{
+"name": "h00-slow0.9",
+"file": "h00-slow0.9.mp3",
+"code": "e:RD:sy-033.mp3",
+"copies": [],
+"variant": "slow0.9",
+"segments": [
+{
+"a": 0,
+"b": 20.0,
+"code": "e:RD:sy-033.mp3",
+"at": 525.28,
+"rate": 0.9
+}
+]
+},
+{
+"name": "h00-short8",
+"file": "h00-short8.mp3",
+"code": "e:RD:sy-033.mp3",
+"copies": [],
+"variant": "short8",
+"segments": [
+{
+"a": 0,
+"b": 8.0,
+"code": "e:RD:sy-033.mp3",
+"at": 525.28,
+"rate": 1
+}
+]
+},
+{
+"name": "h00-short8_noise5",
+"file": "h00-short8_noise5.mp3",
+"code": "e:RD:sy-033.mp3",
+"copies": [],
+"variant": "short8_noise5",
+"segments": [
+{
+"a": 0,
+"b": 8.0,
+"code": "e:RD:sy-033.mp3",
+"at": 525.28,
+"rate": 1
+}
+]
+},
+{
+"name": "h00-phone",
+"file": "h00-phone.ogg",
+"code": "e:RD:sy-033.mp3",
+"copies": [],
+"variant": "phone",
+"segments": [
+{
+"a": 0,
+"b": 20.0,
+"code": "e:RD:sy-033.mp3",
+"at": 525.28,
+"rate": 1
+}
+]
+},
+{
+"name": "h00-music5",
+"file": "h00-music5.mp3",
+"code": "e:RD:sy-033.mp3",
+"copies": [],
+"variant": "music5",
+"segments": [
+{
+"a": 0,
+"b": 20.0,
+"code": "e:RD:sy-033.mp3",
+"at": 525.28,
+"rate": 1
+}
+]
+},
+{
+"name": "h00-music0",
+"file": "h00-music0.mp3",
+"code": "e:RD:sy-033.mp3",
+"copies": [],
+"variant": "music0",
+"segments": [
+{
+"a": 0,
+"b": 20.0,
+"code": "e:RD:sy-033.mp3",
+"at": 525.28,
+"rate": 1
+}
+]
+},
+{
+"name": "h01-clean",
+"file": "h01-clean.mp3",
+"code": "e:RD:egx-010.mp3",
+"copies": [],
+"variant": "clean",
+"segments": [
+{
+"a": 0,
+"b": 20.0,
+"code": "e:RD:egx-010.mp3",
+"at": 302.99,
+"rate": 1
+}
+]
+},
+{
+"name": "h01-tempo1.25",
+"file": "h01-tempo1.25.mp3",
+"code": "e:RD:egx-010.mp3",
+"copies": [],
+"variant": "tempo1.25",
+"segments": [
+{
+"a": 0,
+"b": 20.0,
+"code": "e:RD:egx-010.mp3",
+"at": 302.99,
+"rate": 1.25
+}
+]
+},
+{
+"name": "h01-tempo0.8",
+"file": "h01-tempo0.8.mp3",
+"code": "e:RD:egx-010.mp3",
+"copies": [],
+"variant": "tempo0.8",
+"segments": [
+{
+"a": 0,
+"b": 20.0,
+"code": "e:RD:egx-010.mp3",
+"at": 302.99,
+"rate": 0.8
+}
+]
+},
+{
+"name": "h01-slow0.9",
+"file": "h01-slow0.9.mp3",
+"code": "e:RD:egx-010.mp3",
+"copies": [],
+"variant": "slow0.9",
+"segments": [
+{
+"a": 0,
+"b": 20.0,
+"code": "e:RD:egx-010.mp3",
+"at": 302.99,
+"rate": 0.9
+}
+]
+},
+{
+"name": "h01-short8",
+"file": "h01-short8.mp3",
+"code": "e:RD:egx-010.mp3",
+"copies": [],
+"variant": "short8",
+"segments": [
+{
+"a": 0,
+"b": 8.0,
+"code": "e:RD:egx-010.mp3",
+"at": 302.99,
+"rate": 1
+}
+]
+},
+{
+"name": "h01-short8_noise5",
+"file": "h01-short8_noise5.mp3",
+"code": "e:RD:egx-010.mp3",
+"copies": [],
+"variant": "short8_noise5",
+"segments": [
+{
+"a": 0,
+"b": 8.0,
+"code": "e:RD:egx-010.mp3",
+"at": 302.99,
+"rate": 1
+}
+]
+},
+{
+"name": "h01-phone",
+"file": "h01-phone.ogg",
+"code": "e:RD:egx-010.mp3",
+"copies": [],
+"variant": "phone",
+"segments": [
+{
+"a": 0,
+"b": 20.0,
+"code": "e:RD:egx-010.mp3",
+"at": 302.99,
+"rate": 1
+}
+]
+},
+{
+"name": "h01-music5",
+"file": "h01-music5.mp3",
+"code": "e:RD:egx-010.mp3",
+"copies": [],
+"variant": "music5",
+"segments": [
+{
+"a": 0,
+"b": 20.0,
+"code": "e:RD:egx-010.mp3",
+"at": 302.99,
+"rate": 1
+}
+]
+},
+{
+"name": "h01-music0",
+"file": "h01-music0.mp3",
+"code": "e:RD:egx-010.mp3",
+"copies": [],
+"variant": "music0",
+"segments": [
+{
+"a": 0,
+"b": 20.0,
+"code": "e:RD:egx-010.mp3",
+"at": 302.99,
+"rate": 1
+}
+]
+},
+{
+"name": "h02-clean",
+"file": "h02-clean.mp3",
+"code": "e:LV:aq-011.mp3",
+"copies": [],
+"variant": "clean",
+"segments": [
+{
+"a": 0,
+"b": 20.0,
+"code": "e:LV:aq-011.mp3",
+"at": 1190.46,
+"rate": 1
+}
+]
+},
+{
+"name": "h02-tempo1.25",
+"file": "h02-tempo1.25.mp3",
+"code": "e:LV:aq-011.mp3",
+"copies": [],
+"variant": "tempo1.25",
+"segments": [
+{
+"a": 0,
+"b": 20.0,
+"code": "e:LV:aq-011.mp3",
+"at": 1190.46,
+"rate": 1.25
+}
+]
+},
+{
+"name": "h02-tempo0.8",
+"file": "h02-tempo0.8.mp3",
+"code": "e:LV:aq-011.mp3",
+"copies": [],
+"variant": "tempo0.8",
+"segments": [
+{
+"a": 0,
+"b": 20.0,
+"code": "e:LV:aq-011.mp3",
+"at": 1190.46,
+"rate": 0.8
+}
+]
+},
+{
+"name": "h02-slow0.9",
+"file": "h02-slow0.9.mp3",
+"code": "e:LV:aq-011.mp3",
+"copies": [],
+"variant": "slow0.9",
+"segments": [
+{
+"a": 0,
+"b": 20.0,
+"code": "e:LV:aq-011.mp3",
+"at": 1190.46,
+"rate": 0.9
+}
+]
+},
+{
+"name": "h02-short8",
+"file": "h02-short8.mp3",
+"code": "e:LV:aq-011.mp3",
+"copies": [],
+"variant": "short8",
+"segments": [
+{
+"a": 0,
+"b": 8.0,
+"code": "e:LV:aq-011.mp3",
+"at": 1190.46,
+"rate": 1
+}
+]
+},
+{
+"name": "h02-short8_noise5",
+"file": "h02-short8_noise5.mp3",
+"code": "e:LV:aq-011.mp3",
+"copies": [],
+"variant": "short8_noise5",
+"segments": [
+{
+"a": 0,
+"b": 8.0,
+"code": "e:LV:aq-011.mp3",
+"at": 1190.46,
+"rate": 1
+}
+]
+},
+{
+"name": "h02-phone",
+"file": "h02-phone.ogg",
+"code": "e:LV:aq-011.mp3",
+"copies": [],
+"variant": "phone",
+"segments": [
+{
+"a": 0,
+"b": 20.0,
+"code": "e:LV:aq-011.mp3",
+"at": 1190.46,
+"rate": 1
+}
+]
+},
+{
+"name": "h02-music5",
+"file": "h02-music5.mp3",
+"code": "e:LV:aq-011.mp3",
+"copies": [],
+"variant": "music5",
+"segments": [
+{
+"a": 0,
+"b": 20.0,
+"code": "e:LV:aq-011.mp3",
+"at": 1190.46,
+"rate": 1
+}
+]
+},
+{
+"name": "h02-music0",
+"file": "h02-music0.mp3",
+"code": "e:LV:aq-011.mp3",
+"copies": [],
+"variant": "music0",
+"segments": [
+{
+"a": 0,
+"b": 20.0,
+"code": "e:LV:aq-011.mp3",
+"at": 1190.46,
+"rate": 1
+}
+]
+},
+{
+"name": "h03-clean",
+"file": "h03-clean.mp3",
+"code": "e:RD:eg60-100.mp3",
+"copies": [],
+"variant": "clean",
+"segments": [
+{
+"a": 0,
+"b": 20.0,
+"code": "e:RD:eg60-100.mp3",
+"at": 176.7,
+"rate": 1
+}
+]
+},
+{
+"name": "h03-tempo1.25",
+"file": "h03-tempo1.25.mp3",
+"code": "e:RD:eg60-100.mp3",
+"copies": [],
+"variant": "tempo1.25",
+"segments": [
+{
+"a": 0,
+"b": 20.0,
+"code": "e:RD:eg60-100.mp3",
+"at": 176.7,
+"rate": 1.25
+}
+]
+},
+{
+"name": "h03-tempo0.8",
+"file": "h03-tempo0.8.mp3",
+"code": "e:RD:eg60-100.mp3",
+"copies": [],
+"variant": "tempo0.8",
+"segments": [
+{
+"a": 0,
+"b": 20.0,
+"code": "e:RD:eg60-100.mp3",
+"at": 176.7,
+"rate": 0.8
+}
+]
+},
+{
+"name": "h03-slow0.9",
+"file": "h03-slow0.9.mp3",
+"code": "e:RD:eg60-100.mp3",
+"copies": [],
+"variant": "slow0.9",
+"segments": [
+{
+"a": 0,
+"b": 20.0,
+"code": "e:RD:eg60-100.mp3",
+"at": 176.7,
+"rate": 0.9
+}
+]
+},
+{
+"name": "h03-short8",
+"file": "h03-short8.mp3",
+"code": "e:RD:eg60-100.mp3",
+"copies": [],
+"variant": "short8",
+"segments": [
+{
+"a": 0,
+"b": 8.0,
+"code": "e:RD:eg60-100.mp3",
+"at": 176.7,
+"rate": 1
+}
+]
+},
+{
+"name": "h03-short8_noise5",
+"file": "h03-short8_noise5.mp3",
+"code": "e:RD:eg60-100.mp3",
+"copies": [],
+"variant": "short8_noise5",
+"segments": [
+{
+"a": 0,
+"b": 8.0,
+"code": "e:RD:eg60-100.mp3",
+"at": 176.7,
+"rate": 1
+}
+]
+},
+{
+"name": "h03-phone",
+"file": "h03-phone.ogg",
+"code": "e:RD:eg60-100.mp3",
+"copies": [],
+"variant": "phone",
+"segments": [
+{
+"a": 0,
+"b": 20.0,
+"code": "e:RD:eg60-100.mp3",
+"at": 176.7,
+"rate": 1
+}
+]
+},
+{
+"name": "h03-music5",
+"file": "h03-music5.mp3",
+"code": "e:RD:eg60-100.mp3",
+"copies": [],
+"variant": "music5",
+"segments": [
+{
+"a": 0,
+"b": 20.0,
+"code": "e:RD:eg60-100.mp3",
+"at": 176.7,
+"rate": 1
+}
+]
+},
+{
+"name": "h03-music0",
+"file": "h03-music0.mp3",
+"code": "e:RD:eg60-100.mp3",
+"copies": [],
+"variant": "music0",
+"segments": [
+{
+"a": 0,
+"b": 20.0,
+"code": "e:RD:eg60-100.mp3",
+"at": 176.7,
+"rate": 1
+}
+]
+},
+{
+"name": "h04-clean",
+"file": "h04-clean.mp3",
+"code": "e:RD:k6-010.mp3",
+"copies": [],
+"variant": "clean",
+"segments": [
+{
+"a": 0,
+"b": 20.0,
+"code": "e:RD:k6-010.mp3",
+"at": 852.75,
+"rate": 1
+}
+]
+},
+{
+"name": "h04-tempo1.25",
+"file": "h04-tempo1.25.mp3",
+"code": "e:RD:k6-010.mp3",
+"copies": [],
+"variant": "tempo1.25",
+"segments": [
+{
+"a": 0,
+"b": 20.0,
+"code": "e:RD:k6-010.mp3",
+"at": 852.75,
+"rate": 1.25
+}
+]
+},
+{
+"name": "h04-tempo0.8",
+"file": "h04-tempo0.8.mp3",
+"code": "e:RD:k6-010.mp3",
+"copies": [],
+"variant": "tempo0.8",
+"segments": [
+{
+"a": 0,
+"b": 20.0,
+"code": "e:RD:k6-010.mp3",
+"at": 852.75,
+"rate": 0.8
+}
+]
+},
+{
+"name": "h04-slow0.9",
+"file": "h04-slow0.9.mp3",
+"code": "e:RD:k6-010.mp3",
+"copies": [],
+"variant": "slow0.9",
+"segments": [
+{
+"a": 0,
+"b": 20.0,
+"code": "e:RD:k6-010.mp3",
+"at": 852.75,
+"rate": 0.9
+}
+]
+},
+{
+"name": "h04-short8",
+"file": "h04-short8.mp3",
+"code": "e:RD:k6-010.mp3",
+"copies": [],
+"variant": "short8",
+"segments": [
+{
+"a": 0,
+"b": 8.0,
+"code": "e:RD:k6-010.mp3",
+"at": 852.75,
+"rate": 1
+}
+]
+},
+{
+"name": "h04-short8_noise5",
+"file": "h04-short8_noise5.mp3",
+"code": "e:RD:k6-010.mp3",
+"copies": [],
+"variant": "short8_noise5",
+"segments": [
+{
+"a": 0,
+"b": 8.0,
+"code": "e:RD:k6-010.mp3",
+"at": 852.75,
+"rate": 1
+}
+]
+},
+{
+"name": "h04-phone",
+"file": "h04-phone.ogg",
+"code": "e:RD:k6-010.mp3",
+"copies": [],
+"variant": "phone",
+"segments": [
+{
+"a": 0,
+"b": 20.0,
+"code": "e:RD:k6-010.mp3",
+"at": 852.75,
+"rate": 1
+}
+]
+},
+{
+"name": "h04-music5",
+"file": "h04-music5.mp3",
+"code": "e:RD:k6-010.mp3",
+"copies": [],
+"variant": "music5",
+"segments": [
+{
+"a": 0,
+"b": 20.0,
+"code": "e:RD:k6-010.mp3",
+"at": 852.75,
+"rate": 1
+}
+]
+},
+{
+"name": "h04-music0",
+"file": "h04-music0.mp3",
+"code": "e:RD:k6-010.mp3",
+"copies": [],
+"variant": "music0",
+"segments": [
+{
+"a": 0,
+"b": 20.0,
+"code": "e:RD:k6-010.mp3",
+"at": 852.75,
+"rate": 1
+}
+]
+},
+{
+"name": "h05-clean",
+"file": "h05-clean.mp3",
+"code": "e:LV:sa-008.mp3",
+"copies": [],
+"variant": "clean",
+"segments": [
+{
+"a": 0,
+"b": 20.0,
+"code": "e:LV:sa-008.mp3",
+"at": 899.53,
+"rate": 1
+}
+]
+},
+{
+"name": "h05-tempo1.25",
+"file": "h05-tempo1.25.mp3",
+"code": "e:LV:sa-008.mp3",
+"copies": [],
+"variant": "tempo1.25",
+"segments": [
+{
+"a": 0,
+"b": 20.0,
+"code": "e:LV:sa-008.mp3",
+"at": 899.53,
+"rate": 1.25
+}
+]
+},
+{
+"name": "h05-tempo0.8",
+"file": "h05-tempo0.8.mp3",
+"code": "e:LV:sa-008.mp3",
+"copies": [],
+"variant": "tempo0.8",
+"segments": [
+{
+"a": 0,
+"b": 20.0,
+"code": "e:LV:sa-008.mp3",
+"at": 899.53,
+"rate": 0.8
+}
+]
+},
+{
+"name": "h05-slow0.9",
+"file": "h05-slow0.9.mp3",
+"code": "e:LV:sa-008.mp3",
+"copies": [],
+"variant": "slow0.9",
+"segments": [
+{
+"a": 0,
+"b": 20.0,
+"code": "e:LV:sa-008.mp3",
+"at": 899.53,
+"rate": 0.9
+}
+]
+},
+{
+"name": "h05-short8",
+"file": "h05-short8.mp3",
+"code": "e:LV:sa-008.mp3",
+"copies": [],
+"variant": "short8",
+"segments": [
+{
+"a": 0,
+"b": 8.0,
+"code": "e:LV:sa-008.mp3",
+"at": 899.53,
+"rate": 1
+}
+]
+},
+{
+"name": "h05-short8_noise5",
+"file": "h05-short8_noise5.mp3",
+"code": "e:LV:sa-008.mp3",
+"copies": [],
+"variant": "short8_noise5",
+"segments": [
+{
+"a": 0,
+"b": 8.0,
+"code": "e:LV:sa-008.mp3",
+"at": 899.53,
+"rate": 1
+}
+]
+},
+{
+"name": "h05-phone",
+"file": "h05-phone.ogg",
+"code": "e:LV:sa-008.mp3",
+"copies": [],
+"variant": "phone",
+"segments": [
+{
+"a": 0,
+"b": 20.0,
+"code": "e:LV:sa-008.mp3",
+"at": 899.53,
+"rate": 1
+}
+]
+},
+{
+"name": "h05-music5",
+"file": "h05-music5.mp3",
+"code": "e:LV:sa-008.mp3",
+"copies": [],
+"variant": "music5",
+"segments": [
+{
+"a": 0,
+"b": 20.0,
+"code": "e:LV:sa-008.mp3",
+"at": 899.53,
+"rate": 1
+}
+]
+},
+{
+"name": "h05-music0",
+"file": "h05-music0.mp3",
+"code": "e:LV:sa-008.mp3",
+"copies": [],
+"variant": "music0",
+"segments": [
+{
+"a": 0,
+"b": 20.0,
+"code": "e:LV:sa-008.mp3",
+"at": 899.53,
+"rate": 1
+}
+]
+},
+{
+"name": "h06-clean",
+"file": "h06-clean.mp3",
+"code": "e:LV:sa-030.mp3",
+"copies": [],
+"variant": "clean",
+"segments": [
+{
+"a": 0,
+"b": 20.0,
+"code": "e:LV:sa-030.mp3",
+"at": 175.05,
+"rate": 1
+}
+]
+},
+{
+"name": "h06-tempo1.25",
+"file": "h06-tempo1.25.mp3",
+"code": "e:LV:sa-030.mp3",
+"copies": [],
+"variant": "tempo1.25",
+"segments": [
+{
+"a": 0,
+"b": 20.0,
+"code": "e:LV:sa-030.mp3",
+"at": 175.05,
+"rate": 1.25
+}
+]
+},
+{
+"name": "h06-tempo0.8",
+"file": "h06-tempo0.8.mp3",
+"code": "e:LV:sa-030.mp3",
+"copies": [],
+"variant": "tempo0.8",
+"segments": [
+{
+"a": 0,
+"b": 20.0,
+"code": "e:LV:sa-030.mp3",
+"at": 175.05,
+"rate": 0.8
+}
+]
+},
+{
+"name": "h06-slow0.9",
+"file": "h06-slow0.9.mp3",
+"code": "e:LV:sa-030.mp3",
+"copies": [],
+"variant": "slow0.9",
+"segments": [
+{
+"a": 0,
+"b": 20.0,
+"code": "e:LV:sa-030.mp3",
+"at": 175.05,
+"rate": 0.9
+}
+]
+},
+{
+"name": "h06-short8",
+"file": "h06-short8.mp3",
+"code": "e:LV:sa-030.mp3",
+"copies": [],
+"variant": "short8",
+"segments": [
+{
+"a": 0,
+"b": 8.0,
+"code": "e:LV:sa-030.mp3",
+"at": 175.05,
+"rate": 1
+}
+]
+},
+{
+"name": "h06-short8_noise5",
+"file": "h06-short8_noise5.mp3",
+"code": "e:LV:sa-030.mp3",
+"copies": [],
+"variant": "short8_noise5",
+"segments": [
+{
+"a": 0,
+"b": 8.0,
+"code": "e:LV:sa-030.mp3",
+"at": 175.05,
+"rate": 1
+}
+]
+},
+{
+"name": "h06-phone",
+"file": "h06-phone.ogg",
+"code": "e:LV:sa-030.mp3",
+"copies": [],
+"variant": "phone",
+"segments": [
+{
+"a": 0,
+"b": 20.0,
+"code": "e:LV:sa-030.mp3",
+"at": 175.05,
+"rate": 1
+}
+]
+},
+{
+"name": "h06-music5",
+"file": "h06-music5.mp3",
+"code": "e:LV:sa-030.mp3",
+"copies": [],
+"variant": "music5",
+"segments": [
+{
+"a": 0,
+"b": 20.0,
+"code": "e:LV:sa-030.mp3",
+"at": 175.05,
+"rate": 1
+}
+]
+},
+{
+"name": "h06-music0",
+"file": "h06-music0.mp3",
+"code": "e:LV:sa-030.mp3",
+"copies": [],
+"variant": "music0",
+"segments": [
+{
+"a": 0,
+"b": 20.0,
+"code": "e:LV:sa-030.mp3",
+"at": 175.05,
+"rate": 1
+}
+]
+},
+{
+"name": "h07-clean",
+"file": "h07-clean.mp3",
+"code": "e:LV:iq-012.mp3",
+"copies": [],
+"variant": "clean",
+"segments": [
+{
+"a": 0,
+"b": 20.0,
+"code": "e:LV:iq-012.mp3",
+"at": 838.16,
+"rate": 1
+}
+]
+},
+{
+"name": "h07-tempo1.25",
+"file": "h07-tempo1.25.mp3",
+"code": "e:LV:iq-012.mp3",
+"copies": [],
+"variant": "tempo1.25",
+"segments": [
+{
+"a": 0,
+"b": 20.0,
+"code": "e:LV:iq-012.mp3",
+"at": 838.16,
+"rate": 1.25
+}
+]
+},
+{
+"name": "h07-tempo0.8",
+"file": "h07-tempo0.8.mp3",
+"code": "e:LV:iq-012.mp3",
+"copies": [],
+"variant": "tempo0.8",
+"segments": [
+{
+"a": 0,
+"b": 20.0,
+"code": "e:LV:iq-012.mp3",
+"at": 838.16,
+"rate": 0.8
+}
+]
+},
+{
+"name": "h07-slow0.9",
+"file": "h07-slow0.9.mp3",
+"code": "e:LV:iq-012.mp3",
+"copies": [],
+"variant": "slow0.9",
+"segments": [
+{
+"a": 0,
+"b": 20.0,
+"code": "e:LV:iq-012.mp3",
+"at": 838.16,
+"rate": 0.9
+}
+]
+},
+{
+"name": "h07-short8",
+"file": "h07-short8.mp3",
+"code": "e:LV:iq-012.mp3",
+"copies": [],
+"variant": "short8",
+"segments": [
+{
+"a": 0,
+"b": 8.0,
+"code": "e:LV:iq-012.mp3",
+"at": 838.16,
+"rate": 1
+}
+]
+},
+{
+"name": "h07-short8_noise5",
+"file": "h07-short8_noise5.mp3",
+"code": "e:LV:iq-012.mp3",
+"copies": [],
+"variant": "short8_noise5",
+"segments": [
+{
+"a": 0,
+"b": 8.0,
+"code": "e:LV:iq-012.mp3",
+"at": 838.16,
+"rate": 1
+}
+]
+},
+{
+"name": "h07-phone",
+"file": "h07-phone.ogg",
+"code": "e:LV:iq-012.mp3",
+"copies": [],
+"variant": "phone",
+"segments": [
+{
+"a": 0,
+"b": 20.0,
+"code": "e:LV:iq-012.mp3",
+"at": 838.16,
+"rate": 1
+}
+]
+},
+{
+"name": "h07-music5",
+"file": "h07-music5.mp3",
+"code": "e:LV:iq-012.mp3",
+"copies": [],
+"variant": "music5",
+"segments": [
+{
+"a": 0,
+"b": 20.0,
+"code": "e:LV:iq-012.mp3",
+"at": 838.16,
+"rate": 1
+}
+]
+},
+{
+"name": "h07-music0",
+"file": "h07-music0.mp3",
+"code": "e:LV:iq-012.mp3",
+"copies": [],
+"variant": "music0",
+"segments": [
+{
+"a": 0,
+"b": 20.0,
+"code": "e:LV:iq-012.mp3",
+"at": 838.16,
+"rate": 1
+}
+]
+},
+{
+"name": "h08-clean",
+"file": "h08-clean.mp3",
+"code": "e:LV:iq-003.mp3",
+"copies": [],
+"variant": "clean",
+"segments": [
+{
+"a": 0,
+"b": 20.0,
+"code": "e:LV:iq-003.mp3",
+"at": 132.12,
+"rate": 1
+}
+]
+},
+{
+"name": "h08-tempo1.25",
+"file": "h08-tempo1.25.mp3",
+"code": "e:LV:iq-003.mp3",
+"copies": [],
+"variant": "tempo1.25",
+"segments": [
+{
+"a": 0,
+"b": 20.0,
+"code": "e:LV:iq-003.mp3",
+"at": 132.12,
+"rate": 1.25
+}
+]
+},
+{
+"name": "h08-tempo0.8",
+"file": "h08-tempo0.8.mp3",
+"code": "e:LV:iq-003.mp3",
+"copies": [],
+"variant": "tempo0.8",
+"segments": [
+{
+"a": 0,
+"b": 20.0,
+"code": "e:LV:iq-003.mp3",
+"at": 132.12,
+"rate": 0.8
+}
+]
+},
+{
+"name": "h08-slow0.9",
+"file": "h08-slow0.9.mp3",
+"code": "e:LV:iq-003.mp3",
+"copies": [],
+"variant": "slow0.9",
+"segments": [
+{
+"a": 0,
+"b": 20.0,
+"code": "e:LV:iq-003.mp3",
+"at": 132.12,
+"rate": 0.9
+}
+]
+},
+{
+"name": "h08-short8",
+"file": "h08-short8.mp3",
+"code": "e:LV:iq-003.mp3",
+"copies": [],
+"variant": "short8",
+"segments": [
+{
+"a": 0,
+"b": 8.0,
+"code": "e:LV:iq-003.mp3",
+"at": 132.12,
+"rate": 1
+}
+]
+},
+{
+"name": "h08-short8_noise5",
+"file": "h08-short8_noise5.mp3",
+"code": "e:LV:iq-003.mp3",
+"copies": [],
+"variant": "short8_noise5",
+"segments": [
+{
+"a": 0,
+"b": 8.0,
+"code": "e:LV:iq-003.mp3",
+"at": 132.12,
+"rate": 1
+}
+]
+},
+{
+"name": "h08-phone",
+"file": "h08-phone.ogg",
+"code": "e:LV:iq-003.mp3",
+"copies": [],
+"variant": "phone",
+"segments": [
+{
+"a": 0,
+"b": 20.0,
+"code": "e:LV:iq-003.mp3",
+"at": 132.12,
+"rate": 1
+}
+]
+},
+{
+"name": "h08-music5",
+"file": "h08-music5.mp3",
+"code": "e:LV:iq-003.mp3",
+"copies": [],
+"variant": "music5",
+"segments": [
+{
+"a": 0,
+"b": 20.0,
+"code": "e:LV:iq-003.mp3",
+"at": 132.12,
+"rate": 1
+}
+]
+},
+{
+"name": "h08-music0",
+"file": "h08-music0.mp3",
+"code": "e:LV:iq-003.mp3",
+"copies": [],
+"variant": "music0",
+"segments": [
+{
+"a": 0,
+"b": 20.0,
+"code": "e:LV:iq-003.mp3",
+"at": 132.12,
+"rate": 1
+}
+]
+},
+{
+"name": "h09-clean",
+"file": "h09-clean.mp3",
+"code": "e:RD:it-011.mp3",
+"copies": [],
+"variant": "clean",
+"segments": [
+{
+"a": 0,
+"b": 20.0,
+"code": "e:RD:it-011.mp3",
+"at": 1038.44,
+"rate": 1
+}
+]
+},
+{
+"name": "h09-tempo1.25",
+"file": "h09-tempo1.25.mp3",
+"code": "e:RD:it-011.mp3",
+"copies": [],
+"variant": "tempo1.25",
+"segments": [
+{
+"a": 0,
+"b": 20.0,
+"code": "e:RD:it-011.mp3",
+"at": 1038.44,
+"rate": 1.25
+}
+]
+},
+{
+"name": "h09-tempo0.8",
+"file": "h09-tempo0.8.mp3",
+"code": "e:RD:it-011.mp3",
+"copies": [],
+"variant": "tempo0.8",
+"segments": [
+{
+"a": 0,
+"b": 20.0,
+"code": "e:RD:it-011.mp3",
+"at": 1038.44,
+"rate": 0.8
+}
+]
+},
+{
+"name": "h09-slow0.9",
+"file": "h09-slow0.9.mp3",
+"code": "e:RD:it-011.mp3",
+"copies": [],
+"variant": "slow0.9",
+"segments": [
+{
+"a": 0,
+"b": 20.0,
+"code": "e:RD:it-011.mp3",
+"at": 1038.44,
+"rate": 0.9
+}
+]
+},
+{
+"name": "h09-short8",
+"file": "h09-short8.mp3",
+"code": "e:RD:it-011.mp3",
+"copies": [],
+"variant": "short8",
+"segments": [
+{
+"a": 0,
+"b": 8.0,
+"code": "e:RD:it-011.mp3",
+"at": 1038.44,
+"rate": 1
+}
+]
+},
+{
+"name": "h09-short8_noise5",
+"file": "h09-short8_noise5.mp3",
+"code": "e:RD:it-011.mp3",
+"copies": [],
+"variant": "short8_noise5",
+"segments": [
+{
+"a": 0,
+"b": 8.0,
+"code": "e:RD:it-011.mp3",
+"at": 1038.44,
+"rate": 1
+}
+]
+},
+{
+"name": "h09-phone",
+"file": "h09-phone.ogg",
+"code": "e:RD:it-011.mp3",
+"copies": [],
+"variant": "phone",
+"segments": [
+{
+"a": 0,
+"b": 20.0,
+"code": "e:RD:it-011.mp3",
+"at": 1038.44,
+"rate": 1
+}
+]
+},
+{
+"name": "h09-music5",
+"file": "h09-music5.mp3",
+"code": "e:RD:it-011.mp3",
+"copies": [],
+"variant": "music5",
+"segments": [
+{
+"a": 0,
+"b": 20.0,
+"code": "e:RD:it-011.mp3",
+"at": 1038.44,
+"rate": 1
+}
+]
+},
+{
+"name": "h09-music0",
+"file": "h09-music0.mp3",
+"code": "e:RD:it-011.mp3",
+"copies": [],
+"variant": "music0",
+"segments": [
+{
+"a": 0,
+"b": 20.0,
+"code": "e:RD:it-011.mp3",
+"at": 1038.44,
+"rate": 1
+}
+]
+},
+{
+"name": "h10-clean",
+"file": "h10-clean.mp3",
+"code": "e:LV:pk-001.mp3",
+"copies": [],
+"variant": "clean",
+"segments": [
+{
+"a": 0,
+"b": 20.0,
+"code": "e:LV:pk-001.mp3",
+"at": 112.65,
+"rate": 1
+}
+]
+},
+{
+"name": "h10-tempo1.25",
+"file": "h10-tempo1.25.mp3",
+"code": "e:LV:pk-001.mp3",
+"copies": [],
+"variant": "tempo1.25",
+"segments": [
+{
+"a": 0,
+"b": 20.0,
+"code": "e:LV:pk-001.mp3",
+"at": 112.65,
+"rate": 1.25
+}
+]
+},
+{
+"name": "h10-tempo0.8",
+"file": "h10-tempo0.8.mp3",
+"code": "e:LV:pk-001.mp3",
+"copies": [],
+"variant": "tempo0.8",
+"segments": [
+{
+"a": 0,
+"b": 20.0,
+"code": "e:LV:pk-001.mp3",
+"at": 112.65,
+"rate": 0.8
+}
+]
+},
+{
+"name": "h10-slow0.9",
+"file": "h10-slow0.9.mp3",
+"code": "e:LV:pk-001.mp3",
+"copies": [],
+"variant": "slow0.9",
+"segments": [
+{
+"a": 0,
+"b": 20.0,
+"code": "e:LV:pk-001.mp3",
+"at": 112.65,
+"rate": 0.9
+}
+]
+},
+{
+"name": "h10-short8",
+"file": "h10-short8.mp3",
+"code": "e:LV:pk-001.mp3",
+"copies": [],
+"variant": "short8",
+"segments": [
+{
+"a": 0,
+"b": 8.0,
+"code": "e:LV:pk-001.mp3",
+"at": 112.65,
+"rate": 1
+}
+]
+},
+{
+"name": "h10-short8_noise5",
+"file": "h10-short8_noise5.mp3",
+"code": "e:LV:pk-001.mp3",
+"copies": [],
+"variant": "short8_noise5",
+"segments": [
+{
+"a": 0,
+"b": 8.0,
+"code": "e:LV:pk-001.mp3",
+"at": 112.65,
+"rate": 1
+}
+]
+},
+{
+"name": "h10-phone",
+"file": "h10-phone.ogg",
+"code": "e:LV:pk-001.mp3",
+"copies": [],
+"variant": "phone",
+"segments": [
+{
+"a": 0,
+"b": 20.0,
+"code": "e:LV:pk-001.mp3",
+"at": 112.65,
+"rate": 1
+}
+]
+},
+{
+"name": "h10-music5",
+"file": "h10-music5.mp3",
+"code": "e:LV:pk-001.mp3",
+"copies": [],
+"variant": "music5",
+"segments": [
+{
+"a": 0,
+"b": 20.0,
+"code": "e:LV:pk-001.mp3",
+"at": 112.65,
+"rate": 1
+}
+]
+},
+{
+"name": "h10-music0",
+"file": "h10-music0.mp3",
+"code": "e:LV:pk-001.mp3",
+"copies": [],
+"variant": "music0",
+"segments": [
+{
+"a": 0,
+"b": 20.0,
+"code": "e:LV:pk-001.mp3",
+"at": 112.65,
+"rate": 1
+}
+]
+},
+{
+"name": "h11-clean",
+"file": "h11-clean.mp3",
+"code": "e:RD:wr-012.mp3",
+"copies": [],
+"variant": "clean",
+"segments": [
+{
+"a": 0,
+"b": 20.0,
+"code": "e:RD:wr-012.mp3",
+"at": 178.47,
+"rate": 1
+}
+]
+},
+{
+"name": "h11-tempo1.25",
+"file": "h11-tempo1.25.mp3",
+"code": "e:RD:wr-012.mp3",
+"copies": [],
+"variant": "tempo1.25",
+"segments": [
+{
+"a": 0,
+"b": 20.0,
+"code": "e:RD:wr-012.mp3",
+"at": 178.47,
+"rate": 1.25
+}
+]
+},
+{
+"name": "h11-tempo0.8",
+"file": "h11-tempo0.8.mp3",
+"code": "e:RD:wr-012.mp3",
+"copies": [],
+"variant": "tempo0.8",
+"segments": [
+{
+"a": 0,
+"b": 20.0,
+"code": "e:RD:wr-012.mp3",
+"at": 178.47,
+"rate": 0.8
+}
+]
+},
+{
+"name": "h11-slow0.9",
+"file": "h11-slow0.9.mp3",
+"code": "e:RD:wr-012.mp3",
+"copies": [],
+"variant": "slow0.9",
+"segments": [
+{
+"a": 0,
+"b": 20.0,
+"code": "e:RD:wr-012.mp3",
+"at": 178.47,
+"rate": 0.9
+}
+]
+},
+{
+"name": "h11-short8",
+"file": "h11-short8.mp3",
+"code": "e:RD:wr-012.mp3",
+"copies": [],
+"variant": "short8",
+"segments": [
+{
+"a": 0,
+"b": 8.0,
+"code": "e:RD:wr-012.mp3",
+"at": 178.47,
+"rate": 1
+}
+]
+},
+{
+"name": "h11-short8_noise5",
+"file": "h11-short8_noise5.mp3",
+"code": "e:RD:wr-012.mp3",
+"copies": [],
+"variant": "short8_noise5",
+"segments": [
+{
+"a": 0,
+"b": 8.0,
+"code": "e:RD:wr-012.mp3",
+"at": 178.47,
+"rate": 1
+}
+]
+},
+{
+"name": "h11-phone",
+"file": "h11-phone.ogg",
+"code": "e:RD:wr-012.mp3",
+"copies": [],
+"variant": "phone",
+"segments": [
+{
+"a": 0,
+"b": 20.0,
+"code": "e:RD:wr-012.mp3",
+"at": 178.47,
+"rate": 1
+}
+]
+},
+{
+"name": "h11-music5",
+"file": "h11-music5.mp3",
+"code": "e:RD:wr-012.mp3",
+"copies": [],
+"variant": "music5",
+"segments": [
+{
+"a": 0,
+"b": 20.0,
+"code": "e:RD:wr-012.mp3",
+"at": 178.47,
+"rate": 1
+}
+]
+},
+{
+"name": "h11-music0",
+"file": "h11-music0.mp3",
+"code": "e:RD:wr-012.mp3",
+"copies": [],
+"variant": "music0",
+"segments": [
+{
+"a": 0,
+"b": 20.0,
+"code": "e:RD:wr-012.mp3",
+"at": 178.47,
+"rate": 1
+}
+]
+},
+{
+"name": "h12-clean",
+"file": "h12-clean.mp3",
+"code": "e:LV:qa-005.mp3",
+"copies": [],
+"variant": "clean",
+"segments": [
+{
+"a": 0,
+"b": 20.0,
+"code": "e:LV:qa-005.mp3",
+"at": 586.38,
+"rate": 1
+}
+]
+},
+{
+"name": "h12-tempo1.25",
+"file": "h12-tempo1.25.mp3",
+"code": "e:LV:qa-005.mp3",
+"copies": [],
+"variant": "tempo1.25",
+"segments": [
+{
+"a": 0,
+"b": 20.0,
+"code": "e:LV:qa-005.mp3",
+"at": 586.38,
+"rate": 1.25
+}
+]
+},
+{
+"name": "h12-tempo0.8",
+"file": "h12-tempo0.8.mp3",
+"code": "e:LV:qa-005.mp3",
+"copies": [],
+"variant": "tempo0.8",
+"segments": [
+{
+"a": 0,
+"b": 20.0,
+"code": "e:LV:qa-005.mp3",
+"at": 586.38,
+"rate": 0.8
+}
+]
+},
+{
+"name": "h12-slow0.9",
+"file": "h12-slow0.9.mp3",
+"code": "e:LV:qa-005.mp3",
+"copies": [],
+"variant": "slow0.9",
+"segments": [
+{
+"a": 0,
+"b": 20.0,
+"code": "e:LV:qa-005.mp3",
+"at": 586.38,
+"rate": 0.9
+}
+]
+},
+{
+"name": "h12-short8",
+"file": "h12-short8.mp3",
+"code": "e:LV:qa-005.mp3",
+"copies": [],
+"variant": "short8",
+"segments": [
+{
+"a": 0,
+"b": 8.0,
+"code": "e:LV:qa-005.mp3",
+"at": 586.38,
+"rate": 1
+}
+]
+},
+{
+"name": "h12-short8_noise5",
+"file": "h12-short8_noise5.mp3",
+"code": "e:LV:qa-005.mp3",
+"copies": [],
+"variant": "short8_noise5",
+"segments": [
+{
+"a": 0,
+"b": 8.0,
+"code": "e:LV:qa-005.mp3",
+"at": 586.38,
+"rate": 1
+}
+]
+},
+{
+"name": "h12-phone",
+"file": "h12-phone.ogg",
+"code": "e:LV:qa-005.mp3",
+"copies": [],
+"variant": "phone",
+"segments": [
+{
+"a": 0,
+"b": 20.0,
+"code": "e:LV:qa-005.mp3",
+"at": 586.38,
+"rate": 1
+}
+]
+},
+{
+"name": "h12-music5",
+"file": "h12-music5.mp3",
+"code": "e:LV:qa-005.mp3",
+"copies": [],
+"variant": "music5",
+"segments": [
+{
+"a": 0,
+"b": 20.0,
+"code": "e:LV:qa-005.mp3",
+"at": 586.38,
+"rate": 1
+}
+]
+},
+{
+"name": "h12-music0",
+"file": "h12-music0.mp3",
+"code": "e:LV:qa-005.mp3",
+"copies": [],
+"variant": "music0",
+"segments": [
+{
+"a": 0,
+"b": 20.0,
+"code": "e:LV:qa-005.mp3",
+"at": 586.38,
+"rate": 1
+}
+]
+},
+{
+"name": "h13-clean",
+"file": "h13-clean.mp3",
+"code": "e:RD:sy-034.mp3",
+"copies": [],
+"variant": "clean",
+"segments": [
+{
+"a": 0,
+"b": 20.0,
+"code": "e:RD:sy-034.mp3",
+"at": 769.32,
+"rate": 1
+}
+]
+},
+{
+"name": "h13-tempo1.25",
+"file": "h13-tempo1.25.mp3",
+"code": "e:RD:sy-034.mp3",
+"copies": [],
+"variant": "tempo1.25",
+"segments": [
+{
+"a": 0,
+"b": 20.0,
+"code": "e:RD:sy-034.mp3",
+"at": 769.32,
+"rate": 1.25
+}
+]
+},
+{
+"name": "h13-tempo0.8",
+"file": "h13-tempo0.8.mp3",
+"code": "e:RD:sy-034.mp3",
+"copies": [],
+"variant": "tempo0.8",
+"segments": [
+{
+"a": 0,
+"b": 20.0,
+"code": "e:RD:sy-034.mp3",
+"at": 769.32,
+"rate": 0.8
+}
+]
+},
+{
+"name": "h13-slow0.9",
+"file": "h13-slow0.9.mp3",
+"code": "e:RD:sy-034.mp3",
+"copies": [],
+"variant": "slow0.9",
+"segments": [
+{
+"a": 0,
+"b": 20.0,
+"code": "e:RD:sy-034.mp3",
+"at": 769.32,
+"rate": 0.9
+}
+]
+},
+{
+"name": "h13-short8",
+"file": "h13-short8.mp3",
+"code": "e:RD:sy-034.mp3",
+"copies": [],
+"variant": "short8",
+"segments": [
+{
+"a": 0,
+"b": 8.0,
+"code": "e:RD:sy-034.mp3",
+"at": 769.32,
+"rate": 1
+}
+]
+},
+{
+"name": "h13-short8_noise5",
+"file": "h13-short8_noise5.mp3",
+"code": "e:RD:sy-034.mp3",
+"copies": [],
+"variant": "short8_noise5",
+"segments": [
+{
+"a": 0,
+"b": 8.0,
+"code": "e:RD:sy-034.mp3",
+"at": 769.32,
+"rate": 1
+}
+]
+},
+{
+"name": "h13-phone",
+"file": "h13-phone.ogg",
+"code": "e:RD:sy-034.mp3",
+"copies": [],
+"variant": "phone",
+"segments": [
+{
+"a": 0,
+"b": 20.0,
+"code": "e:RD:sy-034.mp3",
+"at": 769.32,
+"rate": 1
+}
+]
+},
+{
+"name": "h13-music5",
+"file": "h13-music5.mp3",
+"code": "e:RD:sy-034.mp3",
+"copies": [],
+"variant": "music5",
+"segments": [
+{
+"a": 0,
+"b": 20.0,
+"code": "e:RD:sy-034.mp3",
+"at": 769.32,
+"rate": 1
+}
+]
+},
+{
+"name": "h13-music0",
+"file": "h13-music0.mp3",
+"code": "e:RD:sy-034.mp3",
+"copies": [],
+"variant": "music0",
+"segments": [
+{
+"a": 0,
+"b": 20.0,
+"code": "e:RD:sy-034.mp3",
+"at": 769.32,
+"rate": 1
+}
+]
+},
+{
+"name": "h14-clean",
+"file": "h14-clean.mp3",
+"code": "e:RD:egx-007.mp3",
+"copies": [],
+"variant": "clean",
+"segments": [
+{
+"a": 0,
+"b": 20.0,
+"code": "e:RD:egx-007.mp3",
+"at": 84.35,
+"rate": 1
+}
+]
+},
+{
+"name": "h14-tempo1.25",
+"file": "h14-tempo1.25.mp3",
+"code": "e:RD:egx-007.mp3",
+"copies": [],
+"variant": "tempo1.25",
+"segments": [
+{
+"a": 0,
+"b": 20.0,
+"code": "e:RD:egx-007.mp3",
+"at": 84.35,
+"rate": 1.25
+}
+]
+},
+{
+"name": "h14-tempo0.8",
+"file": "h14-tempo0.8.mp3",
+"code": "e:RD:egx-007.mp3",
+"copies": [],
+"variant": "tempo0.8",
+"segments": [
+{
+"a": 0,
+"b": 20.0,
+"code": "e:RD:egx-007.mp3",
+"at": 84.35,
+"rate": 0.8
+}
+]
+},
+{
+"name": "h14-slow0.9",
+"file": "h14-slow0.9.mp3",
+"code": "e:RD:egx-007.mp3",
+"copies": [],
+"variant": "slow0.9",
+"segments": [
+{
+"a": 0,
+"b": 20.0,
+"code": "e:RD:egx-007.mp3",
+"at": 84.35,
+"rate": 0.9
+}
+]
+},
+{
+"name": "h14-short8",
+"file": "h14-short8.mp3",
+"code": "e:RD:egx-007.mp3",
+"copies": [],
+"variant": "short8",
+"segments": [
+{
+"a": 0,
+"b": 8.0,
+"code": "e:RD:egx-007.mp3",
+"at": 84.35,
+"rate": 1
+}
+]
+},
+{
+"name": "h14-short8_noise5",
+"file": "h14-short8_noise5.mp3",
+"code": "e:RD:egx-007.mp3",
+"copies": [],
+"variant": "short8_noise5",
+"segments": [
+{
+"a": 0,
+"b": 8.0,
+"code": "e:RD:egx-007.mp3",
+"at": 84.35,
+"rate": 1
+}
+]
+},
+{
+"name": "h14-phone",
+"file": "h14-phone.ogg",
+"code": "e:RD:egx-007.mp3",
+"copies": [],
+"variant": "phone",
+"segments": [
+{
+"a": 0,
+"b": 20.0,
+"code": "e:RD:egx-007.mp3",
+"at": 84.35,
+"rate": 1
+}
+]
+},
+{
+"name": "h14-music5",
+"file": "h14-music5.mp3",
+"code": "e:RD:egx-007.mp3",
+"copies": [],
+"variant": "music5",
+"segments": [
+{
+"a": 0,
+"b": 20.0,
+"code": "e:RD:egx-007.mp3",
+"at": 84.35,
+"rate": 1
+}
+]
+},
+{
+"name": "h14-music0",
+"file": "h14-music0.mp3",
+"code": "e:RD:egx-007.mp3",
+"copies": [],
+"variant": "music0",
+"segments": [
+{
+"a": 0,
+"b": 20.0,
+"code": "e:RD:egx-007.mp3",
+"at": 84.35,
+"rate": 1
+}
+]
+},
+{
+"name": "h15-clean",
+"file": "h15-clean.mp3",
+"code": "e:RD:eg60-103.mp3",
+"copies": [],
+"variant": "clean",
+"segments": [
+{
+"a": 0,
+"b": 20.0,
+"code": "e:RD:eg60-103.mp3",
+"at": 413.89,
+"rate": 1
+}
+]
+},
+{
+"name": "h15-tempo1.25",
+"file": "h15-tempo1.25.mp3",
+"code": "e:RD:eg60-103.mp3",
+"copies": [],
+"variant": "tempo1.25",
+"segments": [
+{
+"a": 0,
+"b": 20.0,
+"code": "e:RD:eg60-103.mp3",
+"at": 413.89,
+"rate": 1.25
+}
+]
+},
+{
+"name": "h15-tempo0.8",
+"file": "h15-tempo0.8.mp3",
+"code": "e:RD:eg60-103.mp3",
+"copies": [],
+"variant": "tempo0.8",
+"segments": [
+{
+"a": 0,
+"b": 20.0,
+"code": "e:RD:eg60-103.mp3",
+"at": 413.89,
+"rate": 0.8
+}
+]
+},
+{
+"name": "h15-slow0.9",
+"file": "h15-slow0.9.mp3",
+"code": "e:RD:eg60-103.mp3",
+"copies": [],
+"variant": "slow0.9",
+"segments": [
+{
+"a": 0,
+"b": 20.0,
+"code": "e:RD:eg60-103.mp3",
+"at": 413.89,
+"rate": 0.9
+}
+]
+},
+{
+"name": "h15-short8",
+"file": "h15-short8.mp3",
+"code": "e:RD:eg60-103.mp3",
+"copies": [],
+"variant": "short8",
+"segments": [
+{
+"a": 0,
+"b": 8.0,
+"code": "e:RD:eg60-103.mp3",
+"at": 413.89,
+"rate": 1
+}
+]
+},
+{
+"name": "h15-short8_noise5",
+"file": "h15-short8_noise5.mp3",
+"code": "e:RD:eg60-103.mp3",
+"copies": [],
+"variant": "short8_noise5",
+"segments": [
+{
+"a": 0,
+"b": 8.0,
+"code": "e:RD:eg60-103.mp3",
+"at": 413.89,
+"rate": 1
+}
+]
+},
+{
+"name": "h15-phone",
+"file": "h15-phone.ogg",
+"code": "e:RD:eg60-103.mp3",
+"copies": [],
+"variant": "phone",
+"segments": [
+{
+"a": 0,
+"b": 20.0,
+"code": "e:RD:eg60-103.mp3",
+"at": 413.89,
+"rate": 1
+}
+]
+},
+{
+"name": "h15-music5",
+"file": "h15-music5.mp3",
+"code": "e:RD:eg60-103.mp3",
+"copies": [],
+"variant": "music5",
+"segments": [
+{
+"a": 0,
+"b": 20.0,
+"code": "e:RD:eg60-103.mp3",
+"at": 413.89,
+"rate": 1
+}
+]
+},
+{
+"name": "h15-music0",
+"file": "h15-music0.mp3",
+"code": "e:RD:eg60-103.mp3",
+"copies": [],
+"variant": "music0",
+"segments": [
+{
+"a": 0,
+"b": 20.0,
+"code": "e:RD:eg60-103.mp3",
+"at": 413.89,
+"rate": 1
+}
+]
+}
+]

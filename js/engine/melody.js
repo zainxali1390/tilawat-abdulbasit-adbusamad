@@ -197,10 +197,10 @@ function hashVote(q,lookup,opts){
 /* the clip's melody aligned in one recording around a suggested start t (seconds): the full alignment (match) on a
    window of the recording only, so it is quick. Re-ranks hash candidates: on the whole archive the right recording,
    when among the vote's first 30, came first after this in every local test (31/31). */
-function alignNear(q,ref,t,pad){
+function alignNear(q,ref,t,pad,opts){
   pad=pad==null?15:pad;const a=Math.max(0,Math.round((t-pad)*FPS)),z=Math.min(ref.length,Math.round((t+q.length/FPS/0.75+pad)*FPS));
   if(z-a<q.length*0.8)return {score:0};
-  const r=match(q,ref.subarray(a,z),{});return r.score>0?{...r,at:a/FPS+r.at}:{score:0};
+  const r=match(q,ref.subarray(a,z),opts||{});return r.score>0?{...r,at:a/FPS+r.at}:{score:0};
 }
 G.MELODY={f0,pack,unpack,shape,match,bandpass,FPS,TEMPI,turns,hashes,hashIndex,hashVote,alignNear};
 })(typeof window!=="undefined"?window:globalThis);

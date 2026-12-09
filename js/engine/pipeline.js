@@ -25,6 +25,18 @@ E.run=async function(o){
   else{ing=await E.ingest(o.blob,{maxSecs:600});q=G.MELODY.unpack(G.MELODY.pack(G.MELODY.f0(ing.pcm)));E._clip={blob:o.blob,ing,q}}
   /* the melody window fetched around a suggested place: the clip at any tempo from 0.75, the 15 s search pad, margin */
   const W=ing.dur/0.75+30;
+  /* the melody at the sound's own timeline (Dec 2026, real-world set): on a short clip the free alignment can settle on
+     the right place at a wrong tempo (h08: start right, k 0.88 against the landmarks' 1.00), so the two never agree.
+     When a line has >= 4 landmark inliers and the free alignment puts the clip at the SAME place (start within 0.5 s) at
+     another tempo, the melody is aligned again at that line's tempo (refined within 2 %) and place; taken when it agrees.
+     The place must come from the free alignment: a first try aligned at the line's place alone (together with an extra
+     line fitted at tempo 1) and made the melody "agree" with chance lines of 5-9 hits in other recordings (hidden runs:
+     7 wrong cards), so it only ever corrects the tempo (docs/RECOGNITION-REALWORLD.md). */
+  const guided=(L,M,sub,sa,ref)=>{
+    if(!ref||!L||L.k==null||!(L.inliers>=4)||!(M.score>0)||G.MATCH.agree(L,M)||sub.length<40)return M;
+    if(Math.abs(M.at-L.b)>0.5)return M;
+    const g=G.MELODY.alignNear(sub,ref,L.b+L.k*sa,1.5,{tempi:[L.k]});if(!(g.score>0))return M;
+    const g2={...g,at:g.at-g.k*sa,guided:true};return G.MATCH.agree(L,g2)?g2:M};
   /* melody candidates */
   step("candidates",0.2);
   let mel=[];
@@ -63,13 +75,15 @@ E.run=async function(o){
        never weaker than the single answer: a pitch-shifted clip's hits can be clearer in one search than in all together */
     {const B=B0;
       if(B.inliers>=3&&ref){let M={score:0};for(const h of [...new Set([B.b,s.t].filter(x=>x!=null).map(x=>Math.round(x)))]){const a=G.MELODY.alignNear(q,ref,h);if(a.score>M.score)M=a}
+        M=guided(B,M,q,0,ref);
         const ag=G.MATCH.agree(B,M),ts=G.MATCH.timestamp(B,M,ing,recDur,{q,ref});
         if(ts)lines.push({code:s.code,line:B,lm:{inl:B.inliers,span:+(B.span||0).toFixed(1),k:B.k,b:B.b},mel:{score:M.score||0,k:M.k||null,at:M.score>0?M.at:null,shift:M.shift},agree:ag,verse:G.MATCH.verseCheck(vm,ts.start,ts.end,o.places||[]),ts})}}
     for(const L of found){
       let M={score:0};
       if(L._mel)M=L._mel;
       else{const sa=Math.max(0,L.lo-0.5),sb=Math.min(ing.dur,L.hi+0.5),sub=q.subarray(Math.round(sa*20),Math.round(sb*20));
-        if(ref&&sub.length>=40){const a=G.MELODY.alignNear(sub,ref,L.b+L.k*sa);if(a.score>0)M={...a,at:a.at-a.k*sa}}}
+        if(ref&&sub.length>=40){const a=G.MELODY.alignNear(sub,ref,L.b+L.k*sa);if(a.score>0)M={...a,at:a.at-a.k*sa}}
+        M=guided(L,M,sub,sa,ref)}
       const ag=G.MATCH.agree(L,M),ts=G.MATCH.timestamp(L,M,ing,recDur,{q,ref});
       const vc=ts?G.MATCH.verseCheck(vm,ts.start,ts.end,o.places||[]):"none";
       lines.push({code:s.code,line:L,lm:{inl:L.inliers,span:+(L.span||0).toFixed(1),k:L.k,b:L.b},mel:{score:M.score||0,k:M.k||null,at:M.score>0?M.at:null,shift:M.shift},agree:ag,verse:vc,ts});
