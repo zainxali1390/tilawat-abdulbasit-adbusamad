@@ -25,7 +25,6 @@ const LIB_COUNTRIES=[
   {id:"libya",en:"Libya",ar:"ليبيا",areas:["libya"]},
   {id:"morocco",en:"Morocco",ar:"المغرب",areas:["morocco"]},
   {id:"algeria",en:"Algeria",ar:"الجزائر",areas:["algeria"]},
-  {id:"iran",en:"Iran",ar:"إيران",areas:["iran"]},
   {id:"pakistan",en:"Pakistan",ar:"باكستان",areas:["pakistan"]},
   {id:"india",en:"India",ar:"الهند",areas:["india"]},
   {id:"malaysia",en:"Malaysia",ar:"ماليزيا",areas:["malaysia"]},
