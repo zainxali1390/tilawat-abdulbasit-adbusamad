@@ -110,6 +110,7 @@
     <div class="sec"><h4 data-i18n="collections"></h4></div>
     <button class="card coll" data-colmode="live"><span class="cic"><svg data-ic="live"></svg></span><span class="tx"><b data-i18n="liveTitle"></b><small id="egCountLive"></small></span><svg class="chev flip" data-ic="chev"></svg></button>
     <button class="card coll" data-colmode="radio"><span class="cic"><svg data-ic="radio"></svg></span><span class="tx"><b data-i18n="radioTitle"></b><small id="egCountRadio"></small></span><svg class="chev flip" data-ic="chev"></svg></button>
+    <button class="card coll" data-go="playlists"><span class="cic"><svg data-ic="list"></svg></span><span class="tx"><b data-i18n="playlists"></b><small id="plsCount"></small></span><svg class="chev flip" data-ic="chev"></svg></button>
     <button class="card coll" data-go="khatam"><span class="cic"><svg data-ic="khatam"></svg></span><span class="tx"><b data-i18n="khatam"></b><small data-i18n="fullQuran"></small></span><svg class="chev flip" data-ic="chev"></svg></button>
 
     <div class="sec"><h4 data-i18n="recent"></h4><button id="clrRecent" data-i18n="clear"></button></div>
@@ -164,7 +165,10 @@
       </div>
     </div>
     <div class="card" id="ptText" hidden><div class="ptext" id="ptTextIn"></div></div>
-    <button class="favbtn" id="favBtn"><svg data-ic="heart"></svg><span data-i18n="addFav"></span></button>
+    <div class="plbtns">
+      <button class="favbtn" id="favBtn"><svg data-ic="heart"></svg><span data-i18n="addFav"></span></button>
+      <button class="favbtn" id="plAddBtn"><svg data-ic="listadd"></svg><span data-i18n="addToPl"></span></button>
+    </div>
   </div>
 </section>
 
@@ -218,6 +222,21 @@
     <label class="search"><svg data-ic="search"></svg><input id="fq" type="search" data-i18n-ph="searchFav" autocomplete="off"></label>
     <div id="pinList"></div>
     <div id="favList"></div>
+  </div>
+</section>
+
+<!-- PLAYLISTS -->
+<section class="screen" id="playlists">
+  <div class="bar"><button class="ib" data-back aria-label="Back"><svg class="flip" data-ic="back"></svg></button><h1 data-i18n="playlists"></h1><button class="ib" id="plsNew" aria-label="New playlist"><svg data-ic="plus"></svg></button></div>
+  <div class="body">
+    <div id="plsList"></div>
+  </div>
+</section>
+<section class="screen" id="playlist">
+  <div class="bar"><button class="ib" data-back aria-label="Back"><svg class="flip" data-ic="back"></svg></button><h1 id="plName"></h1><button class="ib" id="plMenuBtn" aria-label="Playlist options"><svg data-ic="more3"></svg></button></div>
+  <div class="body">
+    <div class="plhead"><span id="plMeta"></span><button class="btn-gold plplay" id="plPlayAll" data-play="pl:cur:0"><svg data-ic="play"></svg><span data-i18n="playAll"></span></button></div>
+    <div id="plItems"></div>
   </div>
 </section>
 
@@ -285,6 +304,7 @@
   <div class="bar plain"><button class="ib" data-back aria-label="Back"><svg class="flip" data-ic="back"></svg></button><h1 data-i18n="more"></h1><span></span></div>
   <div class="body">
     <div class="card list">
+      <button class="li" data-go="playlists"><svg data-ic="list"></svg><span class="tx" data-i18n="playlists"></span><svg class="chev flip" data-ic="chev"></svg></button>
       <button class="li" data-go="khatam"><svg data-ic="khatam"></svg><span class="tx" data-i18n="khatam"></span><svg class="chev flip" data-ic="chev"></svg></button>
       <button class="li" data-go="mushaf"><svg data-ic="mushaf"></svg><span class="tx" data-i18n="mushaf"></span><svg class="chev flip" data-ic="chev"></svg></button>
       <button class="li" data-go="translation"><svg data-ic="translate"></svg><span class="tx" data-i18n="translation"></span><svg class="chev flip" data-ic="chev"></svg></button>
@@ -415,6 +435,7 @@
 <script src="js/navigation.js"></script>
 <script src="js/pins.js"></script>
 <script src="js/share.js"></script>
+<script src="js/playlists.js"></script>
 <script src="js/fp.js"></script>
 <script src="js/ayah.js"></script>
 <script src="js/engine/ingest.js"></script>

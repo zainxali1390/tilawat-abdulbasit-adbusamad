@@ -33,6 +33,7 @@ function playTrack(tr,opt){
   if(!opt.noplay)au.play().catch(()=>{if(opt.shared)toast(t("tapToPlay"))});
   S.recent=[tr,...S.recent.filter(x=>x&&x.k!==tr.k)].slice(0,20);save();
   updatePlayer();renderRecent();
+  if($("#playlist").classList.contains("on")&&typeof renderPlaylist==="function")renderPlaylist();
   if($("#loc").classList.contains("on"))renderLoc();if($("#collections").classList.contains("on")&&$("#cq").value)renderCollections();
   if("mediaSession" in navigator){
     try{navigator.mediaSession.metadata=new MediaMetadata({title:trTitle(tr),artist:"Abdul Basit Abdul Samad",album:trSub(tr)});
@@ -49,6 +50,8 @@ function playTrack(tr,opt){
 }
 /* the list a recitation belongs to: its khatma, its place in the library, or the full set of surahs */
 async function sourceQueue(tr){
+  /* started from a playlist: that playlist, as it is now */
+  if(tr.pl&&typeof plGet==="function"){const p=plGet(tr.pl);if(p&&p.items.some(x=>x&&x.k===tr.k))return plQueue(p)}
   if(tr.kh){const K=KHATMAS.find(x=>x.id===tr.kh);if(K&&!K.yt){try{const L=await kTracks(K);if(L.length)return L.map((x,j)=>Object.assign({},x,{kh:K.id,ki:j}))}catch(e){}}}
   /* a library recording: the recordings of its place, in the order (and with the filters) last chosen there */
   if(tr.eg&&tr.k&&tr.k.startsWith("eg:")){const ll=libLocOf(tr);if(ll){const same=S.libC===ll.c.id&&S.libL===ll.l.id;const md=lib().refOf.get(tr.k.slice(3)).mode,rs=same&&colMode()===md?libView(ll.l):ll.l.refs.filter(r=>libModeOf(...r)===md).map(r=>({r}));
@@ -100,13 +103,14 @@ function startPlay(spec){
   else if(kind==="eg"){const [ai,si,ii]=spec.split(":").slice(1).map(Number);playQueue(...libQueue(ai,si,ii))}
   else if(kind==="recent")playQueue(S.recent.slice(),+a);
   else if(kind==="fav")playQueue(S.favs.slice(),+a);
+  else if(kind==="pl"){const p=plGet(a==="cur"?plCur:a);if(p&&p.items.length)playQueue(plQueue(p),Math.min(+b||0,p.items.length-1))}
 }
 function updatePlayer(){
   const has=!!cur;
   const title=has?trTitle(cur):t("nothing");
   const sub=has?trSub(cur):t("nothingSub");
   $("#npTitle").textContent=title;$("#npSub").textContent=sub;$("#npShare").hidden=!cur;
-  $("#npMore").hidden=!has;if(has)$("#npMoreTx").textContent=t(cur.kh?"openKhatma":cur.eg?"moreFromSec":"allSurahs");
+  $("#npMore").hidden=!has;if(has)$("#npMoreTx").textContent=t(cur.pl&&typeof plGet==="function"&&plGet(cur.pl)?"openPl":cur.kh?"openKhatma":cur.eg?"moreFromSec":"allSurahs");
   $("#plTitle").textContent=title;$("#plSub").textContent=sub;
   $("#plAr").textContent=has&&cur.n&&!cur.eg&&!isAr()?SURAHS[cur.n-1][0]:"";
   $("#npCard").classList.toggle("idle",!has);$("#player").classList.toggle("noplay",!has);
@@ -117,6 +121,7 @@ function updatePlayer(){
   const fav=has&&S.favs.some(x=>x&&x.k===cur.k);
   $("#favBtn").classList.toggle("on",fav);
   $("#favBtn span").textContent=t(fav?"inFav":"addFav");
+  if(typeof updatePlBtn==="function")updatePlBtn();
   $$("[data-act=repeat]").forEach(b=>{b.classList.toggle("act",!!S.repeat);b.setAttribute("aria-pressed",S.repeat?"true":"false")});
   updatePP();
 }
@@ -206,7 +211,7 @@ document.addEventListener("click",e=>{
 $("#favBtn").addEventListener("click",()=>{
   if(!cur){toast(t("noRec"));return}
   const i=S.favs.findIndex(x=>x&&x.k===cur.k);
-  if(i>=0)S.favs.splice(i,1);else S.favs.unshift(cur);
+  if(i>=0)S.favs.splice(i,1);else{const c=Object.assign({},cur);delete c.pl;S.favs.unshift(c)}
   save();updatePlayer();renderFavs();
 });
 $$("[data-ptab]").forEach(b=>b.addEventListener("click",()=>{
@@ -218,6 +223,7 @@ $$("[data-ptab]").forEach(b=>b.addEventListener("click",()=>{
 function openSource(tr){
   if(!tr){go("player");return}
   const scrollTo=sel=>{let n=0;const tick=()=>{const el=document.querySelector(sel);if(el){const r=el.closest(".row,.s")||el;r.scrollIntoView({block:"center"});r.classList.add("flash");setTimeout(()=>r.classList.remove("flash"),1600)}else if(++n<25)setTimeout(tick,120)};setTimeout(tick,80)};
+  if(tr.pl&&typeof plGet==="function"&&plGet(tr.pl)){openPlaylist(tr.pl);setTimeout(()=>{const r=$("#plItems .row.playing");if(r){r.scrollIntoView({block:"center"});r.classList.add("flash");setTimeout(()=>r.classList.remove("flash"),1600)}},120);return}
   if(tr.kh){S.kid=tr.kh;save();go("khatma");scrollTo("#kList .row.playing");return}
   /* a library recording: its place (country → place), scrolled to it */
   const ll=libLocOf(tr);

@@ -51,6 +51,7 @@ function trFromCode(code){
   let changed=false;const ch=(a,b)=>{if(a!==b)changed=true;return b};
   if(Array.isArray(S.favs))S.favs=S.favs.map(x=>ch(x,fix(x)));
   if(Array.isArray(S.recent))S.recent=S.recent.map(x=>ch(x,fix(x)));
+  if(Array.isArray(S.pls))S.pls.forEach(p=>{if(Array.isArray(p.items))p.items=p.items.map(x=>ch(x,fix(x)))});
   if(S.last&&S.last.tr)S.last.tr=ch(S.last.tr,fix(S.last.tr));else if(S.last&&S.last.k)S.last=ch(S.last,fix(S.last));
   /* pins are left as they are: their times belong to the old audio */
   if(changed)save();

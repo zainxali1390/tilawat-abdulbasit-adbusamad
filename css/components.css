@@ -610,3 +610,29 @@ body.light .nav{box-shadow:0 -8px 24px -14px rgba(60,40,10,.25)}
 /* light theme: gold buttons use the brighter gold so they stay clear, not muddy (the darker --gold is for text) */
 body.light .pp,body.light .npage button{background:linear-gradient(180deg,color-mix(in srgb,var(--gold2) 80%,#fff),var(--gold2))}
 body.light .btn-gold{background:linear-gradient(180deg,color-mix(in srgb,var(--gold2) 80%,#fff) 0%,var(--gold2) 60%,color-mix(in srgb,var(--gold2) 80%,var(--gold)) 100%)}
+/* ---------- playlists ---------- */
+.plbtns{display:flex;gap:8px}
+.plbtns .favbtn{flex:1;min-width:0}
+#plAddBtn.on svg{color:var(--gold2)}
+.plrow{cursor:pointer}
+.plic{width:38px;height:38px;border-radius:12px;display:grid;place-items:center;background:var(--line2);color:var(--gold);flex:none}
+.plic svg{width:20px;height:20px}
+.pln{width:22px;text-align:center;color:var(--muted);font-size:12.5px;font-variant-numeric:tabular-nums;flex:none}
+.plmenu{width:32px;height:32px;color:var(--muted);flex:none}
+.plmenu svg{width:18px;height:18px}
+.plhead{display:flex;align-items:center;justify-content:space-between;gap:12px;margin:4px 2px 12px}
+.plhead #plMeta{color:var(--muted);font-size:13px}
+.btn-gold.plplay{display:inline-flex;align-items:center;gap:8px;width:auto;margin:0;padding:10px 20px;font-size:14px}
+.btn-gold.plplay svg{width:16px;height:16px}
+.plnewbtn{display:flex;align-items:center;gap:12px;width:100%;padding:14px;margin-top:10px;color:var(--gold);font-weight:500}
+.plnewbtn svg{width:20px;height:20px}
+.plchk{width:24px;height:24px;border-radius:50%;border:1.5px solid var(--line);display:grid;place-items:center;flex:none;color:transparent}
+.plchk svg{width:15px;height:15px}
+.plchk.on{background:var(--gold);border-color:var(--gold);color:var(--bg)}
+.plform{display:flex;flex-direction:column;gap:12px;margin-top:14px}
+.plinput{height:48px;border-radius:14px;border:1px solid var(--line);background:var(--card);color:var(--text);padding:0 16px;font-size:16px;outline:none}
+.plinput:focus{border-color:var(--gold)}
+.btn-gold.plsave{margin-top:0}
+.li.pldel,.li.pldel svg{color:#d0504a}
+.li[disabled]{opacity:.35}
+.u-pt40{padding-top:40px!important}

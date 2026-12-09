@@ -1,5 +1,5 @@
 /* Screens and back/forward navigation (hash names) */
-const SCREENS=["khatma","collections","area","loc","home","surahs","player","mushaf","translation","favourites","khatam","more","prefs","appearance","audio","about","language","finder"];
+const SCREENS=["khatma","collections","area","loc","home","surahs","player","mushaf","translation","favourites","khatam","more","prefs","appearance","audio","about","language","finder","playlists","playlist"];
 const TABS=["home","surahs","favourites","more"];
 let navDepth=0;
 function show(id){
@@ -9,6 +9,8 @@ function show(id){
   $$("#nav [data-tab]").forEach(b=>b.classList.toggle("on",b.dataset.tab===id));
   if(id==="language"){renderLangs();$("#langBack").style.visibility=S.lang?"visible":"hidden"}
   if(id==="favourites")renderFavs();
+  if(id==="playlists")renderPlaylists();
+  if(id==="playlist")renderPlaylist();
   if(id==="home")renderRecent();
   if(id==="collections")renderCollections();
   if(id==="khatam")renderKhatam();
@@ -30,4 +32,4 @@ window.addEventListener("hashchange",()=>{
   if(SCREENS.includes(id)){if(id!=="language"&&!S.lang){go("language",true);return}show(id)}
 });
 
-function renderAll(){LIB=null;renderCollections();if($("#area").classList.contains("on"))renderArea();if($("#loc").classList.contains("on"))renderLoc();renderSurahs();renderRecent();renderFavs();renderKhatam();if($("#mushaf").classList.contains("on")&&typeof mLabels==="function"){mLabels()}if($("#khatma").classList.contains("on"))drawKhatma&&kCur.K&&drawKhatma();renderTranslation();renderRecSel();renderToggles();updatePlayer()}
+function renderAll(){LIB=null;renderCollections();if($("#area").classList.contains("on"))renderArea();if($("#loc").classList.contains("on"))renderLoc();renderSurahs();renderRecent();renderFavs();if(typeof renderPlaylists==="function"){renderPlaylists();renderPlaylist()}renderKhatam();if($("#mushaf").classList.contains("on")&&typeof mLabels==="function"){mLabels()}if($("#khatma").classList.contains("on"))drawKhatma&&kCur.K&&drawKhatma();renderTranslation();renderRecSel();renderToggles();updatePlayer()}

@@ -12,7 +12,7 @@
  * All paths are relative to this file, so the app works from a GitHub Pages sub-folder, a custom
  * domain or a local server without changes. Change VERSION whenever the list below changes.
  */
-const VERSION = 'v87';
+const VERSION = 'v88';
 const PREFIX = 'abdulbasit-';
 const SHELL_CACHE = PREFIX + 'shell-' + VERSION;
 const QURAN_CACHE = PREFIX + 'quran-v1';   // package versions are fixed, so these never go stale
@@ -26,7 +26,7 @@ const SHELL = [
   './css/style.css', './css/components.css', './css/responsive.css', './css/pages.css',
   './js/i18n.js', './js/quran-data.js', './js/library-config.js', './data/areas.js', './data/aliases.js',
   './js/icons.js', './js/storage.js', './js/utils.js', './js/ui.js', './js/recitations.js', './js/library.js',
-  './js/player.js', './js/pins.js', './js/mushaf.js', './js/mushaf-book.js', './js/navigation.js', './js/share.js', './js/fp.js', './js/ayah.js',
+  './js/player.js', './js/pins.js', './js/mushaf.js', './js/mushaf-book.js', './js/navigation.js', './js/share.js', './js/playlists.js', './js/fp.js', './js/ayah.js',
   './js/engine/ingest.js', './js/engine/features.js', './js/engine/melody.js', './js/engine/archive.js', './js/engine/candidates.js', './js/engine/match.js', './js/engine/verify.js', './js/engine/voice.js', './js/engine/pipeline.js',
   './js/finder.js', './js/finder-local.js', './js/app.js', './js/pwa.js',
   './assets/images/splash-cut.webp',
