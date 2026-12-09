@@ -29,7 +29,6 @@ const LIB_COUNTRIES=[
   {id:"india",en:"India",ar:"الهند",areas:["india"]},
   {id:"malaysia",en:"Malaysia",ar:"ماليزيا",areas:["malaysia"]},
   {id:"safrica",en:"South Africa",ar:"جنوب أفريقيا",areas:["safrica"]},
-  {id:"uk",en:"United Kingdom",ar:"المملكة المتحدة",areas:["bbc"]},
   {id:"usa",en:"United States",ar:"الولايات المتحدة",areas:["usa"]},
   {id:"home",en:"Sheikh's house",ar:"منزل الشيخ",areas:["home"]},
   {id:"miscradio",en:"Miscellaneous radio",ar:"تلاوات إذاعية متفرقة",areas:["miscradio"]},
