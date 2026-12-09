@@ -25,6 +25,11 @@ def speed(k):
 ECHO = 'aecho=0.8:0.7:60|120:0.4|0.25'
 ECHO_STRONG = 'aecho=0.8:0.9:180|360|540:0.7|0.5|0.35'            # a slap-back echo, repeated
 HALL = 'aecho=0.8:0.9:' + '|'.join(str(40 + 70 * i) for i in range(14)) + ':' + '|'.join('%.2f' % (0.75 * 0.84 ** i) for i in range(14))
+# a phone recording a speaker across a small room: the speaker's narrow band, a few close reflections, auto gain
+PHONE = 'highpass=f=280,lowpass=f=3600,aecho=0.8:0.5:11|23|37:0.35|0.25|0.15,acompressor=threshold=-24dB:ratio=6:attack=5:release=120,volume=6dB'
+# a background pad: a soft chord that swells (an RMS of -13.2 dBFS, measured with astats)
+PAD = "aevalsrc='(0.30*sin(2*PI*220*t)+0.22*sin(2*PI*277.18*t)+0.18*sin(2*PI*329.63*t)+0.16*sin(2*PI*110*t))*(0.65+0.35*sin(2*PI*0.2*t))':s=%d:d=30" % SR
+PAD_RMS = -13.2
 HUM = "aevalsrc='0.05*sin(2*PI*50*t)+0.03*sin(2*PI*100*t)+0.02*sin(2*PI*150*t)':s=%d:d=30" % SR
 # name: (filter chain, extra) ; extra: noise = SNR dB of pink noise, hum = True, codec = ffmpeg args, k = speed factor
 V = {
@@ -49,6 +54,17 @@ V = {
     'chipmunk1.5': (speed(1.5), {'k': 1.5}),
     'mix_echo_pitch': (pitch(5) + ',' + ECHO_STRONG, {}),
     'mix_all': ('volume=-25dB,' + pitch(4) + ',' + ECHO, {'noise': 10, 'noise_after': True}),
+    # what people share in practice (Dec 2026): sped up or slowed down keeping the voice's pitch (atempo), slowed
+    # like a tape (pitch drops too), short clips, a recitation played on a speaker and recorded on a phone, and
+    # recitation over a background pad/drone (the kind of music bed short videos add)
+    'tempo1.25': ('atempo=1.25', {'k': 1.25}),
+    'tempo0.8': ('atempo=0.8', {'k': 0.8}),
+    'slow0.9': (speed(0.9), {'k': 0.9}),
+    'short8': (None, {'dur': 8}),
+    'short8_noise5': (None, {'dur': 8, 'noise': 5}),
+    'phone': (PHONE, {'noise': 15, 'noise_after': True, 'codec': ['-c:a', 'libopus', '-b:a', '12k', '-ar', '16000']}),
+    'music5': (None, {'music': 5}),
+    'music0': (None, {'music': 0}),
 }
 if ONLY:
     V = {k: v for k, v in V.items() if k in ONLY.split(',')}
@@ -71,9 +87,11 @@ for ri, r in enumerate(recs):
         ff(['-ss', str(at), '-t', '40', '-i', r['file'], '-vn', '-ac', '1', '-ar', str(SR), base])
         for name, (chain, ex) in V.items():
             k = ex.get('k', 1)
-            out = 'h%02d%s-%s.mp3' % (ri, chr(97 + j) if PER > 1 else '', name)
+            D = ex.get('dur', 20)
+            ext = '.ogg' if 'libopus' in ex.get('codec', []) else '.mp3'
+            out = 'h%02d%s-%s%s' % (ri, chr(97 + j) if PER > 1 else '', name, ext)
             a = ['-i', base]
-            fc = '[0:a]atrim=0:%.3f,asetpts=N/SR/TB' % (20 * k) + (',' + chain if chain else '') + '[v]'
+            fc = '[0:a]atrim=0:%.3f,asetpts=N/SR/TB' % (D * k) + (',' + chain if chain else '') + '[v]'
             mix = []
             if ex.get('noise') is not None:
                 # pink noise at the given SNR relative to the (edited) voice: measured RMS of both, scaled
@@ -82,9 +100,12 @@ for ri, r in enumerate(recs):
             if ex.get('hum'):
                 a += ['-f', 'lavfi', '-i', HUM]
                 mix.append(len(mix) + 1)
+            if ex.get('music') is not None:
+                a += ['-f', 'lavfi', '-i', PAD]
+                mix.append(len(mix) + 1)
             if mix:
                 # the edited voice's RMS: the noise is set relative to it
-                v = subprocess.run(['ffmpeg', '-hide_banner', '-i', base, '-t', str(20 * k), '-af', (chain + ',' if chain else '') + 'astats=metadata=0', '-f', 'null', '-'],
+                v = subprocess.run(['ffmpeg', '-hide_banner', '-i', base, '-t', str(D * k), '-af', (chain + ',' if chain else '') + 'astats=metadata=0', '-f', 'null', '-'],
                                    capture_output=True, text=True).stderr
                 rms = [float(l.split(':')[-1]) for l in v.splitlines() if 'RMS level dB' in l][-1]
                 # pink noise from anoisesrc amplitude 0.1 has an RMS of about -34.3 dBFS (measured)
@@ -94,14 +115,17 @@ for ri, r in enumerate(recs):
                     fc += ';[1:a]volume=%.2fdB[n]' % g
                     parts.append('[n]')
                 if ex.get('hum'):
-                    fc += ';[%d:a]volume=%.2fdB[h]' % (mix[-1], rms + 20)
+                    fc += ';[%d:a]volume=%.2fdB[h]' % (mix[1 if ex.get('noise') is not None else 0], rms + 20)
                     parts.append('[h]')
+                if ex.get('music') is not None:
+                    fc += ';[%d:a]volume=%.2fdB[m]' % (mix[-1], rms - ex['music'] - PAD_RMS)
+                    parts.append('[m]')
                 fc += ';' + ''.join(parts) + 'amix=inputs=%d:duration=first:normalize=0[v]' % len(parts)
             a += ['-filter_complex', fc, '-map', '[v]', '-ac', '1']
             a += ex.get('codec', ['-c:a', 'libmp3lame', '-b:a', '96k'])
             ff(a + [os.path.join(OUT, out)])
-            dur = 20.0
-            cases.append(dict(name=out[:-4], file=out, code=r['code'], copies=r.get('copies', []), variant=name,
+            dur = float(D)
+            cases.append(dict(name=out.rsplit('.', 1)[0], file=out, code=r['code'], copies=r.get('copies', []), variant=name,
                               segments=[dict(a=0, b=dur, code=r['code'], at=at, rate=k)]))
         os.remove(base)
 json.dump(cases, open(os.path.join(OUT, 'cases.json'), 'w'), ensure_ascii=False, indent=0)
