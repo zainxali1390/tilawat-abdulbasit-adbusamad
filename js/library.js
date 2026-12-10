@@ -25,14 +25,13 @@ const LIB_COUNTRIES=[
   {id:"libya",en:"Libya",ar:"ليبيا",areas:["libya"]},
   {id:"morocco",en:"Morocco",ar:"المغرب",areas:["morocco"]},
   {id:"algeria",en:"Algeria",ar:"الجزائر",areas:["algeria"]},
-  {id:"iran",en:"Iran",ar:"إيران",areas:["iran"]},
   {id:"pakistan",en:"Pakistan",ar:"باكستان",areas:["pakistan"]},
   {id:"india",en:"India",ar:"الهند",areas:["india"]},
   {id:"malaysia",en:"Malaysia",ar:"ماليزيا",areas:["malaysia"]},
   {id:"safrica",en:"South Africa",ar:"جنوب أفريقيا",areas:["safrica"]},
-  {id:"uk",en:"United Kingdom",ar:"المملكة المتحدة",areas:["bbc"]},
   {id:"usa",en:"United States",ar:"الولايات المتحدة",areas:["usa"]},
   {id:"home",en:"Sheikh's house",ar:"منزل الشيخ",areas:["home"]},
+  {id:"miscradio",en:"Miscellaneous radio",ar:"تلاوات إذاعية متفرقة",areas:["miscradio"]},
   {id:"nocountry",en:"Country not known",ar:"البلد غير معروف",areas:["unknown"]}
 ];
 /* the same place written two ways → one location (checked against the recordings' source labels) */
@@ -116,7 +115,7 @@ function libBuild(){
   })));
   for(const c of countries){c.locList=[...c.locs.values()].sort((x,y)=>LIB_KINDS.indexOf(x.kind)-LIB_KINDS.indexOf(y.kind)||(x.kind==="year"?((x.ord??0)-(y.ord??0)||x.en.localeCompare(y.en)):(y.refs.length-x.refs.length||x.en.localeCompare(y.en))))}
   /* the Sheikh's house is pinned first so it is easy to find */
-  countries.sort((x,y)=>(y.id==="home")-(x.id==="home")||(x.id==="nocountry")-(y.id==="nocountry")||y.n-x.n);
+  countries.sort((x,y)=>(y.id==="home")-(x.id==="home")||(x.id==="nocountry")-(y.id==="nocountry")||(x.id==="miscradio")-(y.id==="miscradio")||y.n-x.n);
   for(const c of countries)for(const l of c.locList)l.m=l.m||{live:0,radio:0,khatma:0};
   LIB={countries,byId,refOf};
   return LIB;
