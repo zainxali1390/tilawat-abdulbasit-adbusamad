@@ -141,7 +141,9 @@ async function finderFetchAll(hashes,onProgress){
   if(typeof flShards==="function"){const got=await flShards(need.filter(s=>!FINDER.shards.has(s)));for(const [s,buf] of got)FINDER.shards.set(s,Promise.resolve(finderParse(buf)))}
   let done=0,i=0;const total=need.length,m=new Map();let failed=0;const limit=Math.max(3,total*0.1);
   async function worker(){while(i<need.length&&failed<=limit){const s=need[i++];try{m.set(s,await finderShard(s))}catch(e){failed++}done++;if(onProgress&&failed<=limit&&(done%20===0||done===total))onProgress(done,total)}}
-  await Promise.all(Array.from({length:Math.min(8,need.length)},worker));
+  /* 24 at a time: the site serves over HTTP/2, so many small parts share one connection and the wait for each (the
+     round trip) overlaps; 8 at a time left a phone waiting on round trips (each search needs about 500 parts) */
+  await Promise.all(Array.from({length:Math.min(24,need.length)},worker));
   if(failed>limit)throw Object.assign(new Error("net"),{code:navigator.onLine===false?"offline":"net"});
   return m;
 }
@@ -203,8 +205,7 @@ function finderVote(lms,shards,tunit){
 /* search: the whole clip if short, otherwise 15 s blocks every 7.5 s (to find several sections in a long video).
    mode "r": the clip resampled by factor (speed and pitch changed together); mode "t": times stretched by factor
    (speed changed, pitch kept) */
-async function finderSearch(x,onStep,factor,mode,budget,dens){
-  const man=await finderManifest();
+function finderPlan(x,factor,mode,budget,dens){
   const sr=FPRINT.FP.sr,dur=x.length/sr;
   let all,ydur,T;
   /* mode "p": pitch shifted by factor semitones (tempo kept); mode "pt": factor=[semitones, tempo k] */
@@ -221,6 +222,26 @@ async function finderSearch(x,onStep,factor,mode,budget,dens){
   /* long clips: fewer landmarks per block, so the download stays small */
   const per=blocks.length>1?Math.max(90,Math.round((budget||2400)/blocks.length)):Math.min(dens?4000:900,budget||900);
   for(const b of blocks)if(b.lms.length>per){const step=b.lms.length/per;b.lms=Array.from({length:per},(_,i)=>b.lms[Math.floor(i*step)])}
+  return {blocks,all,ydur,T,ps,pk,dur};
+}
+/* speed: the index parts the next search will need are downloaded while the current one is checked (they are kept in
+   FINDER.shards, so that search then finds them ready). Only the downloads move earlier; what is matched is unchanged.
+   The plan is kept for that search (key: mode and change), so its sound points are not computed twice */
+const FINDER_PLANS=new Map();
+function finderPrefetch(x,mode,factor,budget,dens){
+  try{
+    const k=mode+":"+JSON.stringify(factor)+":"+budget+":"+(dens?dens.join("/"):"");
+    if(FINDER_PLANS.has(k))return;
+    const plan=finderPlan(x,factor,mode,budget,dens);FINDER_PLANS.set(k,{x,plan});
+    const need=[...new Set(plan.blocks.flatMap(b=>b.lms.map(l=>l[0]>>4)))].filter(s=>!FINDER.shards.has(s));
+    let i=0;const work=async()=>{while(i<need.length){const s=need[i++];try{await finderShard(s)}catch(e){}}};
+    for(let j=0;j<Math.min(12,need.length);j++)work();
+  }catch(e){}
+}
+async function finderSearch(x,onStep,factor,mode,budget,dens){
+  const man=await finderManifest();
+  const k=mode+":"+JSON.stringify(factor)+":"+budget+":"+(dens?dens.join("/"):""),pre=FINDER_PLANS.get(k);
+  const {blocks,all,ydur,T,ps,pk,dur}=pre&&pre.x===x?pre.plan:finderPlan(x,factor,mode,budget,dens);FINDER_PLANS.delete(k);
   const shards=await finderFetchAll(blocks.flatMap(b=>b.lms.map(l=>l[0])),onStep);
   for(const b of blocks){b.c=finderVote(b.lms,shards,man.tunit||1)}
   /* denser landmarks of the same signal, made only when a cut between two recordings has to be placed */
@@ -715,7 +736,7 @@ async function finderRun(blob){
   if(FINDER.busy)return;FINDER.busy=true;FINDER.last=blob;FINDER.run=(FINDER.run||0)+1;FINDER.bg=null;
   finderHold("run",true);
   /* how long each stage took (ms), for measurement only (tools/engine/eval/run_finder.js) */
-  const T0=performance.now(),TM=FINDER.times={},mark=k=>{TM[k]=Math.round(performance.now()-T0)};
+  const T0=performance.now(),TM=FINDER.times={},mark=k=>{TM[k]=Math.round(performance.now()-T0)};FINDER_PLANS.clear();
   $("#fResults").innerHTML="";
   const useVerses=S.fVerses!==false;
   try{
@@ -760,6 +781,9 @@ async function finderRun(blob){
       /* a melody-guided search first: the clip's melody (key- and tempo-free) finds the recording and measures how far
          the pitch and speed were changed, even beyond the fixed steps below (a voice raised 5-8 semitones, a "chipmunk"
          video); one search at exactly that change can then confirm it */
+      /* the first fixed search's index parts download while the melody guide listens */
+      const budOf=(dn)=>dn?(dur>90?4800:4000):(dur>90?1200:600);
+      finderPrefetch(dec.x,tries[0][0],tries[0][1],budOf(),null);
       const g=await finderGuide(blob);mark("guide");
       /* echo or hall reverb added (or played in a room): the same search with the echo removed, early, since it costs
          one search; with the melody's pitch and speed change when there is one */
@@ -779,7 +803,9 @@ async function finderRun(blob){
       const checks=new Set([eAt,eAt+lad.length,eAt+lad.length+12]);let followed=false;
       for(let i=0;i<tries.length;i++){
         const [m,f,dn]=tries[i];
-        const res2=await finderSearch(dec.x,(a,b)=>finderStatus(t("fSpeed"),"",(i+a/b)/tries.length),f,m,dn?(dur>90?4800:4000):(dur>90?1200:600),dn?[20,8]:null),r2=finderSections(res2,true);searches.push(res2);TM.tries=i+1;
+        /* the next search's index parts download meanwhile */
+        if(tries[i+1]){const [m1,f1,d1]=tries[i+1];finderPrefetch(dec.x,m1,f1,budOf(d1),d1?[20,8]:null)}
+        const res2=await finderSearch(dec.x,(a,b)=>finderStatus(t("fSpeed"),"",(i+a/b)/tries.length),f,m,budOf(dn),dn?[20,8]:null),r2=finderSections(res2,true);searches.push(res2);TM.tries=i+1;
         if(r2.some(r=>r.level==="confirmed")){list=r2;res=res2;edit={mode:m,f};
           /* a pitch change that equals the speed change is a plain speed-up or slow-down (both changed together) */
           if(m==="e")notes.push(t("fEchoNote"));

@@ -99,3 +99,30 @@ No other kind of edit changed. Clean clips still show the card in 0.6 s on avera
 Tests: `test_edits.mjs` adds checks for the echo detector (plain sound 0.025; repeated and single echo 0.17 and 0.22) and for the dense-search rule. All tests pass.
 
 Service worker v68.
+
+## Update: downloads overlap the searches (10 Dec 2026)
+
+Your request: "improve the ai finder even more.. making it quicker and more accurate".
+
+**Where the time went.** One search costs little to compute. The time goes into downloading about 500 small index parts (1.4 s the first time, 0.13 s once downloaded). On a phone, each part waits for a network round trip. A clip whose melody guide misses needs 16–20 searches, one after another.
+
+**What changed (`js/finder.js`):**
+1. **The next search's parts download while the current one is checked.** The first search's parts start downloading while the melody guide listens. Only the downloads move earlier. What is matched, and in what order, is unchanged.
+2. **24 parts at a time instead of 8.** The site serves over HTTP/2, so the round trips overlap.
+
+**Tried and dropped:** moving the common social-media speeds (1.25, 0.8, 0.9) earlier in the search order. It made tempo clips about 1 s faster, but it changed which searches the engine sees. On one hidden-recording clip, that produced a wrong "high" card. The old order was kept.
+
+**Results.** Speed test: 30 clips (6 recordings × clean, tempo 1.25, slowed 0.9, phone, 8 s with noise), each run with the recording present and hidden, with an 80 ms network delay per part.
+
+| | Before | After |
+|---|---|---|
+| Average time (all 60 runs) | 15.0 s | **9.3 s** (38 % faster) |
+| Recording present | 5.5 s | **4.1 s** |
+| Recording hidden ("no match" takes the longest) | 24.6 s | **14.5 s** |
+| Cards that changed | – | **0 of 60** |
+
+Real-world set: 144 clips, present and hidden, without network delay. Found 149 → 149, confirmed 148 → 148, wrong cards 0 → 0 (the one card counted against is a proven copy of the same audio, unchanged). Without network delay the time is about the same, as expected: the gain is in waiting on the network.
+
+**Accuracy limits.** The clips still missed (phone-mic recordings and 8-second clips with heavy noise) were re-tested with denser sound points. The right recording scored about 5, and chance matches scored 3–4. That is too close to show a card without risking wrong ones, so the "confirmed" bar is not lowered.
+
+Tests: `test_edits`, `test_verify`, `test_candidates`, `test_match`, `test_subtitles`, `test_rows`, `test_playlists` and `test_autonext` all pass. Service worker v105.
