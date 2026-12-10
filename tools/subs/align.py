@@ -62,6 +62,7 @@ class Quran:
         # the basmala recited before every surah except Al-Fatihah (its own ayah 1) and At-Tawbah (none) is part of the
         # text, as entry (0, 1), so "basmala + the surah's first words" is one continuous stretch of text
         BAS = len(self.ayahs) - 1
+        self.BAS = BAS
         order = []
         for ai, (s, a, t) in enumerate(self.ayahs):
             if s > 1 and a == 1 and s != 9: order.append(BAS)
@@ -87,6 +88,7 @@ class Quran:
 
     def candidates(self, letters, top=6):
         """places in the text the greedy letters vote for: [(start letter position)]"""
+        self.near = 0
         if len(letters) < self.K: return []
         votes = defaultdict(int)
         for i in range(len(letters) - self.K + 1):
@@ -96,6 +98,7 @@ class Quran:
             if not ps or len(ps) > 400: continue
             for p in ps: votes[(p - i) // 8] += 1
         best = sorted(votes.items(), key=lambda x: -x[1])
+        self.near = sum(1 for b, v in best if best and v >= 0.8 * best[0][1])   # places almost as good (repeated text)
         out = []
         for b, v in best:
             if v < 2: break
@@ -206,57 +209,112 @@ def edit(a, b):
     return prev[-1]
 
 
+def place(Q, c, best_ref, ra, rb, ctx):
+    ref = Q.L[ra:rb].astype(np.int64)
+    if len(ref) < 2: return None
+    sc, fl, ll, first = viterbi(c, ref)
+    if fl is None: return None
+    return ((best_ref - sc) / len(c), ra + fl, ra + ll, {ra + k: v for k, v in first.items()}, ctx)
+
+
 def align(Q, wave, lp, vocab, maxdef=0.35, minletters=6):
     cl = class_logprobs(lp, vocab)
     segs = stretches(wave, cl)
     res = []
-    prev_end = None
+    prev_end = None; last_ok = -9
     for a, b in segs:
         c = cl[a:b]
         gl = greedy_letters(c)
         if len(gl) < minletters: continue
         best_ref = float(c.max(1).sum())
-        cands = Q.candidates(gl)
+        cands = Q.candidates(gl); near = Q.near
         regions = []
         if prev_end is not None:
             # where the last stretch ended: a repeat of up to ~60 letters back, or the text that follows
-            regions.append((max(0, prev_end - 60), min(len(Q.L), prev_end + len(gl) * 2 + 80), True))
+            # (2 = going on from there, 1 = also going back up to ~60 letters: a repeat). With the same words in both (a
+            # refrain), going on wins: a reciter repeats what he just recited, not an earlier refrain
+            regions.append((max(0, prev_end - 8), min(len(Q.L), prev_end + len(gl) * 2 + 80), 2))
+            regions.append((max(0, prev_end - 60), min(len(Q.L), prev_end + len(gl) * 2 + 80), 1))
         for p in cands:
             regions.append((max(0, p - 40), min(len(Q.L), p + len(gl) + 60), False))
-        best = None
-        for ra, rb, ctx in regions:
-            ref = Q.L[ra:rb].astype(np.int64)
-            if len(ref) < 2: continue
-            sc, fl, ll, first = viterbi(c, ref)
-            if fl is None: continue
-            defi = (best_ref - sc) / len(c)
-            item = (defi, ra + fl, ra + ll, {ra + k: v for k, v in first.items()}, ctx)
-            # identical text elsewhere (refrains): the place that continues the recitation wins a tie
-            if best is None or defi < best[0] - 0.02 or (abs(defi - best[0]) <= 0.02 and ctx and not best[4]):
-                best = item
-        if best is None: continue
-        defi, f0, f1, first, ctx = best
-        nlet = f1 - f0 + 1
-        # the letters the model heard against the letters of that text: at most 12 % different (+ 2)
-        ed = edit(gl, Q.L[f0:f1 + 1].tolist())
-        # a short stretch can match somewhere in 325,000 letters by chance (time-reversed audio did, with 6-7 letters):
-        # a place found by search needs 12 letters, a stretch that continues where the last one ended needs 6
-        ok = defi <= maxdef and nlet >= (minletters if ctx else 12) and ed <= 2 + 0.12 * max(len(gl), nlet)
-        rec = {'a': a / FPS, 'b': b / FPS, 'def': round(defi, 3), 'n': nlet, 'g': len(gl), 'ed': ed, 'ok': bool(ok), 'pieces': []}
-        if ok:
-            prev_end = f1
-            # pieces per ayah inside the stretch (text order)
-            for k in sorted(set(int(Q.span_of[p]) for p in range(f0, f1 + 1))):
-                ai, a0, a1 = Q.spans[k]
-                ps = list(range(max(f0, a0), min(f1, a1 - 1) + 1))
-                fr = [first[p] for p in ps if p in first]
-                if not fr: continue
-                s, ay, _ = Q.ayahs[ai]
-                rec['pieces'].append({'s': s, 'ay': ay, 'w0': int(Q.W[ps[0]]), 'w1': int(Q.W[ps[-1]]),
-                                      'nw': Q.nwords[ai], 't0': (a + min(fr)) / FPS, 't1': (a + max(fr)) / FPS})
+        found = [x for x in (place(Q, c, best_ref, ra, rb, ctx) for ra, rb, ctx in regions) if x]
+        if not found: continue
+        found.sort(key=lambda x: x[0])
+        top = found[0][0]
+        ties = [x for x in found if x[0] <= top + 0.02]
+        # "continues where the last stretch ended" only counts when that stretch is the one just before (a refrain after
+        # a dropped stretch would otherwise get the number of an earlier refrain: Ar-Rahman 55:16 for 55:21)
+        fresh = last_ok == len(res) - 1 and res and a / FPS - res[-1]['b'] <= 20
+        if not fresh:   # then the place right after the old stretch is just one more candidate
+            found = [x[:4] + (False,) for x in found]; ties = [x[:4] + (False,) for x in ties]
+        ctxs = sorted([x for x in ties if x[4]], key=lambda x: -x[4])
+        # the same words elsewhere in the Quran (a refrain, a repeated phrase): the place that continues the recitation
+        # wins; with no such place the stretch is AMBIGUOUS and is decided later by the stretch after it, or dropped
+        best = ctxs[0] if ctxs else ties[0]
+        distinct = [x for x in ties if abs(x[1] - best[1]) > 20]
+        amb = not ctxs and (len(distinct) > 0 or near > len(cands))
+        # a stretch that is only the basmala reads the same before every surah and is shown without a number: not
+        # ambiguous, but it says nothing about where the recitation is (the next stretch is placed by search)
+        bas_only = bool(np.all(np.isin(Q.A[best[1]:best[2] + 1], (0, Q.BAS))))
+        if bas_only: amb = False
+        rec = {'a': a / FPS, 'b': b / FPS, 'gl': gl, 'c0': a, 'best_ref': best_ref, 'amb': amb}
+        judge(Q, rec, best, minletters, maxdef)
+        if rec['ok'] and not amb and not bas_only: prev_end = best[2]; last_ok = len(res)
         res.append(rec)
+    # ambiguous stretches: placed only where the next placed stretch continues from them (from the end backwards, so a
+    # run of repeated phrases is placed from the first certain stretch after it); otherwise dropped
+    for r in res:
+        if r['ok'] and r['amb']: r['ok'] = False; r['pieces'] = []; r['pending'] = True
+    def isbas(x): return bool(np.all(np.isin(Q.A[x['f0']:x['f1'] + 1], (0, Q.BAS))))
+    changed = True
+    while changed:
+        changed = False
+        # from the stretch after it (backwards), then from the stretch before it (forwards)
+        for order in (range(len(res) - 1, -1, -1), range(len(res))):
+            for i in order:
+                r = res[i]
+                if not r.get('pending'): continue
+                c = cl[r['c0']:int(round(r['b'] * FPS))]
+                back = order.step < 0
+                nb = next((x for x in (res[i + 1:] if back else res[i - 1::-1] if i else []) if x['ok']), None)
+                if nb is None or isbas(nb) or (nb['a'] - r['b'] if back else r['a'] - nb['b']) > 20: continue
+                if back:
+                    f = nb['f0']; x = place(Q, c, r['best_ref'], max(0, f - len(r['gl']) * 2 - 80), min(len(Q.L), f + 10), True)
+                    fits = x is not None and 0 <= f - x[2] <= 80
+                else:
+                    f = nb['f1']; x = place(Q, c, r['best_ref'], max(0, f - 60), min(len(Q.L), f + len(r['gl']) * 2 + 80), True)
+                    fits = x is not None and -60 <= x[1] - f <= 80
+                if not fits or x[0] > r['def'] + 0.02: continue
+                judge(Q, r, x, minletters, maxdef)
+                r.pop('pending'); r['resolved'] = True; changed = True
+    for r in res: r.pop('pending', None)
+    for r in res:
+        for k in ('gl', 'best_ref', 'c0'): r.pop(k, None)
     finish(res)
     return res
+
+
+def judge(Q, rec, best, minletters, maxdef):
+    """keep the placement only when it clearly is what the model heard; then the pieces per ayah"""
+    defi, f0, f1, first, ctx = best
+    gl = rec['gl']; a = rec['c0']
+    nlet = f1 - f0 + 1
+    # the letters the model heard against the letters of that text: at most 12 % different (+ 2)
+    ed = edit(gl, Q.L[f0:f1 + 1].tolist())
+    # a short stretch can match somewhere in 325,000 letters by chance (time-reversed audio did, with 6-7 letters):
+    # a place found by search needs 12 letters, a stretch that continues where the last one ended needs 6
+    ok = defi <= maxdef and nlet >= (minletters if ctx else 12) and ed <= 2 + 0.12 * max(len(gl), nlet)
+    rec.update({'def': round(defi, 3), 'n': nlet, 'g': len(gl), 'ed': ed, 'ok': bool(ok), 'f0': f0, 'f1': f1, 'pieces': []})
+    if not ok: return
+    # pieces per ayah inside the stretch (text order)
+    for k in sorted(set(int(Q.span_of[p]) for p in range(f0, f1 + 1))):
+        ai, a0, a1 = Q.spans[k]
+        ps = list(range(max(f0, a0), min(f1, a1 - 1) + 1))
+        fr = [first[p] for p in ps if p in first]
+        if not fr: continue
+        s, ay, _ = Q.ayahs[ai]
+        rec['pieces'].append({'s': s, 'ay': ay, 'w0': int(Q.W[ps[0]]), 'w1': int(Q.W[ps[-1]]),
+                              'nw': Q.nwords[ai], 't0': (a + min(fr)) / FPS, 't1': (a + max(fr)) / FPS})
 
 
 def finish(res):

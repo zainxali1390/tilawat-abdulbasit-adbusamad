@@ -6,9 +6,9 @@
      at/<ff>/<file>.json  {p: [[start, end, surah, ayah, first word, last word], ...]}  times in 1/100 s, in order
    surah 0 = the isti'adha (ayah 0) or the basmala said before a surah (ayah 1). */
 const SUBS={man:null,manP:null,files:new Map(),lines:null,linesP:null,code:null,p:null,key:"",shown:null,timer:0};
-/* a piece is shown from just before its first letter (the model hears a letter a little after it starts) until the next
+/* a piece is shown from 0.25 s before its first letter (the model hears a letter about 0.2 s after the voice starts) until the next
    piece starts; after its last words it stays through a short pause (HOLD s), then the bar fades */
-const SUB_LEAD=0.15,SUB_HOLD=2.5;
+const SUB_LEAD=0.25,SUB_HOLD=2.5;
 function subCode(tr){
   if(!tr)return null;
   if(tr.kh!=null&&tr.ki!=null)return "k:"+tr.kh+":"+tr.ki;
@@ -70,7 +70,7 @@ function subRender(x){
   /* two layers: the new ayah fades in over the old one, so the bar never blinks empty between ayahs */
   const front=a.classList.contains("on")?a:b,back=front===a?b:a;
   back.querySelector(".subtx").textContent=tx.text;
-  const n=back.querySelector(".subnum");n.textContent=tx.num?"۝"+tx.num:"";n.hidden=!tx.num;
+  const n=back.querySelector(".subnum");n.textContent=tx.num||"";n.hidden=!tx.num;
   back.setAttribute("aria-label",x[2]?(SURAHS[x[2]-1][0]+" "+x[3]):"");
   front.classList.remove("on");back.classList.add("on");
   /* long text: the font shrinks so the ayah fits in two lines */

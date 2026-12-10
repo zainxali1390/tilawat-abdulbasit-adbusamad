@@ -99,6 +99,7 @@ def cmd_part(a):
 def cmd_merge(a):
     import build_index
     man = manifest(); man.setdefault('failed', {})
+    os.makedirs(AT, exist_ok=True)
     added = failed = 0
     for f in sorted(os.listdir(a.parts)):
         if not f.endswith('.json'): continue

@@ -36,4 +36,17 @@ Built on GitHub by `.github/workflows/subtitles.yml` (24 parallel jobs) with `to
 
 ## Checks
 
-See the results section below.
+All checks were run on 17 real recordings from the library (about 7.4 hours, live
+and studio, with crowd noise) and on reversed copies of the same audio.
+
+| Check | Result |
+| --- | --- |
+| Stretches placed | 1,043 of 1,188 kept; 59 % of the audio time has a subtitle (the rest is pauses, crowd, du'a, intros) |
+| Reversed audio (nothing real to find) | 0 stretches accepted in all 17 recordings |
+| Agreement with the separate verse map (a different speech model) | 344 agree, 1 differs; the one difference was checked by ear-and-transcript and the verse map was wrong (the reciter repeats 82:1–4) |
+| Timing | first letter is a median 0.24 s after the voice starts; 85 % within 0.5 s. The player shows each ayah 0.25 s early to cover this |
+| Repeated lines (Ar-Rahman refrain) | every repeat gets its own correct number (55:13, 16, 18, 21, 23, 25 …) |
+| Jumps between ayahs | only real ones remain: surah changes and one genuine return to an earlier ayah |
+| App test (tools/test_subtitles.js) | 27 checks pass: timing, hold, hide, basmala, long ayahs, numbers, cross-fade, position on every screen, toggle, light mode |
+
+When a stretch can't be placed with confidence, nothing is shown for it.

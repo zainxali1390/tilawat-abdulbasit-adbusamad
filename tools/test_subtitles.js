@@ -31,14 +31,14 @@ const fnv=s=>{let h=0x811c9dc5;for(const b of Buffer.from(s,'utf8')){h^=b;h=Math
  await p.click('#slist [data-play="surah:2"]');await W(1200);
  await p.evaluate(()=>au.pause());
  let x=await at(0.4);ok(!x.on,'before the first measured piece: no subtitle');
- x=await at(2.0);ok(x.on&&x.tx==='الٓمٓ'&&x.num==='\u06DD١','at 0:02 Al-Baqarah 1 with its number: '+x.tx+' '+x.num);
+ x=await at(2.0);ok(x.on&&x.tx==='الٓمٓ'&&x.num==='١','at 0:02 Al-Baqarah 1 with its number: '+x.tx+' '+x.num);
  x=await at(4.2);ok(x.on&&x.tx==='الٓمٓ','in the short pause after it, it stays');
- x=await at(4.45);ok(x.on&&x.tx.startsWith('ذَٰلِكَ')&&x.num==='\u06DD٢','at 0:04.45 the next ayah');
+ x=await at(4.45);ok(x.on&&x.tx.startsWith('ذَٰلِكَ')&&x.num==='٢','at 0:04.45 the next ayah');
  x=await at(12);ok(!x.on,'after the pause has lasted longer than the hold: no subtitle (nothing measured there)');
  x=await at(20.6);ok(x.on&&x.tx.startsWith('بِسۡمِ')&&x.numHidden,'the basmala before a surah: no number');
  x=await at(25);ok(x.on&&x.tx.endsWith('…')&&!x.tx.startsWith('…')&&x.numHidden,'a long ayah (2:255): the words recited, then "…"');
  x=await at(31);ok(x.on&&x.tx.startsWith('…')&&x.numHidden,'its next part starts with "…"');
- x=await at(40.5);ok(x.on&&x.tx.startsWith('بِسۡمِ')&&x.num==='\u06DD١','Al-Fatihah 1:1 (the build decides it from what follows): the basmala with number 1');
+ x=await at(40.5);ok(x.on&&x.tx.startsWith('بِسۡمِ')&&x.num==='١','Al-Fatihah 1:1 (the build decides it from what follows): the basmala with number 1');
  // smooth: two layers, one visible at a time
  ok(await p.evaluate(()=>$$('#subBar .sub.on').length===1),'one layer visible at a time (cross-fade, no blank)');
  // position: above the menu bar on a tabbed screen, at the bottom elsewhere, never over the menu bar
