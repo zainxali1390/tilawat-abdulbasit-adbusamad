@@ -41,4 +41,39 @@ ok(d.level === 'none' && d.reasons.some(r => r.k === 'voiceUnlike'), 'no match: 
 d = V.decide([C('A', 1, 0.2, false)], [], {voice: {verdict: 'no-objection'}});
 ok(d.level === 'none' && !d.reasons.some(r => r.k === 'voiceUnlike'), 'no match: no voice note otherwise');
 ok(V.describe({k: 'agree', inl: 9, span: 15, mel: 90}).includes('9 matching points') && V.describe({k: 'voiceUnlike'}).includes('another reciter'), 'reasons have English text');
+/* the verse route (Dec 2026): melody + the exact verses, no sound points */
+{const R = V.RULES, ts = {start: 440, end: 470, clipA: 0, clipB: 27, src: 'melody'};
+const VR = (code, mel, o = {}) => Object.assign(C(code, 0, mel, false, 'agree', ts), {vexact: true}, o);
+d = V.decide([VR('A', R.verseMel + 0.04), C('B', 4, R.verseMel + 0.04 - R.verseMargin - 0.05, false)], []);
+ok(d.level === 'possible' && d.top.code === 'A' && d.reasons.some(r => r.k === 'verseExact'), 'verse route: strong melody where the heard ayat are recited, no sound points, no rival near: possible');
+d = V.decide([VR('A', R.verseMel + 0.04, {verse: 'none'})], []);
+ok(d.level === 'possible', 'verse route: the measured ayah times decide; the verse map having no sure window there is no veto');
+d = V.decide([VR('A', R.verseMel + 0.04, {vexact: false})], []);
+ok(d.level === 'none', 'verse route: the verses only roughly agree (not at that exact place): not shown');
+d = V.decide([VR('A', R.verseMel + 0.04), VR('B', R.verseMel + 0.04 - R.verseMargin + 0.03)], []);
+ok(d.level === 'none', 'verse route: another recording of the same ayat comes within ' + R.verseMargin + ': not shown');
+d = V.decide([VR('A', R.verseMel + 0.04), C('B', 4, R.verseMel + 0.04 - R.verseMargin + 0.03, false)], []);
+ok(d.level === 'possible' && d.top.code === 'A', 'verse route: a chance line elsewhere (not those ayat) only needs to be ' + R.verseMarginAny + ' lower (a phone\'s decode of a user clip: 0.815 against 0.669)');
+d = V.decide([VR('A', R.verseMel + 0.04), C('B', 4, R.verseMel + 0.04 - R.verseMarginAny + 0.02, false)], []);
+ok(d.level === 'none', 'verse route: any other line within ' + R.verseMarginAny + ' (a melody that fits anywhere): not shown');
+d = V.decide([VR('A', R.verseMel - 0.02)], []);
+ok(d.level === 'none', 'verse route: melody below the threshold: not shown');
+d = V.decide([VR('A', R.verseMel + 0.1, {ts: {start: 440, end: 448, clipA: 0, clipB: R.verseSpan - 1}})], []);
+ok(d.level === 'none', 'verse route: the match covers less than ' + R.verseSpan + ' s of the clip: not shown');
+d = V.decide([VR('A', R.verseMel + 0.1, {verse: 'contradict'})], []);
+ok(d.level === 'none', 'verse route: never when the verses contradict');
+d = V.decide([VR('A', R.verseMel + 0.1), C('B', 9, 0.9, true)], []);
+ok(d.level === 'confirmed' && d.top.code === 'B', 'verse route: never overrides a recording the sound confirms');}
+/* a clear echo: short lines need 10 points (Dec 2026) */
+{const R = V.RULES, sh = Object.assign(C('A', 7, 0.86, true), {ts: {start: 64.8, end: 71, clipA: 3.1, clipB: 9.3}});
+d = V.decide([sh], [], {echo: 0.17});
+ok(d.level === 'none', 'echo: 7 agreeing points over 6 s are not enough (a wrong confirmed card in the hard set)');
+d = V.decide([sh], []);
+ok(d.level === 'confirmed', 'no echo: the same short line still confirms (short clips, partial copies)');
+d = V.decide([Object.assign(C('A', 11, 0.86, true), {ts: sh.ts})], [], {echo: 0.17});
+ok(d.level === 'confirmed', 'echo: a short line with ' + R.echoInl + '+ points still confirms');
+d = V.decide([C('A', 7, 0.86, true)], [], {echo: 0.17});
+ok(d.level === 'confirmed', 'echo: a line over most of the clip is unaffected');
+d = V.decide([sh], [{code: 'A', level: 'confirmed', start: 64.8}], {echo: 0.17});
+ok(d.level === 'confirmed', 'echo: the sound search\'s own confirmation is kept');}
 console.log(fails ? fails + ' FAILED' : 'all passed'); process.exit(fails ? 1 : 0);

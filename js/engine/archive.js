@@ -53,6 +53,9 @@ A.melodyAround=async function(code,t0,t1){
   else{w.m.set(u.subarray(0,n),0);w.full=true}
   return w.m;
 };
-A.verses=su=>getJSON("vi/"+String(su).padStart(3,"0")+".json").catch(()=>null);
+/* the verse index is rebuilt whenever the verse map or the subtitle timings change (tools/engine/build_vi.mjs); its build
+   date names the files, so a phone never mixes an old copy of one surah with a new one of another */
+A.viManifest=()=>getJSON("vi/manifest.json").catch(()=>null);
+A.verses=async su=>{const m=await A.viManifest();return getJSON("vi/"+String(su).padStart(3,"0")+".json"+(m&&m.build?"?b="+m.build:"")).catch(()=>null)};
 A.clear=()=>{cache.clear();shardCache.clear();win.clear()};
 })(typeof window!=="undefined"?window:globalThis);

@@ -57,6 +57,27 @@ E.run=async function(o){
   for(const s of sus)vis[s]=await G.ARCHIVE.verses(s);
   const verse=G.CAND.verses(o.places||[],s=>vis[s],2).filter(x=>!ex.has(x.code));
   const short=G.CAND.fuse({lm,verse,mel:G.CAND.melody(mel)},{K:o.K||30});
+  /* every recording where the heard ayat are recited is checked, not only those the fusion kept (Dec 2026: a popular
+     passage is in 30-50 recordings, and the right one, found by neither sound nor melody hashes in a sped-up, pitch-raised
+     clip, came 12th of them and fell outside the 30). Each costs one small melody download and alignment */
+  const vOf=new Map(verse.map(v=>[v.code,v]));
+  /* (not when the sound search already confirmed most of the clip: skipMel) */
+  if(!skipMel)for(const v of verse.slice(0,60))if(!short.some(s=>s.code===v.code))short.push({code:v.code,t:v.t,src:{verse:verse.indexOf(v)},extra:true});
+  /* the verse check of the verse route: one of the heard ayat starts (per the verse index, js/engine/archive.js: the
+     measured ayah times) within 45 s of the place matched in this recording. It decides on its own: the verse map's
+     check (MATCH.verseCheck) trusts only the 30 s windows the speech model was sure of, and missed right places that
+     the ayah times hold (social-media set: 2 of 2); a contradiction by the verse map still rules the place out */
+  const heard=(o.places||[]).filter(p=>p&&p.su);
+  const vExact=(code,start)=>{if(start==null)return false;
+    for(const p of heard)for(const [su,a,b] of (p.su2&&p.su2!==p.su?[[p.su,p.ay,p.ay+3],[p.su2,Math.max(1,p.ay2-3),p.ay2]]:[[p.su,p.ay,p.ay2||p.ay]])){
+      const V=vis[su];if(!V)continue;const ri=V.recs.indexOf(code);if(ri<0)continue;
+      for(let ay=a-1;ay<=b+1;ay++)for(const [r,t,lv] of (V.a[ay]||[]))if(r===ri&&lv===2&&Math.abs(t-start)<=45)return true}
+    return false};
+  /* speed: the melody windows of the verse route download together first, 12 at a time (on a phone each is a network
+     round trip, and there can be dozens); the loop below then finds them ready. Only the downloads move earlier */
+  if(!skipMel){const jobs=short.filter(s=>vOf.has(s.code)).flatMap(s=>{const v=vOf.get(s.code);return (v.ts&&v.ts.length?v.ts:[v.t]).slice(0,4).map(t=>[s.code,t])});
+    let ji=0;const work=async()=>{while(ji<jobs.length){const [c,t]=jobs[ji++];try{await G.ARCHIVE.melodyAround(c,t-W,t+W)}catch(e){}}};
+    await Promise.all(Array.from({length:Math.min(12,jobs.length)},work))}
   /* every line in every shortlisted recording */
   step("checking",0.5);
   const recOf=new Map(man.recs.map((r,i)=>[r[0],i])),lines=[];
@@ -71,13 +92,20 @@ E.run=async function(o){
     const vm=await vmOf(s.code),recDur=man.recs[rec][1];
     /* a recording found by melody or verses alone (no landmark line): its melody alignment over the whole clip */
     if(!found.length&&ref&&s.t!=null){const a=G.MELODY.alignNear(q,ref,s.t);if(a.score>0)found=[{inliers:0,n:0,k:null,b:null,lo:null,hi:null,_mel:a}]}
+    /* the verse route: the melody at each place where the heard ayat start in this recording (the best of them), as a line
+       of its own, even when sound points put the recording elsewhere */
+    const vc0=vOf.get(s.code);
+    if(vc0&&!skipMel){let best={score:0};
+      for(const vt of (vc0.ts&&vc0.ts.length?vc0.ts:[vc0.t]).slice(0,4)){const r2=await G.ARCHIVE.melodyAround(s.code,vt-W,vt+W);if(!r2)continue;ref=r2;
+        const a=G.MELODY.alignNear(q,r2,vt);if(a.score>best.score)best=a}
+      if(best.score>0&&!found.some(L=>L._mel&&Math.abs(L._mel.at-best.at)<1))found.push({inliers:0,n:0,k:null,b:null,lo:null,hi:null,_mel:best,_verse:true})}
     /* the whole-clip evidence too (Step 10: the best search's line, the melody over the whole clip), so the parts are
        never weaker than the single answer: a pitch-shifted clip's hits can be clearer in one search than in all together */
     {const B=B0;
       if(B.inliers>=3&&ref){let M={score:0};for(const h of [...new Set([B.b,s.t].filter(x=>x!=null).map(x=>Math.round(x)))]){const a=G.MELODY.alignNear(q,ref,h);if(a.score>M.score)M=a}
         M=guided(B,M,q,0,ref);
         const ag=G.MATCH.agree(B,M),ts=G.MATCH.timestamp(B,M,ing,recDur,{q,ref});
-        if(ts)lines.push({code:s.code,line:B,lm:{inl:B.inliers,span:+(B.span||0).toFixed(1),k:B.k,b:B.b},mel:{score:M.score||0,k:M.k||null,at:M.score>0?M.at:null,shift:M.shift},agree:ag,verse:G.MATCH.verseCheck(vm,ts.start,ts.end,o.places||[]),ts})}}
+        if(ts){lines.push({code:s.code,line:B,lm:{inl:B.inliers,span:+(B.span||0).toFixed(1),k:B.k,b:B.b},mel:{score:M.score||0,k:M.k||null,at:M.score>0?M.at:null,shift:M.shift},agree:ag,verse:G.MATCH.verseCheck(vm,ts.start,ts.end,o.places||[]),ts});const l=lines[lines.length-1];l.vexact=l.verse!=="contradict"&&vExact(s.code,ts.start)}}}
     for(const L of found){
       let M={score:0};
       if(L._mel)M=L._mel;
@@ -86,14 +114,14 @@ E.run=async function(o){
         M=guided(L,M,sub,sa,ref)}
       const ag=G.MATCH.agree(L,M),ts=G.MATCH.timestamp(L,M,ing,recDur,{q,ref});
       const vc=ts?G.MATCH.verseCheck(vm,ts.start,ts.end,o.places||[]):"none";
-      lines.push({code:s.code,line:L,lm:{inl:L.inliers,span:+(L.span||0).toFixed(1),k:L.k,b:L.b},mel:{score:M.score||0,k:M.k||null,at:M.score>0?M.at:null,shift:M.shift},agree:ag,verse:vc,ts});
+      lines.push({code:s.code,line:L,lm:{inl:L.inliers,span:+(L.span||0).toFixed(1),k:L.k,b:L.b},mel:{score:M.score||0,k:M.k||null,at:M.score>0?M.at:null,shift:M.shift},agree:ag,verse:vc,vexact:!!(ts&&vc!=="contradict"&&vExact(s.code,ts.start)),ts});
     }
   }
   /* the parts, each with its own level */
   const parts=G.MATCH.parts(lines).map(p=>{
     const over=lines.filter(l=>l.ts&&Math.min(l.ts.clipB,p.ts.clipB)-Math.max(l.ts.clipA,p.ts.clipA)>0.5*(p.ts.clipB-p.ts.clipA));
     const fin=(o.finder||[]).filter(f=>{if(f.clipA==null)return false;const ov=Math.min(f.clipB,p.ts.clipB)-Math.max(f.clipA,p.ts.clipA);return ov>0.5*(p.ts.clipB-p.ts.clipA)&&ov>0.5*(f.clipB-f.clipA)});
-    const d=G.VERIFY.decide(over,fin);
+    const d=G.VERIFY.decide(over,fin,{echo:o.echo||0});
     /* the time (VERIFY.decide's rule): the part's own line when its sound and melody agree; when the answer rests on the
        sound search's confirmation instead (decide returns the finder's own place, src "finder"), that place and its clip
        stretch, not a weaker line of the same recording elsewhere (Dec 2026: a chipmunk clip got the right recording at
@@ -106,7 +134,7 @@ E.run=async function(o){
   });
   step("done",1);
   /* every line compared, for measurement (tools/engine/eval/run_finder.js); not shown */
-  const lineLog=lines.map(l=>({code:l.code,inl:l.lm.inl,mel:+(l.mel.score||0).toFixed(3),k:l.mel.k,shift:l.mel.shift,agree:!!l.agree,verse:l.verse,start:l.ts?+l.ts.start.toFixed(2):null,clipA:l.ts?l.ts.clipA:null,clipB:l.ts?l.ts.clipB:null}));
+  const lineLog=lines.map(l=>({code:l.code,inl:l.lm.inl,mel:+(l.mel.score||0).toFixed(3),k:l.mel.k,shift:l.mel.shift,agree:!!l.agree,verse:l.verse,vexact:!!l.vexact,vr:!!l.line._verse,start:l.ts?+l.ts.start.toFixed(2):null,clipA:l.ts?l.ts.clipA:null,clipB:l.ts?l.ts.clipB:null}));
   return {parts,pcm:ing.pcm,dur:ing.dur,skippedMelody:skipMel,lineLog,short:short.map(s=>({code:s.code,t:s.t,src:s.src}))};
 };
 })(typeof window!=="undefined"?window:globalThis);

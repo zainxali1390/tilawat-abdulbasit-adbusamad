@@ -67,16 +67,17 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
-        with: {ref: '${{ github.ref_name }}', fetch-depth: 1, sparse-checkout: "tools\njs\ndata\nat"}
+        with: {ref: '${{ github.ref_name }}', fetch-depth: 1, sparse-checkout: "tools\njs\ndata\nat\nvm\nvi"}
       - run: pip install -q numpy
       - if: ${{ needs.list.outputs.n != '0' }}
         uses: actions/download-artifact@v4
         with: {pattern: 'sub-part-*', path: parts, merge-multiple: true}
       - run: |
           python3 tools/subs/build.py merge --parts parts
+          node tools/engine/build_vi.mjs   # the verse index the finder searches by (vi/), from these timings
           git config user.name "subtitles bot"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add -A at
+          git add -A at vi
           git commit -q -m "Ayah subtitles: timings for the recordings" || { echo "no change"; exit 0; }
           for i in 1 2 3 4 5; do git pull -q --rebase origin "${{ github.ref_name }}" && git push -q origin "HEAD:${{ github.ref_name }}" && exit 0; sleep $((i*10)); done
           exit 1

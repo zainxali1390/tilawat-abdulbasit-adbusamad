@@ -1,6 +1,7 @@
 // Baseline / regression runner: every clip of cases.json through the app's real "Find a recitation" (js/finder.js as it is),
 // twice: with the original in the library, and with the original and its copies hidden (anything confirmed then is false).
 //   node run_finder.js SETDIR OUT.jsonl        env PART, OF (shard), HIDE=0 to skip the hidden runs, HIDE=only for only them
+//   NPM=node_modules dir: serve the speech model runtime (cdn.jsdelivr.net) locally; PLACE=19:11 replaces what it heard
 const {chromium}=require('playwright');const fs=require('fs');const path=require('path');
 const DIR=process.argv[2],OUT=process.argv[3],PART=+(process.env.PART||0),OF=+(process.env.OF||1);
 const cases=JSON.parse(fs.readFileSync(path.join(DIR,'cases.json'))).filter((c,i)=>i%OF===PART);
@@ -14,6 +15,10 @@ const cases=JSON.parse(fs.readFileSync(path.join(DIR,'cases.json'))).filter((c,i
  /* OLD=dir: serve js/finder.js and js/fp.js from an earlier version (for before/after measurements) */
  if(process.env.OLD)for(const f of ['finder.js','fp.js'])if(fs.existsSync(path.join(process.env.OLD,f)))
    await ctx.route(new RegExp('/js/'+f.replace('.','\\.')+'(\\?|$)'),r=>r.fulfill({body:fs.readFileSync(path.join(process.env.OLD,f)),contentType:'text/javascript'}));
+ /* OLDTREE=dir: any file of the app that exists under dir at the same path (js/engine/*.js, vi/…) is served from there */
+ if(process.env.OLDTREE)await ctx.route(u=>u.hostname==='localhost'&&fs.existsSync(path.join(process.env.OLDTREE,decodeURIComponent(u.pathname)))&&!u.pathname.endsWith('/'),
+   r=>{const f=path.join(process.env.OLDTREE,decodeURIComponent(new URL(r.request().url()).pathname));
+     r.fulfill({body:fs.readFileSync(f),contentType:f.endsWith('.js')?'text/javascript':f.endsWith('.json')?'application/json':'application/octet-stream'})});
  /* LAT=ms: the index parts (fp/ mh/ mf/ vm/) are served from disk after that delay, as a phone on a mobile network gets
     them from an HTTP/2 server (each request waits one round trip; many can be in flight at once) */
  if(process.env.LAT){const ROOT=path.resolve(__dirname,'../../..'),lat=+process.env.LAT;
@@ -21,9 +26,15 @@ const cases=JSON.parse(fs.readFileSync(path.join(DIR,'cases.json'))).filter((c,i
      await new Promise(z=>setTimeout(z,lat*(0.7+0.6*Math.random())));
      if(!fs.existsSync(f))return r.fulfill({status:404,body:''});
      r.fulfill({body:fs.readFileSync(f),contentType:f.endsWith('.json')?'application/json':'application/octet-stream'})})}
+ /* NPM=DIR (a node_modules folder): packages the app loads from cdn.jsdelivr.net (the speech model's runtime) are served
+    from it, where that site cannot be reached; the versions must be the ones the app names (js/ayah.js) */
+ if(process.env.NPM)await ctx.route(/cdn\.jsdelivr\.net\/npm\//,async r=>{const u=new URL(r.request().url()),m=u.pathname.match(/^\/npm\/((?:@[^/]+\/)?[^@/]+)@([^/]+)\/(.*)$/);
+   const f=m&&path.join(process.env.NPM,m[1],m[3]);
+   if(!f||!fs.existsSync(f))return r.fulfill({status:404,body:''});
+   r.fulfill({body:fs.readFileSync(f),contentType:/\.m?js$/.test(f)?'text/javascript':f.endsWith('.wasm')?'application/wasm':'application/octet-stream',headers:{'access-control-allow-origin':'*'}})});
  const p=await ctx.newPage();const errs=[];p.on('pageerror',e=>errs.push(e.message));
  await p.goto('http://localhost:8765/');await p.evaluate(()=>{S.lang='en';save()});
- await p.goto('http://localhost:8765/#finder');await p.waitForTimeout(1500);
+ await p.goto('http://localhost:8765/#finder');if(process.env.PLACE)await p.evaluate(x=>{window.__place=x},process.env.PLACE);await p.waitForTimeout(1500);
  const man=await p.evaluate(async()=>(await finderManifest()).recs.map(r=>r[0]));
  fs.writeFileSync(OUT,'');
  for(const c of cases)for(const hide of (process.env.HIDE==='0'?[false]:process.env.HIDE==='only'?[true]:[false,true])){
@@ -42,7 +53,11 @@ const cases=JSON.parse(fs.readFileSync(path.join(DIR,'cases.json'))).filter((c,i
          try{window.__cands.push({mode:a[3],f:a[2],blocks:r.blocks.map(b=>({t0:+(b.t0*SEC_PER_FRAME).toFixed(1),c:b.c.map(c=>[r.man.recs[c.rec][0],c.s,c.sp,+(c.off*SEC_PER_FRAME).toFixed(1)])}))})}catch(e){}
          return r};
        /* the engine's every compared line (js/engine/pipeline.js lineLog) and its shortlist */
-       const er=ENGINE.run;ENGINE.run=async(...a)=>{const r=await er(...a);try{window.__eng={lines:r.lineLog,short:r.short,skipped:r.skippedMelody}}catch(e){}return r};
+       const er=ENGINE.run;ENGINE.run=async(...a)=>{const r=await er(...a);try{window.__eng={lines:r.lineLog,short:r.short,skipped:r.skippedMelody,fin:(a[0].finder||[]).map(f=>({code:f.code,level:f.level,clipA:f.clipA,clipB:f.clipB}))}}catch(e){}return r};
+       /* PLACE=su:ay[-ay2] (testing): what the speech model heard is replaced by that passage, as another phone's model
+          might hear it (the app's own text matching is skipped) */
+       if(window.__place){const ar=ayahRecognise;ayahRecognise=async(...a)=>{const v=await ar(...a);const [su,r]=window.__place.split(':'),[x,y]=r.split('-').map(Number);
+         return (v||[]).map(w=>({...(w||{}),place:{surah:+su,ayah:x,surah2:+su,ayah2:y||x,level:'confirmed'}}))}}
        window.__wrapped=true}window.__eng=null});
    await p.setInputFiles('#fFile',path.join(DIR,c.file));
    await p.waitForFunction(()=>window.__started||FINDER.busy,null,{timeout:30000});

@@ -743,8 +743,9 @@ async function finderRun(blob){
     finderStatus(t("fReading"));
     const man=await finderManifest();
     /* results are remembered per index build ("p4": none remembered by earlier versions is reused, some of which
-       were wrong because index parts of two builds were mixed) */
-    const vmm=await vmManifest(),key=await finderKey(blob),ck=key&&key+":"+FINDER.build+":"+((vmm&&vmm.built)||"")+":"+(useVerses?1:0)+":p11";
+       were wrong because index parts of two builds were mixed; "p12": the verse route, so a clip answered "no match" before is
+       searched again) */
+    const vmm=await vmManifest(),key=await finderKey(blob),ck=key&&key+":"+FINDER.build+":"+((vmm&&vmm.built)||"")+":"+(useVerses?1:0)+":p12";
     const hit=ck&&finderCacheGet(ck);
     if(hit){FINDER.vmFound=hit.vmFound||[];finderStatus();finderRender(finderUnpack(hit.list),hit.notes||[],hit.verses,hit.searched);return}
     if(blob.size>400e6)toast(t("fBigFile"));
@@ -887,7 +888,7 @@ async function finderRun(blob){
     if(typeof ENGINE!=="undefined"&&ENGINE.run&&S.fEngine!==false){
       try{
         const places=(verses||[]).map(v=>v&&v.place).filter(Boolean).map(p=>({su:p.surah,ay:p.ayah,su2:p.surah2,ay2:p.ayah2,level:p.level}));
-        const eng=await ENGINE.run({blob,searches,places,man,secPerFrame:SEC_PER_FRAME,vmOf,exclude:FINDER.exclude?[...FINDER.exclude].map(i=>man.recs[i]&&man.recs[i][0]).filter(Boolean):[],
+        const eng=await ENGINE.run({blob,searches,places,man,echo:TM.echo||0,secPerFrame:SEC_PER_FRAME,vmOf,exclude:FINDER.exclude?[...FINDER.exclude].map(i=>man.recs[i]&&man.recs[i][0]).filter(Boolean):[],
           finder:list.map(r=>({code:r.code,level:r.level,start:r.start,end:r.end,clipA:r.clipA,clipB:r.clipB})),
           onStep:(k,f)=>finderStatus(t("fChecking"),"",f)});
         engPcm=eng.pcm;

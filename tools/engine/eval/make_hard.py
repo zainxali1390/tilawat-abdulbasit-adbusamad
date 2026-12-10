@@ -65,6 +65,13 @@ V = {
     'phone': (PHONE, {'noise': 15, 'noise_after': True, 'codec': ['-c:a', 'libopus', '-b:a', '12k', '-ar', '16000']}),
     'music5': (None, {'music': 5}),
     'music0': (None, {'music': 0}),
+    # short videos as shared on social media (Dec 2026, a user's clip of a 1953 record): sped up about 10 % with the
+    # voice raised about 1 semitone (not a plain speed-up, which would raise it 1.65), the top cut off near 2.4 kHz,
+    # squeezed by a compressor and saved as AAC; one slowed down and lowered with a music bed; one raised more
+    'social_pt': ('rubberband=tempo=1.1:pitch=%.6f,lowpass=f=2400,acompressor=threshold=-20dB:ratio=4:attack=5:release=100,volume=4dB' % 2 ** (1.1 / 12),
+                  {'k': 1.1, 'codec': ['-c:a', 'aac', '-b:a', '64k'], 'ext': '.m4a'}),
+    'social_slow_music': ('rubberband=tempo=0.92:pitch=%.6f,lowpass=f=3000' % 2 ** (-1.5 / 12), {'k': 0.92, 'music': 8}),
+    'social_pt2': ('rubberband=tempo=1.15:pitch=%.6f,lowpass=f=2600' % 2 ** (2.5 / 12), {'k': 1.15, 'codec': ['-c:a', 'aac', '-b:a', '48k'], 'ext': '.m4a'}),
 }
 if ONLY:
     V = {k: v for k, v in V.items() if k in ONLY.split(',')}
@@ -88,7 +95,7 @@ for ri, r in enumerate(recs):
         for name, (chain, ex) in V.items():
             k = ex.get('k', 1)
             D = ex.get('dur', 20)
-            ext = '.ogg' if 'libopus' in ex.get('codec', []) else '.mp3'
+            ext = ex.get('ext') or ('.ogg' if 'libopus' in ex.get('codec', []) else '.mp3')
             out = 'h%02d%s-%s%s' % (ri, chr(97 + j) if PER > 1 else '', name, ext)
             a = ['-i', base]
             fc = '[0:a]atrim=0:%.3f,asetpts=N/SR/TB' % (D * k) + (',' + chain if chain else '') + '[v]'

@@ -37,7 +37,10 @@ C.verses=function(places,getSurah,R){
       for(let ay=a-R;ay<=b+R;ay++){
         const list=V.a[ay];if(!list)continue;const d=Math.max(0,a-ay,ay-b);
         for(const [ri,t,lv] of list){const code=V.recs[ri],k=d*3-lv-(p.level==="confirmed"?0:0),o=best.get(code);
-          if(!o||k<o.k)best.set(code,{code,t,k,d,lv,su,ay})}
+          if(!o||k<o.k)best.set(code,{code,t,k,d,lv,su,ay,ts:o?o.ts:[]});
+          /* every time the heard ayat start in this recording (an ayah can be recited twice; the subtitle timings place
+             each start to 0.1 s), so the melody can be checked at each of them */
+          if(d===0){const b2=best.get(code);if(!b2.ts.some(x=>Math.abs(x-t)<10))b2.ts.push(t)}}
       }
     }
   }

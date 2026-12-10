@@ -54,4 +54,9 @@ const idx = M.hashIndex(recs), clip = Float32Array.from({length: 330}, (_, i) =>
 const r = M.hashVote(clip, h => idx.get(h));
 ok(r.list[0] && r.list[0].rec === 1 && Math.abs(r.list[0].t - 10) < 1 && Math.abs(r.list[0].k - 1 / 1.1) < 0.05, 'hashVote: right recording, place and tempo ' + JSON.stringify(r.list[0]));
 ok(M.hashVote(new Float32Array(300).fill(NaN), h => idx.get(h)).list.length === 0, 'hashVote: no voice, no candidates');
+{/* every start of the heard ayat in a recording is kept (an ayah recited twice), not only the first */
+const V = {recs: ['X', 'Y'], a: {11: [[0, 440.9, 2], [0, 446, 2], [0, 462.2, 2], [0, 900, 2], [1, 120, 2]], 12: [[0, 478, 2]]}};
+const r = C.verses([{su: 19, ay: 11, su2: 19, ay2: 11, level: 'confirmed'}], () => V, 2), x = r.find(v => v.code === 'X');
+ok(x && x.ts.length === 3 && x.ts.includes(440.9) && !x.ts.includes(446) && x.ts.includes(462.2) && x.ts.includes(900), 'verses: every place the heard ayah starts is kept (starts under 10 s apart are one)');
+ok(r.find(v => v.code === 'Y').ts[0] === 120, 'verses: each recording has its own times');}
 console.log(fails ? fails + ' FAILED' : 'all passed'); process.exit(fails ? 1 : 0);

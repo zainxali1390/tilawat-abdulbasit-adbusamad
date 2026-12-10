@@ -7,7 +7,7 @@
    hidden): "confirmed" gave no false match in the hidden runs; "high" stays at or above 98 % precision. Pure function. */
 (function(G){
 const V=G.VERIFY||(G.VERIFY={});
-V.RULES={confirmInl:6,highInl:4,highMel:0.8,possibleMel:0.8,possibleSpan:10,copyInl:6};
+V.RULES={confirmInl:6,highInl:4,highMel:0.8,possibleMel:0.8,possibleSpan:10,copyInl:6,verseMel:0.78,verseSpan:10,verseMargin:0.15,verseMarginAny:0.08,echoMin:0.06,echoSpan:8,echoInl:10};
 const spanOf=x=>x.ts&&x.ts.clipB!=null&&x.ts.clipA!=null?x.ts.clipB-x.ts.clipA:Infinity;
 const strength=x=>[x.agree?1:0,x.lm.inl,x.mel.score];
 const cmp=(a,b)=>{const A=strength(a),B=strength(b);for(let i=0;i<3;i++)if(A[i]!==B[i])return B[i]-A[i];return 0};
@@ -17,7 +17,12 @@ const cmp=(a,b)=>{const A=strength(a),B=strength(b);for(let i=0;i<3;i++)if(A[i]!
 V.decide=function(list,finder,opt){
   opt=opt||{};const R=Object.assign({},V.RULES,opt.rules||{});
   const fin=new Map((finder||[]).map(f=>[f.code,f.level]));
-  const L=(list||[]).slice().sort(cmp);
+  /* a clip with a clear echo (opt.echo: FPRINT.echoScore, js/finder.js; plain sound about 0.025): the echo repeats the
+     sound, so chance sound points pile up; a line covering less than 8 s of the clip then needs 10 points to count at all
+     (Dec 2026, hard-edit set, original hidden: 7 points over 6 s with melody 0.86 confirmed a recording of another surah;
+     of the 53 cards from echo clips in saved runs it was the only one under 8 s). The sound search's own confirmation is
+     kept */
+  const L=(list||[]).filter(x=>!(opt.echo>=R.echoMin&&spanOf(x)<R.echoSpan&&x.lm.inl<R.echoInl&&fin.get(x.code)!=="confirmed")).sort(cmp);
   if(!L.length)return {level:"none",reasons:opt.voice&&opt.voice.verdict==="unlike"?[{k:"noEvidence"},{k:"voiceUnlike"}]:[{k:"noEvidence"}],top:null,copies:[]};
   /* the finder's own confirmed result comes first when the engine's evidence does not clearly prefer another recording */
   let top=L[0];
@@ -48,6 +53,19 @@ V.decide=function(list,finder,opt){
      with twice the hours to match against, the hidden runs gave 2 wrong "possible" cards of 8.2 and 9.0 s on this route;
      no right card of this route in any saved run covered less than 10 s (docs/RECOGNITION-KHATMAS.md) */
   else if(fl==="possible"||(top.mel.score>=R.possibleMel&&top.lm.inl>=3&&(top.agree||spanOf(top)>=R.possibleSpan))||(strong&&contra))level="possible";
+  /* the verse route (Dec 2026): no sound points are needed when the speech model heard the ayat, the recording recites
+     exactly those ayat at the matched place (its measured ayah times, vexact), the melody matches strongly over most of
+     the clip, and no other recording comes near it. Built for clips whose sound was changed too much for sound points
+     (sped up and raised together, cut to 2 kHz, compressed): the melody and the words survive such edits. Thresholds
+     measured on the real-world, hard-edit and social-media sets with the original hidden (docs/RECOGNITION-VERSES.md) */
+  let vRoute=null;
+  if(level==="none"&&!fc){
+    const vr=L.filter(x=>x.vexact&&x.verse!=="contradict"&&x.mel.score>=R.verseMel&&spanOf(x)>=R.verseSpan).sort((a,b)=>b.mel.score-a.mel.score)[0];
+    /* the margin: 0.15 over every other recording that recites the heard ayat there (the real rivals, as calibrated);
+       0.08 over any other line (a melody that fits anywhere says little) */
+    if(vr){const others=L.filter(x=>x.code!==vr.code&&!copySet.has(x.code)),best=f=>others.filter(f).reduce((m,x)=>Math.max(m,x.mel.score),0);
+      if(vr.mel.score-best(x=>x.vexact&&x.verse!=="contradict")>=R.verseMargin&&vr.mel.score-best(()=>true)>=R.verseMarginAny){vRoute=vr;top=vr;level="possible";reasons.length=0;
+        reasons.push({k:"melody",mel:Math.round(vr.mel.score*100)},{k:"verseExact"})}}}
   if(level==="none"){reasons.length=0;reasons.push({k:"noEvidence"});
     /* the voice check (js/engine/voice.js, Step 7) is only ever a reason here: "unlike" = the voice does not resemble
        Abdul Basit's recordings (about 28 % of other reciters, 0.5-0.6 % of his own clips) */
@@ -69,6 +87,7 @@ V.describe=function(r){switch(r.k){
   case "finderConfirmed":return "confirmed by the sound search";
   case "finderPossible":return "found by the sound search";
   case "verseAgree":return "the verses heard match the recording at that point";
+  case "verseExact":return "the verses heard are recited at exactly that point of the recording";
   case "verseContradict":return "the verses heard do not match the recording at that point";
   case "rival":return "another recording also matches";
   case "noEvidence":return "no recording in the archive has enough matching evidence";
