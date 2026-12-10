@@ -7,13 +7,21 @@
    hidden): "confirmed" gave no false match in the hidden runs; "high" stays at or above 98 % precision. Pure function. */
 (function(G){
 const V=G.VERIFY||(G.VERIFY={});
-V.RULES={confirmInl:6,highInl:4,highMel:0.8,possibleMel:0.8,possibleSpan:10,copyInl:6,verseMel:0.78,verseSpan:10,verseMargin:0.15,verseMarginAny:0.08,echoMin:0.06,echoSpan:8,echoInl:10};
+V.RULES={confirmInl:6,highInl:4,highMel:0.8,possibleMel:0.8,possibleSpan:10,copyInl:6,verseMel:0.78,verseSpan:10,verseMargin:0.15,verseMarginAny:0.08,echoMin:0.06,echoSpan:8,echoInl:10,oddShift:3,oddK:0.04,oddFit:1.5};
 const spanOf=x=>x.ts&&x.ts.clipB!=null&&x.ts.clipA!=null?x.ts.clipB-x.ts.clipA:Infinity;
-const strength=x=>[x.agree?1:0,x.lm.inl,x.mel.score];
+/* an edit people don't make: the melody alignment puts the clip at a changed speed AND a changed pitch that don't belong
+   together (a clip sped up like a tape changes its pitch by 12·log2(k) semitones, x.mel.shift being the opposite sign;
+   apps change one of the two, or both a little). Dec 2026, new hard set: the only wrong "confirmed" card (a 4 s hall
+   reverb, k 0.79 with pitch -12.25 over 7 s) and the only wrong "possible" one (a nasheed bed, k 0.88 with pitch +8.25)
+   were such lines; of the 307 cards in the saved runs no right one decided by the engine's own evidence was */
+const oddEdit=(x,R)=>{const k=x.mel&&x.mel.k,s=(x.mel&&x.mel.shift)||0;return !!k&&Math.abs(s)>R.oddShift&&Math.abs(k-1)>R.oddK&&Math.abs(s+12*Math.log2(k))>R.oddFit};
+/* a line with an odd edit ranks after every agreeing line without one */
+const strength=x=>[x.agree&&!oddEdit(x,V.RULES)?1:0,x.lm.inl,x.mel.score];
 const cmp=(a,b)=>{const A=strength(a),B=strength(b);for(let i=0;i<3;i++)if(A[i]!==B[i])return B[i]-A[i];return 0};
 /* list: [{code, lm:{inl, span, k, b}, mel:{score, k, at, shift}, agree, verse, ts}] (run_exact.js / MATCH);
    finder: the app finder's results [{code, level}] ("confirmed" or "possible", today's rules, measured before);
    opt.rules: override thresholds (calibration). */
+V.oddEdit=oddEdit;
 V.decide=function(list,finder,opt){
   opt=opt||{};const R=Object.assign({},V.RULES,opt.rules||{});
   const fin=new Map((finder||[]).map(f=>[f.code,f.level]));
@@ -33,7 +41,7 @@ V.decide=function(list,finder,opt){
   const copySet=new Set(copies.map(c=>c.code));
   const rival=L.find(x=>x!==top&&!copySet.has(x.code))||null;
   /* reasons as codes with values (shown in the user's language by V.describe) */
-  const reasons=[],strong=top.agree&&top.lm.inl>=R.confirmInl,contra=top.verse==="contradict";
+  const odd=oddEdit(top,R),reasons=[],strong=top.agree&&top.lm.inl>=R.confirmInl&&!odd,contra=top.verse==="contradict";
   const fl=fin.get(top.code);
   if(top.agree)reasons.push({k:"agree",inl:top.lm.inl,span:top.lm.span,mel:Math.round(top.mel.score*100)});
   else{if(top.lm.inl>=3)reasons.push({k:"points",inl:top.lm.inl});if(top.mel.score>0)reasons.push({k:"melody",mel:Math.round(top.mel.score*100)})}
@@ -44,7 +52,7 @@ V.decide=function(list,finder,opt){
   if(!contra&&(strong||fl==="confirmed"))level="confirmed";
   /* "high" also needs melody >= 0.8 (Step 15, fresh test set: agreement with 3-5 points but melody 0.70-0.79 gave 4 right
      and 5 wrong recordings, copies settled; on both sets High went 87 right / 7 wrong -> 78 / 2; the rest stay Possible) */
-  else if(!contra&&top.agree&&top.mel.score>=R.highMel&&(top.lm.inl>=R.highInl||(top.lm.inl>=3&&top.verse==="agree")))level="high";
+  else if(!contra&&!odd&&top.agree&&top.mel.score>=R.highMel&&(top.lm.inl>=R.highInl||(top.lm.inl>=3&&top.verse==="agree")))level="high";
   /* "possible": measured per route (verify_eval.mjs). Agreement on only 3 points gave 1 right and 26 wrong in the hidden
      runs, so it is not enough on its own; the finder's own "possible" and a strong melody with landmark support are */
   /* the melody route without agreement also needs the match to cover at least 8 s of the clip (Dec 2026, hard-edit set with
@@ -52,7 +60,7 @@ V.decide=function(list,finder,opt){
      the right ones covered 10 s or more). Raised from 8 to 10 s when the 924 khatma tracks were added to the indexes:
      with twice the hours to match against, the hidden runs gave 2 wrong "possible" cards of 8.2 and 9.0 s on this route;
      no right card of this route in any saved run covered less than 10 s (docs/RECOGNITION-KHATMAS.md) */
-  else if(fl==="possible"||(top.mel.score>=R.possibleMel&&top.lm.inl>=3&&(top.agree||spanOf(top)>=R.possibleSpan))||(strong&&contra))level="possible";
+  else if(fl==="possible"||(!odd&&top.mel.score>=R.possibleMel&&top.lm.inl>=3&&(top.agree||spanOf(top)>=R.possibleSpan))||(strong&&contra))level="possible";
   /* the verse route (Dec 2026): no sound points are needed when the speech model heard the ayat, the recording recites
      exactly those ayat at the matched place (its measured ayah times, vexact), the melody matches strongly over most of
      the clip, and no other recording comes near it. Built for clips whose sound was changed too much for sound points
@@ -60,7 +68,7 @@ V.decide=function(list,finder,opt){
      measured on the real-world, hard-edit and social-media sets with the original hidden (docs/RECOGNITION-VERSES.md) */
   let vRoute=null;
   if(level==="none"&&!fc){
-    const vr=L.filter(x=>x.vexact&&x.verse!=="contradict"&&x.mel.score>=R.verseMel&&spanOf(x)>=R.verseSpan).sort((a,b)=>b.mel.score-a.mel.score)[0];
+    const vr=L.filter(x=>x.vexact&&x.verse!=="contradict"&&!oddEdit(x,R)&&x.mel.score>=R.verseMel&&spanOf(x)>=R.verseSpan).sort((a,b)=>b.mel.score-a.mel.score)[0];
     /* the margin: 0.15 over every other recording that recites the heard ayat there (the real rivals, as calibrated);
        0.08 over any other line (a melody that fits anywhere says little) */
     if(vr){const others=L.filter(x=>x.code!==vr.code&&!copySet.has(x.code)),best=f=>others.filter(f).reduce((m,x)=>Math.max(m,x.mel.score),0);

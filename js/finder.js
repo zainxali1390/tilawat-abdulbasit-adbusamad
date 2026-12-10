@@ -499,6 +499,7 @@ function finderCardHTML(r,i,n){
       </div>
       ${su?`<div class="facts fmorebtns">${vp?`<button data-fact="sameayah" data-fi="${i}">${ic("list")}${t("fSameAyah")}</button>`:""}<button data-fact="surahrecs" data-fi="${i}" data-su="${su}">${ic("list")}${t("fSurahRecs")}</button></div><div class="fmorebox" hidden></div>`:""}
       ${r.copies.length?`<div class="fcopies"><small>${t("fSame")}</small>${r.copies.map((c,j)=>finderRowHTML(c,i,j)).join("")}</div>`:""}
+      ${typeof learnRowHTML==="function"?learnRowHTML(r,i):""}
     </div>`;
 }
 /* no recording found by sound, but the verses were recognised: say so plainly, and list the library's other
@@ -751,7 +752,11 @@ async function finderRun(blob){
     if(blob.size>400e6)toast(t("fBigFile"));
     let dec;try{dec=await finderDecode(blob)}catch(e){finderStatus();$("#fResults").innerHTML=`<div class="card fres fnone"><p>${t(blob.size>150e6?"fTooLong":"fBad")}</p></div>`;return}
     if(dec.x.length<4*FPRINT.FP.sr){finderStatus();$("#fResults").innerHTML=`<div class="card fres fnone"><p>${t("fTooShort")}</p></div>`;return}
-    const dur=dec.x.length/FPRINT.FP.sr;mark("decode");
+    const dur=dec.x.length/FPRINT.FP.sr;mark("decode");FINDER.lastX={blob,x:dec.x};
+    /* the same audio as a clip marked ✓ on this phone (js/learn.js): its card again at once, at the level it had */
+    if(typeof learnLookup==="function"&&!FINDER.exclude&&S.fLearn!==false){
+      let lh=null;try{lh=await learnLookup(dec.x,dur,blob)}catch(e){}
+      if(lh&&lh.length){TM.learned=1;mark("total");FINDER.vmFound=[];finderStatus();finderRender(lh,[],null,0);return}}
     /* the finder server first: one upload, the search runs there with everything loaded; its answer is the app's own */
     const srvUrl=S.fServerUrl||FINDER_SERVER;
     if(srvUrl&&!window.__FINDER_SERVER_OFF&&S.fServer!==false&&navigator.onLine!==false){

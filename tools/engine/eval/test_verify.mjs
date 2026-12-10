@@ -76,4 +76,20 @@ d = V.decide([C('A', 7, 0.86, true)], [], {echo: 0.17});
 ok(d.level === 'confirmed', 'echo: a line over most of the clip is unaffected');
 d = V.decide([sh], [{code: 'A', level: 'confirmed', start: 64.8}], {echo: 0.17});
 ok(d.level === 'confirmed', 'echo: the sound search\'s own confirmation is kept');}
+/* an edit people don't make: speed and pitch changed in ways that don't belong together (Dec 2026, new hard set) */
+{const W = (code, inl, mel, agree, k, shift, span) => Object.assign(C(code, inl, mel, agree), {mel: {score: mel, k, shift}, ts: {start: 677, end: 677 + span, clipA: 0, clipB: span}});
+d = V.decide([W('A', 6, 0.775, true, 0.788, -12.25, 7)], []);
+ok(d.level === 'none', 'odd edit: 6 agreeing points at k 0.79 with pitch -12.25 (a hall clip\'s wrong confirmed card): not shown');
+d = V.decide([W('A', 8, 0.808, false, 0.882, 8.25, 12)], []);
+ok(d.level === 'none', 'odd edit: melody 0.81 at k 0.88 with pitch +8.25 (a nasheed clip\'s wrong possible card): not shown');
+d = V.decide([W('A', 12, 0.9, true, 1.3, -12 * Math.log2(1.3), 20)], []);
+ok(d.level === 'confirmed', 'sped up like a tape (k 1.3, pitch +4.5 together): still confirms');
+d = V.decide([W('A', 12, 0.9, true, 1.15, -2.5, 20)], []);
+ok(d.level === 'confirmed', 'social-media edit (k 1.15, pitch +2.5): still confirms');
+d = V.decide([W('A', 12, 0.9, true, 1.0, 8, 20)], []);
+ok(d.level === 'confirmed', 'pitch +8 alone: still confirms');
+d = V.decide([W('A', 6, 0.775, true, 0.788, -12.25, 7), W('B', 7, 0.85, true, 1.0, 0, 20)], []);
+ok(d.level === 'confirmed' && d.top.code === 'B', 'an agreeing line without an odd edit ranks first');
+d = V.decide([W('A', 6, 0.775, true, 0.788, -12.25, 7)], [{code: 'A', level: 'confirmed', start: 677}]);
+ok(d.level === 'confirmed', 'odd edit: the sound search\'s own confirmation is kept');}
 console.log(fails ? fails + ' FAILED' : 'all passed'); process.exit(fails ? 1 : 0);

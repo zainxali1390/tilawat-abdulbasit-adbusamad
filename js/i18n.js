@@ -53,3 +53,13 @@ Object.assign(I18N.ar,{subsCredit:"توقيتات الآيات مقيسة بنم
 Object.assign(I18N.fr,{subsCredit:"Temps des versets mesurés avec le modèle de caractères coraniques de mrmuminov sur Hugging Face (CC BY 4.0), basé sur le FastConformer arabe de NVIDIA."});
 Object.assign(I18N.de,{subsCredit:"Verszeiten gemessen mit dem koranischen Zeichenmodell von mrmuminov auf Hugging Face (CC BY 4.0), aufgebaut auf NVIDIAs arabischem FastConformer."});
 Object.assign(I18N.tr,{subsCredit:"Ayet zamanları, Hugging Face üzerindeki mrmuminov Kur'an harf modeliyle (CC BY 4.0) ölçüldü; NVIDIA'nın Arapça FastConformer modeline dayanır."});
+
+/* "Was this right?" under each result of Find a recitation (js/learn.js) */
+Object.assign(I18N.en,{lAsk:"Was this right?",lYes:"Yes",lNo:"No",lThanksOk:"Thank you. This phone will recognise this clip at once next time.",
+  lThanksBad:"Thank you. Noted for review; nothing was changed.",lRemembered:"You marked this match as right on this phone.",lForget:"Forget it",
+  lForgot:"Forgotten. The next search of this clip starts afresh.",lFail:"Couldn't save that on this phone.",
+  lShared:"Recognised from the same clip other people confirmed.",lShare:"Help improve the finder",lShareTx:"When you answer Yes or No, send the clip's sound points (numbers, never the audio) and the result, so the finder can learn for everyone. Off by default."});
+Object.assign(I18N.ar,{lAsk:"هل كانت النتيجة صحيحة؟",lYes:"نعم",lNo:"لا",lThanksOk:"شكرًا لك. سيتعرّف هذا الهاتف على المقطع فورًا في المرة القادمة.",
+  lThanksBad:"شكرًا لك. سُجّلت للمراجعة، ولم يُغيَّر شيء.",lRemembered:"أكّدتَ هذه النتيجة على هذا الهاتف.",lForget:"انسَها",
+  lForgot:"نُسيت. سيبدأ البحث القادم لهذا المقطع من جديد.",lFail:"تعذّر حفظ ذلك على هذا الهاتف.",
+  lShared:"عُرف من المقطع نفسه الذي أكّده آخرون.",lShare:"ساعد في تحسين أداة البحث",lShareTx:"عند إجابتك بنعم أو لا، تُرسَل بصمات صوت المقطع (أرقام، وليس الصوت نفسه) والنتيجة، ليتعلّم البحث للجميع. معطّل افتراضيًا."});

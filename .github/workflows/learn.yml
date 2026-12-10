@@ -1,0 +1,60 @@
+# The finder learns from what people confirmed (docs/RECOGNITION-LEARNING.md). Every night: the submissions the finder
+# server saved on the "learned" branch (learned/inbox/) are checked again against the main recording index
+# (tools/learn/verify.mjs); what passes is added to the finder's shared memory, fp/learned/all.json, on this branch.
+# The main index is never changed. Submissions marked ✗ go to learned/review.json for a person to read.
+name: Learn from confirmed clips
+on:
+  schedule: [{cron: '23 1 * * *'}]
+  workflow_dispatch:
+permissions:
+  contents: write
+concurrency:
+  group: learn
+  cancel-in-progress: false
+env:
+  SITE: https://zainxali1390.github.io/tilawat-abdulbasit-adbusamad/
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 1
+          sparse-checkout: |
+            tools/learn
+            tools/engine/eval/copy-groups.json
+            fp/learned
+          sparse-checkout-cone-mode: false
+      - uses: actions/setup-node@v4
+        with: {node-version: 22}
+      - id: b
+        run: |
+          if git ls-remote --exit-code origin refs/heads/learned >/dev/null; then echo "has=1" >> $GITHUB_OUTPUT; else echo "No submissions yet (no learned branch)."; echo "has=0" >> $GITHUB_OUTPUT; fi
+      - if: steps.b.outputs.has == '1'
+        uses: actions/checkout@v4
+        with:
+          ref: learned
+          path: lb
+          fetch-depth: 1
+          sparse-checkout: learned
+      - if: steps.b.outputs.has == '1'
+        run: |
+          D=$(date -u +%F)
+          mkdir -p lb/learned/inbox lb/learned/reports
+          # the index as the site serves it (its manifest and parts together, so they always belong to one build)
+          node tools/learn/verify.mjs --inbox lb/learned/inbox --index "${SITE}fp/" --out fp/learned/all.json \
+            --review lb/learned/review.json --pending lb/learned/pending.json --copies tools/engine/eval/copy-groups.json --date "$D" | tee lb/learned/reports/$D.txt
+          # processed submissions are kept, out of the inbox
+          if [ -n "$(ls -A lb/learned/inbox)" ]; then mkdir -p lb/learned/done/$D && cp -r lb/learned/inbox/. lb/learned/done/$D/ && rm -rf lb/learned/inbox/*; fi
+      - if: steps.b.outputs.has == '1'
+        run: |
+          git config --global user.name "learn bot"
+          git config --global user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          cd lb
+          git add -A learned
+          git commit -q -m "Nightly check of submissions" || true
+          for i in 1 2 3 4; do git pull -q --rebase origin learned && git push -q origin HEAD:learned && break; sleep $((i*10)); done
+          cd ..
+          git add fp/learned
+          git commit -q -m "Update the finder's shared memory (fp/learned)" || exit 0
+          for i in 1 2 3 4; do git pull -q --rebase origin "${GITHUB_REF_NAME}" && git push -q origin "HEAD:${GITHUB_REF_NAME}" && break; sleep $((i*10)); done
