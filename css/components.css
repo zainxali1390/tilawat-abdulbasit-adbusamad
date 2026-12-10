@@ -650,17 +650,17 @@ body.light .btn-gold{background:linear-gradient(180deg,color-mix(in srgb,var(--g
   box-shadow:0 10px 28px rgba(0,0,0,.42),inset 0 1px 0 color-mix(in srgb,var(--gold2) 14%,transparent);
   backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);
   opacity:0;pointer-events:none;transition:opacity .35s ease,transform .35s cubic-bezier(.2,.8,.2,1)}
-.subbar.on{opacity:1;transform:translate(-50%,0)}
+.subbar.on{opacity:1;transform:translate(-50%,0);pointer-events:auto;cursor:pointer}
+.subbar:focus-visible{outline:2px solid var(--gold);outline-offset:2px}
+.subbar:active{filter:brightness(1.12)}
 .nav.on~.subbar{bottom:calc(78px + var(--sb))}
 .suborn{flex:none;width:30px;height:22px;color:var(--gold);opacity:.9}
 .sublayers{flex:1;min-width:0;display:grid;align-items:center}
-.sub{grid-area:1/1;margin:0;text-align:center;direction:rtl;font-family:'Amiri Quran','Amiri',serif;font-size:23px;line-height:1.6;
+.sub{grid-area:1/1;margin:0;padding:0 7px;text-align:center;direction:rtl;font-family:'Amiri Quran','Amiri',serif;font-size:22px;line-height:1.95;
   color:var(--gold2);text-shadow:0 1px 10px color-mix(in srgb,var(--gold) 28%,transparent);
-  display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;
+  white-space:nowrap;overflow:visible;
   opacity:0;transition:opacity .3s ease}
 .sub.on{opacity:1}
-.sub.long{font-size:20px;line-height:1.65}
-.sub.xlong{font-size:18.5px}
 .subnum{display:inline-flex;align-items:center;justify-content:center;min-width:1.5em;height:1.5em;padding:0 .2em;margin:0 .15em;vertical-align:.1em;border:1px solid color-mix(in srgb,var(--gold) 70%,transparent);border-radius:999px;font-family:'Amiri',var(--ar);font-size:.62em;line-height:1;color:var(--gold);box-shadow:inset 0 0 0 2px color-mix(in srgb,var(--gold) 14%,transparent);white-space:nowrap}
 .subnum[hidden]{display:none}
 body.light .subbar{background:linear-gradient(180deg,color-mix(in srgb,var(--card) 94%,transparent),color-mix(in srgb,var(--bg2) 94%,transparent));
@@ -673,6 +673,6 @@ body.subs-on .screen:not(.has-nav) .body{padding-bottom:calc(96px + var(--sb))}
   .subbar,.nav.on~.subbar{bottom:calc(18px + var(--sb));left:calc(50% + var(--rail) / 2)}
   body.subs-on .has-nav .body{padding-bottom:110px}
 }
-@media (max-height:520px) and (orientation:landscape){.nav.on~.subbar{bottom:calc(52px + var(--sb))}.subbar{min-height:46px;padding:5px 10px}.sub{font-size:19px}}
+@media (max-height:520px) and (orientation:landscape){.nav.on~.subbar{bottom:calc(52px + var(--sb))}.subbar{min-height:46px;padding:5px 10px}.sub{line-height:1.7}}
 @media (prefers-reduced-motion:reduce){.subbar,.sub{transition:none}}
 .subcredit{max-width:340px;margin:10px auto 0;color:var(--muted);line-height:1.5}

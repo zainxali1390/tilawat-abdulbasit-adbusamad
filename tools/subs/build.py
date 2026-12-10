@@ -62,9 +62,19 @@ def compact(res):
     for r in res:
         if not r['ok']: continue
         for p in r['pieces']:
-            out.append([int(round(p['t0'] * 100)), int(round(p['end'] * 100)), p['s'], p['ay'], p['w0'], p['w1']])
+            t0 = int(round(p['t0'] * 100))
+            x = [t0, int(round(p['end'] * 100)), p['s'], p['ay'], p['w0'], p['w1']]
+            # the start of each later word, in 1/100 s after the piece starts
+            if p['w1'] > p['w0']: x.append([int(round(t * 100)) - t0 for t in p['wt'][1:]])
+            out.append(x)
     out.sort(key=lambda x: x[0])
     return out
+
+
+def unplaced(res):
+    """stretches where something was recited (or said) that could not be placed: [start, end] in 1/100 s. The app shows
+    no ayah there (the last ayah stays through silence, but not through recitation it can't name)"""
+    return [[int(round(r['a'] * 100)), int(round(r['b'] * 100))] for r in res if not r['ok']]
 
 
 def cmd_part(a):
@@ -93,7 +103,7 @@ def cmd_part(a):
             al = align.align(Q, w, lp, voc)
             p = compact(al)
             ok = [x for x in al if x['ok']]
-            res[rec['code']] = {'len': round(len(w) / 16000, 1), 'p': p, 'stretches': len(al), 'ok': len(ok),
+            res[rec['code']] = {'len': round(len(w) / 16000, 1), 'p': p, 'u': unplaced(al), 'stretches': len(al), 'ok': len(ok),
                                 'cov': round(sum(x[1] - x[0] for x in p) / 100), 'secs': round(time.time() - tr, 1)}
             print(f"{i + 1}/{len(mine)} {rec['code'][:50]} {len(p)} pieces, {len(ok)}/{len(al)} stretches, "
                   f"{res[rec['code']]['cov']} of {round(len(w) / 16000)} s, {round(time.time() - t0)} s", flush=True)
@@ -119,7 +129,7 @@ def cmd_merge(a):
                 failed += 1; continue
             fid = fnv(code)
             d = os.path.join(AT, fid[:2]); os.makedirs(d, exist_ok=True)
-            json.dump({'p': r['p']}, open(os.path.join(d, fid + '.json'), 'w'), separators=(',', ':'))
+            json.dump({'p': r['p'], 'u': r.get('u', [])}, open(os.path.join(d, fid + '.json'), 'w'), separators=(',', ':'))
             man['recs'][code] = [fid, len(r['p']), r['cov'], r['len']]
             man['failed'].pop(code, None); added += 1
     # recordings no longer in the app are dropped

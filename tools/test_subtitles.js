@@ -14,11 +14,13 @@ const fnv=s=>{let h=0x811c9dc5;for(const b of Buffer.from(s,'utf8')){h^=b;h=Math
    if(!m)return r.fulfill({body:tone,contentType:'audio/mpeg',headers:{'accept-ranges':'bytes'}});
    const a=+m[1],z=m[2]?Math.min(+m[2],tone.length-1):tone.length-1;
    return r.fulfill({status:206,body:tone.subarray(a,z+1),contentType:'audio/mpeg',headers:{'accept-ranges':'bytes','content-range':`bytes ${a}-${z}/${tone.length}`}})});
- await ctx.route(/googleapis|gstatic|mp3quran\.net\/api/,r=>r.abort());
+ await ctx.route(/mp3quran\.net\/api/,r=>r.abort());   // the real fonts load: the lines are measured in them
  let code=null;
- const P=[[100,400,2,1,0,0],[450,900,2,2,0,4],[2000,2300,0,1,0,3],[2400,3000,2,255,0,3],[3000,3600,2,255,4,9],[4000,4500,1,1,0,3]];
+ const wt=(n,step)=>Array.from({length:n},(_,k)=>(k+1)*step);
+ const P=[[100,400,2,1,0,0],[450,900,2,2,0,4,wt(4,80)],[2000,2300,0,1,0,3,wt(3,60)],[2400,3000,2,255,0,24,wt(24,24)],[3000,3600,2,255,25,49,wt(24,24)],[4000,4500,1,1,0,3,wt(3,100)]];
+ const U=[[1000,1500],[1600,1800]];
  await ctx.route(/\/at\/manifest\.json/,r=>r.fulfill({body:JSON.stringify({v:1,built:'test',recs:code?{[code]:[fnv(code),P.length,30,90]}:{}}),contentType:'application/json'}));
- await ctx.route(/\/at\/[0-9a-f]{2}\/[0-9a-f]{8}\.json/,r=>r.fulfill({body:JSON.stringify({p:P}),contentType:'application/json'}));
+ await ctx.route(/\/at\/[0-9a-f]{2}\/[0-9a-f]{8}\.json/,r=>r.fulfill({body:JSON.stringify({p:P,u:U}),contentType:'application/json'}));
  const p=await ctx.newPage();const errs=[];p.on('pageerror',e=>errs.push(e.message));
  await p.goto('http://localhost:8765/');await p.evaluate(()=>{S.lang='en';S.autoNext=false;S.repeat=false;S.pos={};S.recent=[];S.subs=true;save()});
  await p.goto('http://localhost:8765/#home');await p.waitForTimeout(2400);
@@ -34,11 +36,31 @@ const fnv=s=>{let h=0x811c9dc5;for(const b of Buffer.from(s,'utf8')){h^=b;h=Math
  x=await at(2.0);ok(x.on&&x.tx==='الٓمٓ'&&x.num==='١','at 0:02 Al-Baqarah 1 with its number: '+x.tx+' '+x.num);
  x=await at(4.2);ok(x.on&&x.tx==='الٓمٓ','in the short pause after it, it stays');
  x=await at(4.45);ok(x.on&&x.tx.startsWith('ذَٰلِكَ')&&x.num==='٢','at 0:04.45 the next ayah');
- x=await at(12);ok(!x.on,'after the pause has lasted longer than the hold: no subtitle (nothing measured there)');
+ x=await at(9.6);ok(x.on&&x.tx.startsWith('ذَٰلِكَ'),'after the ayah, through the silence: it stays (the bar does not disappear)');
+ x=await at(12);ok(x.on&&x.tx==='','something recited that could not be named: the bar stays, with no ayah in it');
+ x=await at(15.5);ok(x.on&&x.tx==='','after it, still no ayah until the next named one (an older ayah never comes back)');
  x=await at(20.6);ok(x.on&&x.tx.startsWith('بِسۡمِ')&&x.numHidden,'the basmala before a surah: no number');
- x=await at(25);ok(x.on&&x.tx.endsWith('…')&&!x.tx.startsWith('…')&&x.numHidden,'a long ayah (2:255): the words recited, then "…"');
- x=await at(31);ok(x.on&&x.tx.startsWith('…')&&x.numHidden,'its next part starts with "…"');
+ /* every part of every piece is one line that fits the bar, without "…" */
+ const lines=await p.evaluate(()=>{const out=[];const el=$('#subA .subtx'),l=$('#subBar .sublayers');
+   const nm=$('#subA .subnum');SUBS.p.forEach((x,i)=>subParts(i).forEach(q=>{el.textContent=q.text;nm.textContent=q.num;nm.hidden=!q.num;$('#subA').style.fontSize=q.sc<1?(SUB_PX*q.sc)+'px':'';
+   const r=el.getBoundingClientRect(),rn=q.num?nm.getBoundingClientRect():r;out.push({t:q.t,tx:q.text,num:q.num,w:Math.max(r.right,rn.right)-Math.min(r.left,rn.left),room:l.clientWidth,h:$('#subA').getBoundingClientRect().height,px:parseFloat(getComputedStyle($('#subA')).fontSize)})}));SUBS.key='';return out});
+ ok(lines.every(q=>q.px>=19),'text size never below 19 px ('+Math.min(...lines.map(q=>q.px))+')');
+ ok(lines.every(q=>q.w<=q.room+1),'every line fits the width of the bar ('+lines.map(q=>Math.round(q.w)).join(',')+' ≤ '+lines[0].room+')');
+ ok(lines.every(q=>!q.tx.includes('…')),'no "…" anywhere');
+ const l255=lines.filter(q=>q.t>=24-0.01&&q.t<36);
+ ok(l255.length>=4&&l255.length<=12,'Ayat al-Kursi is shown in '+l255.length+' one-line parts');
+ x=await at(4.45);ok(x.on&&x.tx.startsWith('ذَٰلِكَ')&&x.num==='٢','2:2, a little too long for one line: whole, slightly smaller, with its number');
+ ok(lines.every(q=>q.h<70),'one line high ('+Math.max(...lines.map(q=>Math.round(q.h)))+' px)');
+ const p1=l255.filter(q=>q.t<30),p2=l255.filter(q=>q.t>=30);
+ ok(Math.abs(p1[0].t-24)<0.01&&p1.slice(1).every((q,k)=>q.t>p1[k].t),'each part starts at the measured start of its first word');
+ ok(p1.every(q=>!q.num)&&p2[p2.length-1].num==='٢٥٥'&&p2.slice(0,-1).every(q=>!q.num),'the number only with the last words of the ayah');
+ x=await at(24.3);ok(x.on&&x.tx===p1[0].tx,'2:255 at its start: its first part');
+ x=await at(p1[1].t-0.1);ok(x.tx===p1[1].tx,'0.25 s before the second part\'s first word: the second part (lead)');
+ x=await at(p1[1].t-0.4);ok(x.tx===p1[0].tx,'before that: still the first part');
+ x=await at(35.5);ok(x.on&&x.tx===p2[p2.length-1].tx&&x.num==='٢٥٥','the end of the ayah: its last part, with its number');
  x=await at(40.5);ok(x.on&&x.tx.startsWith('بِسۡمِ')&&x.num==='١','Al-Fatihah 1:1 (the build decides it from what follows): the basmala with number 1');
+ /* no clipped letters: the text is not cut by the box */
+ ok(await p.evaluate(()=>{const c=getComputedStyle($('#subA'));return c.overflow==='visible'&&c.whiteSpace==='nowrap'}),'the text is never clipped by its box (one line, overflow visible)');
  // smooth: two layers, one visible at a time
  ok(await p.evaluate(()=>$$('#subBar .sub.on').length===1),'one layer visible at a time (cross-fade, no blank)');
  // position: above the menu bar on a tabbed screen, at the bottom elsewhere, never over the menu bar
@@ -56,6 +78,12 @@ const fnv=s=>{let h=0x811c9dc5;for(const b of Buffer.from(s,'utf8')){h^=b;h=Math
  await p.evaluate(()=>{au.currentTime=3.6;au.play()});await W(1300);
  x=await bar();ok(x.on&&x.tx.startsWith('ذَٰلِكَ'),'while playing it moves to the next ayah by itself');
  await p.evaluate(()=>au.pause());
+ // tapping the bar opens the Mushaf at that ayah
+ await p.evaluate(()=>go('home'));await W(300);x=await at(25);
+ await p.click('#subBar');await W(1800);
+ const ms=await p.evaluate(async()=>({on:$('#mushaf').classList.contains('on'),page:S.mPage,want:await versePage('2:255')}));
+ ok(ms.on&&ms.page===ms.want,'tapping the bar opens the Mushaf at the page of 2:255 (page '+ms.page+', '+ms.sel+')');
+ await p.evaluate(()=>go('home'));await W(300);
  // the setting
  await p.evaluate(()=>go('audio'));await W(400);
  ok(await p.evaluate(()=>$('[data-tg="subs"]').classList.contains('on')),'Audio settings: the subtitle switch is on');

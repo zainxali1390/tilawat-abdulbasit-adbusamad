@@ -3,12 +3,16 @@
    recitation aligned letter by letter to the Quran text (tools/subs/, docs/SUBTITLES.md). A stretch whose alignment was
    not clearly right has no subtitle, so the bar hides there rather than show a wrong ayah.
      at/manifest.json   {v, built, recs: {code: [file, pieces]}}
-     at/<ff>/<file>.json  {p: [[start, end, surah, ayah, first word, last word], ...]}  times in 1/100 s, in order
+     at/<ff>/<file>.json  {p: [[start, end, surah, ayah, first word, last word, [start of each later word]], ...],
+                           u: [[start, end], ...]}  times in 1/100 s (word starts: after the piece start), in order
+   An ayah is always shown on one line: one that does not fit is shown in parts, each from the moment its first word is
+   recited.
    surah 0 = the isti'adha (ayah 0) or the basmala said before a surah (ayah 1). */
-const SUBS={man:null,manP:null,files:new Map(),lines:null,linesP:null,code:null,p:null,key:"",shown:null,timer:0};
-/* a piece is shown from 0.25 s before its first letter (the model hears a letter about 0.2 s after the voice starts) until the next
-   piece starts; after its last words it stays through a short pause (HOLD s), then the bar fades */
-const SUB_LEAD=0.25,SUB_HOLD=2.5;
+const SUBS={man:null,manP:null,files:new Map(),lines:null,linesP:null,code:null,p:null,u:null,key:"",shown:null,timer:0,parts:new Map(),cur:null};
+/* a piece is shown from 0.25 s before its first letter (the model hears a letter about 0.2 s after the voice starts). It then
+   stays through any silence until the next piece starts, so the bar does not keep disappearing; only where something is
+   recited that could not be named (the "u" stretches) is the text taken away, and the bar stays empty */
+const SUB_LEAD=0.25,SUB_PX=22,SUB_MIN=19/22;
 function subCode(tr){
   if(!tr)return null;
   if(tr.kh!=null&&tr.ki!=null)return "k:"+tr.kh+":"+tr.ki;
@@ -28,7 +32,7 @@ async function subLoad(code){
   if(SUBS.files.has(code))return SUBS.files.get(code);
   const m=await subManifest(),e=m.recs&&m.recs[code];if(!e){SUBS.files.set(code,null);return null}
   const f=e[0];
-  const p=await fetch("at/"+f.slice(0,2)+"/"+f+".json?b="+encodeURIComponent(m.built||"")).then(r=>r.ok?r.json():null).then(j=>j&&j.p||null).catch(()=>undefined);
+  const p=await fetch("at/"+f.slice(0,2)+"/"+f+".json?b="+encodeURIComponent(m.built||"")).then(r=>r.ok?r.json():null).then(j=>j&&j.p?{p:j.p,u:j.u||[]}:null).catch(()=>undefined);
   if(p===undefined)return null;   // offline: tried again next time
   SUBS.files.set(code,p);return p;
 }
@@ -40,42 +44,90 @@ function subLine(s,a){
 }
 const SUB_ISTI="أَعُوذُ بِٱللَّهِ مِنَ ٱلشَّيۡطَٰنِ ٱلرَّجِيمِ";
 const SUB_AR_DIG=n=>String(n).replace(/\d/g,d=>"٠١٢٣٤٥٦٧٨٩"[d]);
-/* the text shown for a piece: the whole ayah when it fits the bar, otherwise the words recited in this stretch */
-function subText(x){
-  const [,,s,a,w0,w1]=x;
-  if(s===0)return {text:a===0?SUB_ISTI:subLine(1,1),num:""};
-  const line=subLine(s,a);if(!line)return null;
-  const words=line.split(" ");
-  if(line.length<=74)return {text:line,num:SUB_AR_DIG(a)};
-  const part=words.slice(w0,w1+1).join(" ");
-  return {text:(w0>0?"… ":"")+part+(w1<words.length-1?" …":""),num:w1>=words.length-1?SUB_AR_DIG(a):""};
+/* the words of a piece's ayah (surah 0: the isti'adha or the basmala) */
+function subWords(x){
+  const [,,s,a]=x;
+  const line=s===0?(a===0?SUB_ISTI:subLine(1,1)):subLine(s,a);
+  return line?line.split(" "):null;
 }
-/* the piece playing at time t (binary search on the start times) */
+/* text width in the bar's font (canvas: the same shaping as the page) */
+let SUB_CTX=null;
+function subW(tx){
+  if(!SUB_CTX)SUB_CTX=document.createElement("canvas").getContext("2d");
+  SUB_CTX.font=SUB_PX+"px 'Amiri Quran','Amiri',serif";SUB_CTX.direction="rtl";
+  return SUB_CTX.measureText(tx).width;
+}
+function subRoom(){const l=$("#subBar .sublayers");return Math.max(120,(l&&l.clientWidth||300)-14)}
+/* the lines a piece is shown in: the whole ayah when it fits one line; otherwise the words recited in this stretch, cut into
+   lines of about equal length, each shown from the moment its first word is recited (the measured word starts) */
+function subParts(i){
+  const room=subRoom(),k=i+":"+room;
+  if(SUBS.parts.has(k))return SUBS.parts.get(k);
+  const x=SUBS.p[i],words=subWords(x);let out=null;
+  if(words){
+    const [t0,t1,s,a,w0,w1,wt]=x,num=s?SUB_AR_DIG(a):"",numW=num?SUB_PX*1.25:0,full=words.join(" ");
+    /* a whole ayah a little too long for one line is shown a little smaller (down to 19 px) rather than cut */
+    const fw=subW(full)+numW;
+    if(fw<=room/SUB_MIN||s===0)out=[{t:t0/100,text:full,num,sc:Math.min(1,room/fw)}];
+    else{
+      const ws=words.slice(w0,w1+1),last=w1>=words.length-1;
+      const wid=ws.map(subW),sp=subW(" "),total=wid.reduce((q,v)=>q+v,0)+sp*(ws.length-1)+(last?numW:0);
+      /* the fewest lines that fit, made as equal as possible: the smallest line width that still needs no more lines
+         than that (the number goes with the last word) */
+      const wl=wid.map((v,j)=>v+(last&&j===ws.length-1?numW:0));
+      const greedy=lim=>{const L=[];let cur=[],w=0;wl.forEach((v,j)=>{const add=(cur.length?sp:0)+v;if(cur.length&&w+add>lim){L.push(cur);cur=[];w=0}cur.push(j);w+=(cur.length>1?sp:0)+v});L.push(cur);return L};
+      const n=greedy(room).length;let lo=Math.max(...wl),hi=room;
+      for(let it=0;it<24;it++){const mid=(lo+hi)/2;if(greedy(mid).length<=n)hi=mid;else lo=mid}
+      const lines=greedy(hi);
+      /* the start of word j of the piece: measured, or (older files) in proportion to the letters before it */
+      const len=ws.map(v=>v.length),all=len.reduce((q,v)=>q+v,0);
+      const at=j=>{if(!j)return t0/100;if(wt&&wt[j-1]!=null)return (t0+wt[j-1])/100;let c=0;for(let q=0;q<j;q++)c+=len[q];return (t0+(t1-t0)*c/all)/100};
+      out=lines.map((L,q)=>{const text=L.map(j=>ws[j]).join(" "),n=q===lines.length-1&&last?num:"",w=subW(text)+(n?numW:0);
+        return {t:at(L[0]),text,num:n,sc:Math.max(SUB_MIN,Math.min(1,room/w))}});
+    }
+  }
+  SUBS.parts.set(k,out);return out;
+}
+/* what is shown at time t: {i: piece, k: line}; {i, blank} while a stretch that could not be named is recited; null before
+   the first ayah */
 function subAt(p,t){
   let lo=0,hi=p.length-1,i=-1;
   while(lo<=hi){const m=(lo+hi)>>1;if(p[m][0]/100-SUB_LEAD<=t){i=m;lo=m+1}else hi=m-1}
   if(i<0)return null;
-  const x=p[i],nx=p[i+1];
-  const until=Math.min(x[1]/100+SUB_HOLD,nx?nx[0]/100-SUB_LEAD:Infinity);
-  return t<until?x:null;
+  /* recitation that could not be placed, after this piece: from there until the next piece no ayah is shown */
+  const u=SUBS.u;
+  if(u&&u.length){const after=p[i][1];for(const [a,b] of u){if(a/100>t)break;if(a>=after-5)return {i,blank:true}}}
+  const parts=subParts(i);if(!parts)return null;
+  let k=0;while(k+1<parts.length&&parts[k+1].t-SUB_LEAD<=t)k++;
+  return {i,k};
 }
 function subEls(){return {bar:$("#subBar"),a:$("#subA"),b:$("#subB")}}
-function subRender(x){
+function subShow(on){const {bar}=subEls();bar.classList.toggle("on",on);bar.tabIndex=on?0:-1;document.body.classList.toggle("subs-on",on)}
+function subRender(v){
   const {bar,a,b}=subEls();if(!bar)return;
-  const key=x?x[2]+":"+x[3]+":"+x[4]+":"+x[5]:"";
+  /* no subtitles, or before the first ayah: no bar. After that it stays up through silence */
+  if(!v||!SUBS.p||!S.subs){SUBS.key="";SUBS.cur=null;subShow(false);return}
+  const key=v.i+":"+(v.blank?"-":v.k)+":"+subRoom();
   if(key===SUBS.key)return;
   SUBS.key=key;
-  const tx=x&&subText(x);
-  if(!tx){bar.classList.remove("on");document.body.classList.remove("subs-on");return}
-  /* two layers: the new ayah fades in over the old one, so the bar never blinks empty between ayahs */
+  const x=SUBS.p[v.i],part=v.blank?null:subParts(v.i)[v.k];
+  SUBS.cur=part?x:null;
+  if(!part&&!bar.classList.contains("on"))return;
+  /* two layers: the new line fades in over the old one, so the bar never blinks between ayahs */
   const front=a.classList.contains("on")?a:b,back=front===a?b:a;
-  back.querySelector(".subtx").textContent=tx.text;
-  const n=back.querySelector(".subnum");n.textContent=tx.num||"";n.hidden=!tx.num;
-  back.setAttribute("aria-label",x[2]?(SURAHS[x[2]-1][0]+" "+x[3]):"");
+  back.querySelector(".subtx").textContent=part?part.text:"";
+  back.style.fontSize=part&&part.sc<1?(SUB_PX*part.sc).toFixed(1)+"px":"";
+  const n=back.querySelector(".subnum");n.textContent=part&&part.num||"";n.hidden=!(part&&part.num);
+  bar.setAttribute("aria-label",x&&x[2]?(SURAHS[x[2]-1][0]+" "+x[3]):"");
   front.classList.remove("on");back.classList.add("on");
-  /* long text: the font shrinks so the ayah fits in two lines */
-  back.classList.toggle("long",tx.text.length>48);back.classList.toggle("xlong",tx.text.length>74);
-  bar.classList.add("on");document.body.classList.add("subs-on");
+  subShow(true);
+}
+/* tapping the bar opens the Mushaf at the ayah shown (the basmala: the surah it comes before) */
+function subOpen(){
+  const p=SUBS.p,x=SUBS.cur;if(!p||!x)return;
+  let su=x[2],ay=x[3];
+  if(!su){const nx=p.slice(p.indexOf(x)+1).find(q=>q[2]);if(!nx)return;su=nx[2];ay=1}
+  if(typeof finderOpenVerse==="function")finderOpenVerse(su,ay);
 }
 function subTick(){
   if(!S.subs||!SUBS.p||!cur){subRender(null);return}
@@ -86,17 +138,22 @@ function subLoop(){clearTimeout(SUBS.timer);subTick();if(!au.paused)SUBS.timer=s
 async function subTrack(){
   const code=S.subs?subCode(cur):null;
   if(code===SUBS.code&&(SUBS.p||!code)){subTick();return}
-  SUBS.code=code;SUBS.p=null;subRender(null);
+  SUBS.code=code;SUBS.p=null;SUBS.u=null;SUBS.parts.clear();subRender(null);
   if(!code)return;
-  const [p]=await Promise.all([subLoad(code),subQuran()]);
+  const [d]=await Promise.all([subLoad(code),subQuran()]);
   if(SUBS.code!==code)return;     // the track changed while loading
-  if(p===null&&!SUBS.files.has(code))SUBS.code=null;   // could not load (offline): try again on the next play
-  SUBS.p=p&&SUBS.lines?p:null;
+  if(d===null&&!SUBS.files.has(code))SUBS.code=null;   // could not load (offline): try again on the next play
+  SUBS.p=d&&SUBS.lines?d.p:null;SUBS.u=d?d.u:null;
   subLoop();
 }
 au.addEventListener("play",()=>{subTrack();subLoop()});
 au.addEventListener("pause",subTick);
 au.addEventListener("seeked",subTick);
 au.addEventListener("loadedmetadata",subTrack);
-au.addEventListener("emptied",()=>subRender(null));
+au.addEventListener("emptied",()=>{SUBS.p=null;subRender(null)});
+$("#subBar").addEventListener("click",subOpen);
+$("#subBar").addEventListener("keydown",e=>{if(e.key==="Enter"||e.key===" "){e.preventDefault();subOpen()}});
+/* new bar width or the real font loaded: the lines are cut again */
+window.addEventListener("resize",()=>{SUBS.parts.clear();SUBS.key="";subTick()});
+if(document.fonts&&document.fonts.ready)document.fonts.ready.then(()=>{SUBS.parts.clear();SUBS.key="";subTick()});
 document.addEventListener("click",e=>{if(e.target.closest('[data-tg="subs"]'))setTimeout(()=>{SUBS.code=undefined;subTrack()},0)});

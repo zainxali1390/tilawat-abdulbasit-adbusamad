@@ -21,18 +21,18 @@ The app has no ready-made ayah timings for these recordings. Most are live and r
 
    Words that appear in more than one place in the Quran, such as "الحمد لله رب العالمين", are placed only where the stretch just before or after shows the recitation is. A basmala is skipped when looking for that neighbour, because it reads the same before every surah. The same applies to a short stretch of 6 to 11 letters, such as "مالك يوم الدين". If the neighbours don't settle it, the stretch gets no subtitle.
 5. **In the app** (`js/subtitles.js`):
-   - The bar shows the ayah from just before its first letter until the next ayah starts. After its last word it stays through a pause of up to 2.5 s, then fades out.
-   - It checks the position 8 times a second, so a change shows within 1/8 s.
-   - Two layers cross-fade, so the text never blinks empty between ayahs.
-   - A short ayah is shown whole, with its number. A long ayah shows the words of the stretch being recited, with "…" where the ayah goes on.
-   - The basmala before a surah is shown without a number.
+   - Every ayah is shown on **one line**. An ayah that doesn't fit is shown in parts of about equal length, with the fewest parts that fit. Each part appears at the measured moment its first word is recited. An ayah only slightly too long is shown a little smaller instead (never below 19 px). There is no "…".
+   - A part appears 0.25 s before its first word. It then **stays through silence** until the next ayah, so the bar doesn't keep disappearing. Where something is recited that could not be named, the bar stays but the text is cleared until the next named ayah. An older ayah is never shown again.
+   - It checks the position 8 times a second. Two layers cross-fade, so the text never blinks.
+   - The ayah number is shown with the ayah's last words. The basmala before a surah has no number.
+   - **Tapping the bar** opens the Mushaf at the page of that ayah. For the basmala, it opens at the surah that follows.
    - The bar appears on every screen. It floats above the menu bar where there is one, and at the bottom elsewhere. It follows the dark and light themes.
    - It can be switched off in Settings → Audio Settings → Ayah Subtitles.
 
 ## Data
 
 - `at/manifest.json`: `{v, built, model, recs: {code: [file, pieces, seconds covered, length]}, failed}`
-- `at/<ff>/<file>.json`: `{p: [[start, end, surah, ayah, first word, last word], ...]}`. Times are in 1/100 s. Surah 0 is the isti'adha (ayah 0) or the basmala before a surah (ayah 1).
+- `at/<ff>/<file>.json`: `{p: [[start, end, surah, ayah, first word, last word, [start of each later word]], ...], u: [[start, end], ...]}`. Times are in 1/100 s; word starts are counted from the piece start. `u` lists the stretches where something was said that could not be placed. Surah 0 is the isti'adha (ayah 0) or the basmala before a surah (ayah 1).
 
 Built on GitHub by `.github/workflows/subtitles.yml` (24 parallel jobs) with `tools/subs/build.py`. New recordings get subtitles automatically when the library lists change. A full rebuild runs once each time `tools/subs/RUN` is changed to a new text with a line `all`; the manifest records which request it last carried out. It can also be started by hand (Actions → Ayah subtitles → Run workflow, "Rebuild every recording").
 

@@ -338,7 +338,23 @@ def judge(Q, rec, best, minletters, maxdef):
         fr = [first[p] for p in ps if p in first]
         if not fr: continue
         s, ay, _ = Q.ayahs[ai]
-        rec['pieces'].append({'s': s, 'ay': ay, 'w0': int(Q.W[ps[0]]), 'w1': int(Q.W[ps[-1]]),
+        # when each word of the piece starts (the first heard letter of the word; a word with no letter heard gets the
+        # time between its neighbours), so a long ayah can be shown one line at a time as it is recited
+        w0, w1 = int(Q.W[ps[0]]), int(Q.W[ps[-1]])
+        wt = [None] * (w1 - w0 + 1)
+        for q in ps:
+            if q in first:
+                k = int(Q.W[q]) - w0
+                if wt[k] is None or first[q] < wt[k]: wt[k] = first[q]
+        wt[0] = min(fr)
+        for k in range(1, len(wt)):
+            if wt[k] is not None and wt[k] < wt[k - 1]: wt[k] = wt[k - 1]
+        known = [k for k in range(len(wt)) if wt[k] is not None]
+        for k in range(len(wt)):
+            if wt[k] is None:
+                lo = max(j for j in known if j < k); hi = next((j for j in known if j > k), None)
+                wt[k] = wt[lo] if hi is None else wt[lo] + (wt[hi] - wt[lo]) * (k - lo) / (hi - lo)
+        rec['pieces'].append({'s': s, 'ay': ay, 'w0': w0, 'w1': w1, 'wt': [(a + f) / FPS for f in wt],
                               'nw': Q.nwords[ai], 't0': (a + min(fr)) / FPS, 't1': (a + max(fr)) / FPS})
 
 
