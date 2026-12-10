@@ -18,6 +18,8 @@ The app has no ready-made ayah timings for these recordings. Most are live and r
    - the alignment score is close to the model's own best reading.
 
    Anything else, such as crowd noise, an announcer, a du'a or an unclear passage, gets no subtitle, and the bar hides.
+
+   Words that appear in more than one place in the Quran, such as "الحمد لله رب العالمين", are placed only where the stretch just before or after shows the recitation is. A basmala is skipped when looking for that neighbour, because it reads the same before every surah. The same applies to a short stretch of 6 to 11 letters, such as "مالك يوم الدين". If the neighbours don't settle it, the stretch gets no subtitle.
 5. **In the app** (`js/subtitles.js`):
    - The bar shows the ayah from just before its first letter until the next ayah starts. After its last word it stays through a pause of up to 2.5 s, then fades out.
    - It checks the position 8 times a second, so a change shows within 1/8 s.
@@ -32,7 +34,7 @@ The app has no ready-made ayah timings for these recordings. Most are live and r
 - `at/manifest.json`: `{v, built, model, recs: {code: [file, pieces, seconds covered, length]}, failed}`
 - `at/<ff>/<file>.json`: `{p: [[start, end, surah, ayah, first word, last word], ...]}`. Times are in 1/100 s. Surah 0 is the isti'adha (ayah 0) or the basmala before a surah (ayah 1).
 
-Built on GitHub by `.github/workflows/subtitles.yml` (24 parallel jobs) with `tools/subs/build.py`. New recordings get subtitles automatically when the library lists change. A full rebuild runs when `tools/subs/RUN` contains `all`.
+Built on GitHub by `.github/workflows/subtitles.yml` (24 parallel jobs) with `tools/subs/build.py`. New recordings get subtitles automatically when the library lists change. A full rebuild runs once each time `tools/subs/RUN` is changed to a new text with a line `all`; the manifest records which request it last carried out. It can also be started by hand (Actions → Ayah subtitles → Run workflow, "Rebuild every recording").
 
 ## Checks
 
