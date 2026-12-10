@@ -38,14 +38,14 @@ Built on GitHub by `.github/workflows/subtitles.yml` (24 parallel jobs) with `to
 
 ## The whole library (built 10 Dec 2026)
 
-Every recording in the app was processed: 2,037 recordings, about 925 hours, with 0 failures. That makes 183,663 timed ayah pieces.
+Every recording in the app was processed: 1,977 recordings, about 857 hours, with 0 failures. That makes 170,708 timed ayah pieces.
 
 | Recordings | Share of the audio time with a subtitle |
 | --- | --- |
 | Murattal (114 surahs) | 86 % |
 | Warsh (114) | 84 % |
 | Mujawwad (114) | 75 % |
-| Khatma tracks (924) | 68 % |
+| Khatma tracks (864) | 68 % |
 | Radio (409) | 60 % |
 | Live (334) | 55 % |
 | All | 66 % |
