@@ -36,6 +36,22 @@ The app has no ready-made ayah timings for these recordings. Most are live and r
 
 Built on GitHub by `.github/workflows/subtitles.yml` (24 parallel jobs) with `tools/subs/build.py`. New recordings get subtitles automatically when the library lists change. A full rebuild runs once each time `tools/subs/RUN` is changed to a new text with a line `all`; the manifest records which request it last carried out. It can also be started by hand (Actions → Ayah subtitles → Run workflow, "Rebuild every recording").
 
+## The whole library (built 10 Dec 2026)
+
+Every recording in the app was processed: 2,037 recordings, about 925 hours, with 0 failures. That makes 183,663 timed ayah pieces.
+
+| Recordings | Share of the audio time with a subtitle |
+| --- | --- |
+| Murattal (114 surahs) | 86 % |
+| Warsh (114) | 84 % |
+| Mujawwad (114) | 75 % |
+| Khatma tracks (924) | 68 % |
+| Radio (409) | 60 % |
+| Live (334) | 55 % |
+| All | 66 % |
+
+The time without a subtitle is mostly pauses between ayahs, the crowd, announcers, du'a and long held notes. 16 recordings (under 1 %) have no subtitles at all. They are worn or off-speed tapes where the model hears only fragments, so the checks reject everything rather than guess.
+
 ## Checks
 
 All checks were run on 17 real recordings from the library (about 7.4 hours, live
