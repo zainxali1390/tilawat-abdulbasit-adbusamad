@@ -14,6 +14,13 @@ const cases=JSON.parse(fs.readFileSync(path.join(DIR,'cases.json'))).filter((c,i
  /* OLD=dir: serve js/finder.js and js/fp.js from an earlier version (for before/after measurements) */
  if(process.env.OLD)for(const f of ['finder.js','fp.js'])if(fs.existsSync(path.join(process.env.OLD,f)))
    await ctx.route(new RegExp('/js/'+f.replace('.','\\.')+'(\\?|$)'),r=>r.fulfill({body:fs.readFileSync(path.join(process.env.OLD,f)),contentType:'text/javascript'}));
+ /* LAT=ms: the index parts (fp/ mh/ mf/ vm/) are served from disk after that delay, as a phone on a mobile network gets
+    them from an HTTP/2 server (each request waits one round trip; many can be in flight at once) */
+ if(process.env.LAT){const ROOT=path.resolve(__dirname,'../../..'),lat=+process.env.LAT;
+   await ctx.route(/\/(fp|mh|mf|vm)\/[^?]+(\?|$)/,async r=>{const f=path.join(ROOT,decodeURIComponent(new URL(r.request().url()).pathname));
+     await new Promise(z=>setTimeout(z,lat*(0.7+0.6*Math.random())));
+     if(!fs.existsSync(f))return r.fulfill({status:404,body:''});
+     r.fulfill({body:fs.readFileSync(f),contentType:f.endsWith('.json')?'application/json':'application/octet-stream'})})}
  const p=await ctx.newPage();const errs=[];p.on('pageerror',e=>errs.push(e.message));
  await p.goto('http://localhost:8765/');await p.evaluate(()=>{S.lang='en';save()});
  await p.goto('http://localhost:8765/#finder');await p.waitForTimeout(1500);
