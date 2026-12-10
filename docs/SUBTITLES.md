@@ -1,0 +1,39 @@
+# Ayah subtitles (10 Dec 2026)
+
+Your request: an automatic Qur'an subtitle system in the audio player, as in your reference picture. The ayah being recited is shown in gold Arabic in a small floating bar above the bottom menu, on every screen. It must follow the recitation exactly, work for recordings with several surahs, use real timings (never equal slices of the audio) and, above all, never show an ayah that is not the one being recited.
+
+## How it works
+
+The app has no ready-made ayah timings for these recordings. Most are live and radio recordings, with repeats, pauses, crowds and old tape. So the timings are **measured**, once for every recording, and stored with the app.
+
+1. **Listening.** Every recording is listened to by a Quran speech model that writes what it hears letter by letter, 25 times a second: the [Quranic character model](https://huggingface.co/mrmuminov/quran-fastconformer-ctc-ar) by mrmuminov (CC BY 4.0), built on NVIDIA's Arabic FastConformer. It runs about 55 times faster than real time on an ordinary processor (`tools/subs/emit.py`).
+2. **Stretches.** The recording is cut at pauses: quiet, with no letter heard, for at least 0.32 s. A reciter repeats or jumps only after a pause, so each stretch is one continuous piece of the Quran text.
+3. **Placing each stretch** (`tools/subs/align.py`):
+   - What the model heard is looked up in the whole Quran by groups of 5 letters. The text right after the previous stretch is also tried, so a refrain such as "فبأي آلاء ربكما تكذبان" is placed where the recitation actually is.
+   - The basmala before each surah and the isti'adha are part of the text, so "basmala + the start of a surah" is one stretch.
+   - The stretch is then aligned to that text letter by letter. That gives the exact moment each ayah, and each word, starts inside it.
+4. **Only certain matches are kept.** A stretch gets a subtitle only when all of these hold:
+   - the aligned text is close to what the model heard: at most 12 % of the letters differ (+ 2);
+   - it is long enough: 12 letters for a place found by search, 6 for a stretch that continues where the last one ended;
+   - the alignment score is close to the model's own best reading.
+
+   Anything else, such as crowd noise, an announcer, a du'a or an unclear passage, gets no subtitle, and the bar hides.
+5. **In the app** (`js/subtitles.js`):
+   - The bar shows the ayah from just before its first letter until the next ayah starts. After its last word it stays through a pause of up to 2.5 s, then fades out.
+   - It checks the position 8 times a second, so a change shows within 1/8 s.
+   - Two layers cross-fade, so the text never blinks empty between ayahs.
+   - A short ayah is shown whole, with its number. A long ayah shows the words of the stretch being recited, with "…" where the ayah goes on.
+   - The basmala before a surah is shown without a number.
+   - The bar appears on every screen. It floats above the menu bar where there is one, and at the bottom elsewhere. It follows the dark and light themes.
+   - It can be switched off in Settings → Audio Settings → Ayah Subtitles.
+
+## Data
+
+- `at/manifest.json`: `{v, built, model, recs: {code: [file, pieces, seconds covered, length]}, failed}`
+- `at/<ff>/<file>.json`: `{p: [[start, end, surah, ayah, first word, last word], ...]}`. Times are in 1/100 s. Surah 0 is the isti'adha (ayah 0) or the basmala before a surah (ayah 1).
+
+Built on GitHub by `.github/workflows/subtitles.yml` (24 parallel jobs) with `tools/subs/build.py`. New recordings get subtitles automatically when the library lists change. A full rebuild runs when `tools/subs/RUN` contains `all`.
+
+## Checks
+
+See the results section below.

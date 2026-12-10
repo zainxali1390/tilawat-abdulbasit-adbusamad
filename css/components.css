@@ -641,3 +641,37 @@ body.light .btn-gold{background:linear-gradient(180deg,color-mix(in srgb,var(--g
 #npPlAdd.on{color:var(--gold2)}
 #npPlAdd{margin-right:2px}
 .row:has(>[data-play]),.row:has(>[data-kplay]),.s:has(>[data-play]){cursor:pointer}
+
+/* ===== Ayah subtitles (js/subtitles.js): a floating bar above the bottom navigation, on every screen ===== */
+.subbar{position:fixed;left:50%;bottom:calc(14px + var(--sb));transform:translate(-50%,14px);width:calc(min(100vw,var(--appw)) - 24px);max-width:520px;
+  display:flex;align-items:center;gap:4px;padding:5px 10px;min-height:50px;border-radius:20px;z-index:19;
+  background:linear-gradient(180deg,color-mix(in srgb,var(--card2) 88%,transparent),color-mix(in srgb,var(--bg) 92%,transparent));
+  border:1px solid color-mix(in srgb,var(--gold) 34%,transparent);
+  box-shadow:0 10px 28px rgba(0,0,0,.42),inset 0 1px 0 color-mix(in srgb,var(--gold2) 14%,transparent);
+  backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);
+  opacity:0;pointer-events:none;transition:opacity .35s ease,transform .35s cubic-bezier(.2,.8,.2,1)}
+.subbar.on{opacity:1;transform:translate(-50%,0)}
+.nav.on~.subbar{bottom:calc(78px + var(--sb))}
+.suborn{flex:none;width:30px;height:22px;color:var(--gold);opacity:.9}
+.sublayers{flex:1;min-width:0;display:grid;align-items:center}
+.sub{grid-area:1/1;margin:0;text-align:center;direction:rtl;font-family:'Amiri Quran','Amiri',serif;font-size:23px;line-height:1.6;
+  color:var(--gold2);text-shadow:0 1px 10px color-mix(in srgb,var(--gold) 28%,transparent);
+  display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;
+  opacity:0;transition:opacity .3s ease}
+.sub.on{opacity:1}
+.sub.long{font-size:20px;line-height:1.65}
+.sub.xlong{font-size:18.5px}
+.subnum{color:var(--gold);font-size:.92em;white-space:nowrap}
+body.light .subbar{background:linear-gradient(180deg,color-mix(in srgb,var(--card) 94%,transparent),color-mix(in srgb,var(--bg2) 94%,transparent));
+  box-shadow:0 8px 24px rgba(60,45,15,.18),inset 0 1px 0 rgba(255,255,255,.6)}
+body.light .sub{color:var(--gold);text-shadow:none}
+/* the content can scroll clear of the bar */
+body.subs-on .has-nav .body{padding-bottom:calc(160px + var(--sb))}
+body.subs-on .screen:not(.has-nav) .body{padding-bottom:calc(96px + var(--sb))}
+@media (min-width:1000px){
+  .subbar,.nav.on~.subbar{bottom:calc(18px + var(--sb));left:calc(50% + var(--rail) / 2)}
+  body.subs-on .has-nav .body{padding-bottom:110px}
+}
+@media (max-height:520px) and (orientation:landscape){.nav.on~.subbar{bottom:calc(52px + var(--sb))}.subbar{min-height:46px;padding:5px 10px}.sub{font-size:19px}}
+@media (prefers-reduced-motion:reduce){.subbar,.sub{transition:none}}
+.subcredit{max-width:340px;margin:10px auto 0;color:var(--muted);line-height:1.5}

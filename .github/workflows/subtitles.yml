@@ -1,0 +1,81 @@
+# Ayah subtitles (js/subtitles.js, docs/SUBTITLES.md): every recording in the app listened to by a Quran character model
+# and aligned to the Quran text, ayah by ayah. Started by hand, by a change to tools/subs/RUN (a full rebuild when the file
+# says "all"), or when the library lists change (new recordings only).
+name: Ayah subtitles
+on:
+  workflow_dispatch:
+    inputs:
+      all: {description: 'Rebuild every recording', type: boolean, default: false}
+  push:
+    paths: ['tools/subs/RUN', 'js/library-config.js', 'data/areas.js', 'data/khatma-tracks.json']
+permissions:
+  contents: write
+concurrency:
+  group: subtitles
+  cancel-in-progress: false
+env:
+  PARTS: 24
+  MODEL_REPO: mrmuminov/quran-fastconformer-ctc-ar
+  MODEL_REV: 8610befc93003013c54570f3c0b5319111dc0d35
+jobs:
+  list:
+    runs-on: ubuntu-latest
+    outputs:
+      n: ${{ steps.l.outputs.n }}
+    steps:
+      - uses: actions/checkout@v4
+        with: {sparse-checkout: "tools\njs\ndata\nat"}
+      - id: l
+        run: |
+          pip install -q numpy
+          ALL=""
+          if [ "${{ inputs.all }}" = "true" ]; then ALL=--all; fi
+          if [ "${{ contains(github.event.head_commit.modified, 'tools/subs/RUN') || contains(github.event.head_commit.added, 'tools/subs/RUN') }}" = "true" ] && grep -qx all tools/subs/RUN; then ALL=--all; fi
+          python3 tools/subs/build.py list --out todo.json $ALL
+          echo "n=$(python3 -c 'import json;print(len(json.load(open("todo.json"))))')" >> "$GITHUB_OUTPUT"
+      - uses: actions/upload-artifact@v4
+        with: {name: subtodo, path: todo.json, retention-days: 5}
+  part:
+    needs: list
+    if: ${{ needs.list.outputs.n != '0' }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 340
+    strategy:
+      fail-fast: false
+      matrix:
+        part: [0,1,2,3,4,5,6,7,8,9,10,11,12,13,14,15,16,17,18,19,20,21,22,23]
+    steps:
+      - uses: actions/checkout@v4
+        with: {sparse-checkout: "tools\njs\ndata\naudio"}
+      - run: sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg && pip install -q numpy onnxruntime==1.29.0
+      - name: model (pinned revision, checked)
+        run: |
+          mkdir -p model/onnx
+          B=https://huggingface.co/$MODEL_REPO/resolve/$MODEL_REV
+          for f in onnx/model_int8.onnx onnx/fb.bin vocab.json; do curl -sSL --fail --retry 5 -o model/$f $B/$f; done
+          echo "acfecea696b8ab2e99cf40cd7463bc3a4e323a4771dd7e54db372d076d51a97c  model/onnx/model_int8.onnx" | sha256sum -c
+          echo "c945728a2dd8fd71de1febfa8698060aee309ba36890f1850f9662e1755861ef  model/onnx/fb.bin" | sha256sum -c
+      - uses: actions/download-artifact@v4
+        with: {name: subtodo}
+      - run: THREADS=4 python3 tools/subs/build.py part --todo todo.json --part ${{ matrix.part }} --of $PARTS --model model --out parts
+      - if: always()
+        uses: actions/upload-artifact@v4
+        with: {name: 'sub-part-${{ matrix.part }}', path: parts/, retention-days: 5}
+  merge:
+    needs: [list, part]
+    if: ${{ !cancelled() && needs.list.result == 'success' && needs.list.outputs.n != '0' }}
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with: {ref: '${{ github.ref_name }}', fetch-depth: 1, sparse-checkout: "tools\njs\ndata\nat"}
+      - run: pip install -q numpy
+      - uses: actions/download-artifact@v4
+        with: {pattern: 'sub-part-*', path: parts, merge-multiple: true}
+      - run: |
+          python3 tools/subs/build.py merge --parts parts
+          git config user.name "subtitles bot"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -A at
+          git commit -q -m "Ayah subtitles: timings for the recordings" || { echo "no change"; exit 0; }
+          for i in 1 2 3 4 5; do git pull -q --rebase origin "${{ github.ref_name }}" && git push -q origin "HEAD:${{ github.ref_name }}" && exit 0; sleep $((i*10)); done
+          exit 1

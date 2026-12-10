@@ -42,3 +42,14 @@ Object.assign(I18N.ar,{playLbl:"تشغيل",pauseLbl:"إيقاف مؤقت"});
 Object.assign(I18N.fr,{playLbl:"Lire",pauseLbl:"Pause"});
 Object.assign(I18N.de,{playLbl:"Abspielen",pauseLbl:"Pause"});
 Object.assign(I18N.tr,{playLbl:"Oynat",pauseLbl:"Duraklat"});
+/* ayah subtitles (js/subtitles.js) */
+Object.assign(I18N.en,{subs:"Ayah Subtitles",subsNote:"Shows the ayah being recited above the menu bar. Only measured timings are used: where a part of a recording could not be matched to the Qur'an with certainty, no ayah is shown."});
+Object.assign(I18N.ar,{subs:"عرض الآيات أثناء التلاوة",subsNote:"تظهر الآية التي تُتلى فوق شريط القائمة. تُستخدم توقيتات مقيسة فقط: حيث لم يُطابَق جزء من التسجيل مع القرآن بيقين، لا تُعرض أي آية."});
+Object.assign(I18N.fr,{subs:"Sous-titres des versets",subsNote:"Affiche le verset récité au-dessus de la barre de menu. Seuls des temps mesurés sont utilisés : là où une partie d'un enregistrement n'a pas pu être reliée au Coran avec certitude, aucun verset n'est affiché."});
+Object.assign(I18N.de,{subs:"Vers-Untertitel",subsNote:"Zeigt den rezitierten Vers über der Menüleiste. Es werden nur gemessene Zeiten verwendet: Wo ein Teil einer Aufnahme nicht sicher dem Koran zugeordnet werden konnte, wird kein Vers angezeigt."});
+Object.assign(I18N.tr,{subs:"Ayet Altyazısı",subsNote:"Okunan ayeti menü çubuğunun üstünde gösterir. Yalnızca ölçülmüş zamanlar kullanılır: bir kaydın bir kısmı Kur'an ile kesin olarak eşleştirilemediyse ayet gösterilmez."});
+Object.assign(I18N.en,{subsCredit:"Ayah timings measured with the Quranic character model by mrmuminov on Hugging Face (CC BY 4.0), built on NVIDIA's Arabic FastConformer."});
+Object.assign(I18N.ar,{subsCredit:"توقيتات الآيات مقيسة بنموذج الحروف القرآني من mrmuminov على Hugging Face (CC BY 4.0)، المبني على نموذج FastConformer العربي من NVIDIA."});
+Object.assign(I18N.fr,{subsCredit:"Temps des versets mesurés avec le modèle de caractères coraniques de mrmuminov sur Hugging Face (CC BY 4.0), basé sur le FastConformer arabe de NVIDIA."});
+Object.assign(I18N.de,{subsCredit:"Verszeiten gemessen mit dem koranischen Zeichenmodell von mrmuminov auf Hugging Face (CC BY 4.0), aufgebaut auf NVIDIAs arabischem FastConformer."});
+Object.assign(I18N.tr,{subsCredit:"Ayet zamanları, Hugging Face üzerindeki mrmuminov Kur'an harf modeliyle (CC BY 4.0) ölçüldü; NVIDIA'nın Arapça FastConformer modeline dayanır."});
