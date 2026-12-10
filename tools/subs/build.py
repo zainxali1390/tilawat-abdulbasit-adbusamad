@@ -121,7 +121,8 @@ def cmd_merge(a):
     man = manifest(); man.setdefault('failed', {})
     os.makedirs(AT, exist_ok=True)
     added = failed = 0
-    for f in sorted(os.listdir(a.parts)):
+    # no parts folder: nothing new was timed, and the merge only drops recordings no longer in the app
+    for f in sorted(os.listdir(a.parts) if os.path.isdir(a.parts) else []):
         if not f.endswith('.json'): continue
         for code, r in readj(os.path.join(a.parts, f), {}).items():
             if 'err' in r:

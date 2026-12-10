@@ -117,7 +117,8 @@ async function merge() {
   const dir = arg('parts', 'parts'), man = manifest(), {place, text} = loadAll();
   man.failed = man.failed || {};
   let added = 0, failed = 0;
-  for (const f of fs.readdirSync(dir).filter(f => f.endsWith('.json'))) {
+  /* no parts folder: nothing new was analysed, and the merge only drops recordings no longer in the library */
+  for (const f of (fs.existsSync(dir) ? fs.readdirSync(dir) : []).filter(f => f.endsWith('.json'))) {
     for (const [code, r] of Object.entries(readJSON(path.join(dir, f), {}))) {
       const s = shardOf(code);
       if (r.err) { man.failed[code] = r.err; failed++; continue; }

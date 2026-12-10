@@ -6,7 +6,7 @@ on:
   workflow_dispatch:
   push:
     branches: [claude/new-session-lhlpar]
-    paths: ['tools/engine/build_index.mjs', 'tools/engine/eval/INDEX_RUN', 'data/khatma-tracks.json', '.github/workflows/engine-index.yml']
+    paths: ['tools/engine/build_index.mjs', 'tools/engine/eval/INDEX_RUN', 'data/khatma-tracks.json', 'data/areas.js', 'js/library-config.js', 'audio/**', '.github/workflows/engine-index.yml']
 permissions:
   contents: write
   actions: read

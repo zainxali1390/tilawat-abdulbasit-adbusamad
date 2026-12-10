@@ -58,13 +58,15 @@ jobs:
         with: {name: 'vm-part-${{ matrix.part }}', path: parts/, retention-days: 3}
   merge:
     needs: [list, part]
-    if: ${{ !cancelled() && needs.list.result == 'success' && needs.list.outputs.count != '0' }}
+    # also when nothing is new: the merge then drops recordings removed from the library
+    if: ${{ !cancelled() && needs.list.result == 'success' }}
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
         with: {ref: '${{ github.ref_name }}', fetch-depth: 1}
       - run: pip install -q numpy
-      - uses: actions/download-artifact@v4
+      - if: ${{ needs.list.outputs.count != '0' }}
+        uses: actions/download-artifact@v4
         with: {pattern: 'vm-part-*', path: parts, merge-multiple: true}
       - run: node tools/verses/analyse.mjs merge --parts parts
       - run: |

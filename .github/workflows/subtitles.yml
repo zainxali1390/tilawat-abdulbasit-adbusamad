@@ -7,7 +7,7 @@ on:
     inputs:
       all: {description: 'Rebuild every recording', type: boolean, default: false}
   push:
-    paths: ['tools/subs/RUN', 'js/library-config.js', 'data/areas.js', 'data/khatma-tracks.json']
+    paths: ['tools/subs/RUN', 'js/library-config.js', 'data/areas.js', 'data/khatma-tracks.json', 'audio/**']
 permissions:
   contents: write
 concurrency:
@@ -62,13 +62,15 @@ jobs:
         with: {name: 'sub-part-${{ matrix.part }}', path: parts/, retention-days: 5}
   merge:
     needs: [list, part]
-    if: ${{ !cancelled() && needs.list.result == 'success' && needs.list.outputs.n != '0' }}
+    # also when nothing is new: the merge then drops recordings removed from the app
+    if: ${{ !cancelled() && needs.list.result == 'success' }}
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
         with: {ref: '${{ github.ref_name }}', fetch-depth: 1, sparse-checkout: "tools\njs\ndata\nat"}
       - run: pip install -q numpy
-      - uses: actions/download-artifact@v4
+      - if: ${{ needs.list.outputs.n != '0' }}
+        uses: actions/download-artifact@v4
         with: {pattern: 'sub-part-*', path: parts, merge-multiple: true}
       - run: |
           python3 tools/subs/build.py merge --parts parts
