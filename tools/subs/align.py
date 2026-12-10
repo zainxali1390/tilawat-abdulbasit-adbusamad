@@ -263,8 +263,10 @@ def align(Q, wave, lp, vocab, maxdef=0.35, minletters=6):
         res.append(rec)
     # ambiguous stretches: placed only where the next placed stretch continues from them (from the end backwards, so a
     # run of repeated phrases is placed from the first certain stretch after it); otherwise dropped
+    # also a stretch too short to be placed by search alone (6-11 letters) that matched well: placed only where it
+    # continues from a placed neighbour (Al-Fatihah 1:4 after a basmala that says nothing about the surah)
     for r in res:
-        if r['ok'] and r['amb']: r['ok'] = False; r['pieces'] = []; r['pending'] = True
+        if (r['ok'] and r['amb']) or r.get('short'): r['ok'] = False; r['pieces'] = []; r['pending'] = True
     def isbas(x): return bool(np.all(np.isin(Q.A[x['f0']:x['f1'] + 1], (0, Q.BAS))))
     changed = True
     while changed:
@@ -276,8 +278,9 @@ def align(Q, wave, lp, vocab, maxdef=0.35, minletters=6):
                 if not r.get('pending'): continue
                 c = cl[r['c0']:int(round(r['b'] * FPS))]
                 back = order.step < 0
-                nb = next((x for x in (res[i + 1:] if back else res[i - 1::-1] if i else []) if x['ok']), None)
-                if nb is None or isbas(nb) or (nb['a'] - r['b'] if back else r['a'] - nb['b']) > 20: continue
+                # the nearest placed stretch, looking past a basmala (it reads the same before every surah)
+                nb = next((x for x in (res[i + 1:] if back else res[i - 1::-1] if i else []) if x['ok'] and not isbas(x)), None)
+                if nb is None or (nb['a'] - r['b'] if back else r['a'] - nb['b']) > 20: continue
                 if back:
                     f = nb['f0']; x = place(Q, c, r['best_ref'], max(0, f - len(r['gl']) * 2 - 80), min(len(Q.L), f + 10), True)
                     fits = x is not None and 0 <= f - x[2] <= 80
@@ -288,8 +291,28 @@ def align(Q, wave, lp, vocab, maxdef=0.35, minletters=6):
                 judge(Q, r, x, minletters, maxdef)
                 r.pop('pending'); r['resolved'] = True; changed = True
     for r in res: r.pop('pending', None)
+    # a stretch placed as the basmala (or part of it) that its neighbours show is an ayah with the same words: in
+    # Al-Fatihah "ar-rahmani r-rahim" after 1:2 is 1:3, not the end of the basmala
+    for i, r in enumerate(res):
+        if not r['ok'] or not isbas(r): continue
+        c = cl[r['c0']:int(round(r['b'] * FPS))]
+        pv = next((x for x in res[i - 1::-1] if x['ok'] and not isbas(x)), None) if i else None
+        nx = next((x for x in res[i + 1:] if x['ok'] and not isbas(x)), None)
+        for nb, back in ((pv, False), (nx, True)):
+            if nb is None or (nb['a'] - r['b'] if back else r['a'] - nb['b']) > 20: continue
+            if back:
+                f = nb['f0']; x = place(Q, c, r['best_ref'], max(0, f - len(r['gl']) * 2 - 40), min(len(Q.L), f + 4), True)
+                fits = x is not None and 0 <= f - x[2] <= 80
+            else:
+                f = nb['f1']; x = place(Q, c, r['best_ref'], max(0, f - 2), min(len(Q.L), f + len(r['gl']) * 2 + 40), True)
+                fits = x is not None and 0 <= x[1] - f <= 80
+            if not fits or x[0] > r['def'] + 0.02: continue
+            if np.all(np.isin(Q.A[x[1]:x[2] + 1], (0, Q.BAS))): break   # it is the basmala
+            old = dict(r); judge(Q, r, x, minletters, maxdef)
+            if r['ok']: r['replaced'] = True; break
+            r.clear(); r.update(old)
     for r in res:
-        for k in ('gl', 'best_ref', 'c0'): r.pop(k, None)
+        for k in ('gl', 'best_ref', 'c0', 'short'): r.pop(k, None)
     finish(res)
     return res
 
@@ -304,7 +327,9 @@ def judge(Q, rec, best, minletters, maxdef):
     # a short stretch can match somewhere in 325,000 letters by chance (time-reversed audio did, with 6-7 letters):
     # a place found by search needs 12 letters, a stretch that continues where the last one ended needs 6
     ok = defi <= maxdef and nlet >= (minletters if ctx else 12) and ed <= 2 + 0.12 * max(len(gl), nlet)
-    rec.update({'def': round(defi, 3), 'n': nlet, 'g': len(gl), 'ed': ed, 'ok': bool(ok), 'f0': f0, 'f1': f1, 'pieces': []})
+    short = not ok and not ctx and defi <= maxdef and minletters <= nlet < 12 and ed <= 2 + 0.12 * max(len(gl), nlet)
+    rec.update({'def': round(defi, 3), 'n': nlet, 'g': len(gl), 'ed': ed, 'ok': bool(ok), 'f0': f0, 'f1': f1, 'pieces': [],
+                'short': bool(short)})
     if not ok: return
     # pieces per ayah inside the stretch (text order)
     for k in sorted(set(int(Q.span_of[p]) for p in range(f0, f1 + 1))):
