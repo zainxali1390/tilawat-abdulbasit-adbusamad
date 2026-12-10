@@ -30,7 +30,6 @@ jobs:
           pip install -q numpy
           ALL=""
           if [ "${{ inputs.all }}" = "true" ]; then ALL=--all; fi
-          if [ "${{ contains(github.event.head_commit.modified, 'tools/subs/RUN') || contains(github.event.head_commit.added, 'tools/subs/RUN') }}" = "true" ] && grep -qx all tools/subs/RUN; then ALL=--all; fi
           python3 tools/subs/build.py list --out todo.json $ALL
           echo "n=$(python3 -c 'import json;print(len(json.load(open("todo.json"))))')" >> "$GITHUB_OUTPUT"
       - uses: actions/upload-artifact@v4

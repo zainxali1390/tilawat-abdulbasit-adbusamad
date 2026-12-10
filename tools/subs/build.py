@@ -37,10 +37,20 @@ def manifest():
     return readj(os.path.join(AT, 'manifest.json'), {'v': 1, 'recs': {}, 'failed': {}})
 
 
+def run_request():
+    """tools/subs/RUN: a line "all" asks for a full rebuild; it is carried out once per new content of the file (the
+    manifest keeps which content it last carried out)"""
+    try: txt = open(os.path.join(ROOT, 'tools', 'subs', 'RUN'), encoding='utf-8').read().strip()
+    except OSError: return None, False
+    return fnv(txt), 'all' in txt.split()
+
+
 def cmd_list(a):
     import build_index
     recs = build_index.list_recs()
     man = manifest()
+    rid, want_all = run_request()
+    if want_all and man.get('run') != rid: a.all = True; print('tools/subs/RUN asks for a full rebuild')
     todo = recs if a.all else [r for r in recs if r['code'] not in man['recs'] and r['code'] not in man.get('failed', {})]
     if a.retry_failed: todo += [r for r in recs if r['code'] in man.get('failed', {})]
     json.dump(todo, open(a.out, 'w'))
@@ -120,6 +130,7 @@ def cmd_merge(a):
             try: os.unlink(os.path.join(AT, fid[:2], fid + '.json'))
             except OSError: pass
     man['built'] = datetime.date.today().isoformat(); man['model'] = MODEL_ID
+    man['run'] = run_request()[0]
     json.dump(man, open(os.path.join(AT, 'manifest.json'), 'w', encoding='utf-8'), ensure_ascii=False, separators=(',', ':'))
     cov = sum(v[2] for v in man['recs'].values()); tot = sum(v[3] for v in man['recs'].values())
     print('added', added, '| failed', failed, '| recordings with subtitles', len(man['recs']),
