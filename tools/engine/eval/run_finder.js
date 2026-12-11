@@ -33,6 +33,8 @@ const cases=JSON.parse(fs.readFileSync(path.join(DIR,'cases.json'))).filter((c,i
    if(!f||!fs.existsSync(f))return r.fulfill({status:404,body:''});
    r.fulfill({body:fs.readFileSync(f),contentType:/\.m?js$/.test(f)?'text/javascript':f.endsWith('.wasm')?'application/wasm':'application/octet-stream',headers:{'access-control-allow-origin':'*'}})});
  const p=await ctx.newPage();const errs=[];p.on('pageerror',e=>errs.push(e.message));
+ /* THROTTLE=4: the page's processor slowed 4 times (Chrome's CPU throttling), to imitate a mid-range phone */
+ if(process.env.THROTTLE){const cdp=await ctx.newCDPSession(p);await cdp.send('Emulation.setCPUThrottlingRate',{rate:+process.env.THROTTLE})}
  await p.goto('http://localhost:8765/');await p.evaluate(()=>{S.lang='en';save()});
  await p.goto('http://localhost:8765/#finder');if(process.env.PLACE)await p.evaluate(x=>{window.__place=x},process.env.PLACE);await p.waitForTimeout(1500);
  const man=await p.evaluate(async()=>(await finderManifest()).recs.map(r=>r[0]));

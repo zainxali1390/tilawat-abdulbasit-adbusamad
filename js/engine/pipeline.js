@@ -22,6 +22,8 @@ E.run=async function(o){
      check during the edit searches, then the full run) */
   let ing,q;
   if(E._clip&&E._clip.blob===o.blob){({ing,q}=E._clip)}
+  /* the finder's melody guide decoded the whole clip already (js/finder.js FINDER.pre) */
+  else if(o.pre&&o.pre.blob===o.blob&&o.pre.ing&&!o.pre.ing.cut){({ing,q}=o.pre);E._clip={blob:o.blob,ing,q}}
   else{ing=await E.ingest(o.blob,{maxSecs:600});q=G.MELODY.unpack(G.MELODY.pack(G.MELODY.f0(ing.pcm)));E._clip={blob:o.blob,ing,q}}
   /* the melody window fetched around a suggested place: the clip at any tempo from 0.75, the 15 s search pad, margin */
   const W=ing.dur/0.75+30;

@@ -179,3 +179,66 @@ The on-phone learning works without any of this.
 
 Reading what people marked ✗: open the `learned` branch, file `learned/review.json`. Each night's report is in
 `learned/reports/DATE.txt`.
+
+## 5. Bad audio (Goal B) and speed (Goal C)
+
+### 5.1 Bad audio: what was tried
+
+- **Spectral dereverberation** (4 settings) on the 26 hall clips (`hall_rt2`, `hall_rt4`, present and hidden):
+  1–2 of 26 clearly better, which is chance level. **Not added.**
+- **More weight on the melody:** in the missed hall and TikTok clips, the true recording is mostly not on the
+  shortlist at all, and speech recognition also fails. More melody weight cannot help these. **Not added.**
+- **What did help:** the odd-edit rule (§2.1). It removed the 2 wrong "confirmed" cards and the 1 wrong "possible"
+  card, and no right card was lost.
+- Hard rooms (`hall_rt4`) and TikTok tempo edits remain the weakest cases. Real failed clips from users are the best
+  next input. The ✗ review list (§1.2) collects them.
+
+### 5.2 Speed
+
+Measured in Chromium with **4× CPU slow-down** (a mid-range phone) and 80 ms network latency. The clips come from a
+fixed 10-clip set, each run on its own (`run_finder.js` with `THROTTLE=4 LAT=80`). **Every card was identical before
+and after.**
+
+| Clip | Final card before | Final card after | First card after |
+|---|---|---|---|
+| clean (5 clips, average) | 5.2 s | 4.5 s | 2.7 s |
+| pitch +8 | 15.6 s | 13.1 s | 12.0 s |
+| strong echo | 14.3 s | 11.5 s | 8.2 s |
+| social video (pitch and tempo) | 37.8 s | 31.9 s | 31.9 s |
+| social video 2 | 12.4 s | 9.9 s | 8.6 s |
+| chipmunk ×1.5 | 76.0 s | 64.3 s | 53.3 s |
+
+- Warm runs (browser cache filled) were within about 10 % of cold runs. Network is not the limit at 4× slow-down.
+- A clip marked ✓ before is answered from the phone's memory before any search.
+
+**The changes:**
+
+1. **Index parts download 64 at a time** (was 24). The first search's download fell from 2.36 s to about 1.3 s.
+   Going beyond 64 gained little.
+2. **The first card shows as soon as the search confirms most of the clip** (80 % of its length). It shows with a
+   "still checking" note while the full check finishes. The final card can still change, and it did not change on
+   any clip measured.
+3. **The clip is decoded once for both the melody guide and the full check.** The decode starts during the first
+   search's download. The guide's melody step runs only when the first search does not confirm. Running the whole
+   guide alongside the first search was tried too. Edited clips got 2–10 s faster, but clean clips got about 1 s
+   slower, so that version was **not kept**.
+
+**Not done:**
+
+- **Clean under 1 s:** the decode, the fingerprint and the download of about 600 index parts take about 2.5 s at 4×
+  slow-down. Getting under 1 s would need a smaller first index, which would change what is found.
+- **A faster "no match":** every shortcut tried skipped searches that find real matches in the hard set, so none
+  was added. No real match may be lost.
+
+### 5.3 Hard set with the final code
+
+The whole hard set (195 clips, run once with the original present and once with it hidden, 390 runs) was re-run with
+everything above in place:
+
+| | Found | Wrong confirmed / high / possible | Average time per search |
+|---|---|---|---|
+| Before the odd-edit rule | 131 | 2 / 0 / 1 | 11.2 s |
+| Final | 131 | **0 / 0 / 0** | 10.6 s |
+
+Only the 3 wrong cards changed (they now show no match). The 13 clean clips of the set, the unit tests and the app
+tests all pass (§3).

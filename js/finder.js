@@ -141,9 +141,11 @@ async function finderFetchAll(hashes,onProgress){
   if(typeof flShards==="function"){const got=await flShards(need.filter(s=>!FINDER.shards.has(s)));for(const [s,buf] of got)FINDER.shards.set(s,Promise.resolve(finderParse(buf)))}
   let done=0,i=0;const total=need.length,m=new Map();let failed=0;const limit=Math.max(3,total*0.1);
   async function worker(){while(i<need.length&&failed<=limit){const s=need[i++];try{m.set(s,await finderShard(s))}catch(e){failed++}done++;if(onProgress&&failed<=limit&&(done%20===0||done===total))onProgress(done,total)}}
-  /* 24 at a time: the site serves over HTTP/2, so many small parts share one connection and the wait for each (the
-     round trip) overlaps; 8 at a time left a phone waiting on round trips (each search needs about 500 parts) */
-  await Promise.all(Array.from({length:Math.min(24,need.length)},worker));
+  /* 64 at a time: the site serves over HTTP/2, so many small parts share one connection and the wait for each (the
+     round trip) overlaps; 8 at a time left a phone waiting on round trips (each search needs about 500 parts).
+     Dec 2026, 4x CPU throttling and 80 ms round trips, 596 parts: 24 at a time 2.4 s, 48 1.6 s, 96 1.3 s; 64 stays
+     under the 100 streams browsers and the site allow on one connection */
+  await Promise.all(Array.from({length:Math.min(64,need.length)},worker));
   if(failed>limit)throw Object.assign(new Error("net"),{code:navigator.onLine===false?"offline":"net"});
   return m;
 }
@@ -683,7 +685,7 @@ async function finderMapVerse(r){if(r.start==null)return;const w=await vmOf(r.co
 /* the engine's quick check during the edit searches: true when its confirmed parts cover >= 80 % of the clip */
 async function finderQuick(blob,searches,man,dur){
   if(typeof ENGINE==="undefined"||!ENGINE.run||S.fEngine===false)return false;
-  try{const eng=await ENGINE.run({blob,searches,places:[],man,secPerFrame:SEC_PER_FRAME,vmOf,quick:true,K:5,finder:[],
+  try{const eng=await ENGINE.run({blob,pre:FINDER.pre&&FINDER.pre.blob===blob?FINDER.pre:null,searches,places:[],man,secPerFrame:SEC_PER_FRAME,vmOf,quick:true,K:5,finder:[],
       exclude:FINDER.exclude?[...FINDER.exclude].map(i=>man.recs[i]&&man.recs[i][0]).filter(Boolean):[]});
     const cov=eng.parts.filter(p=>p.level==="confirmed").reduce((a,p)=>a+Math.max(0,p.clipB-p.clipA),0);
     return cov>=0.8*dur}catch(e){return false}
@@ -707,10 +709,12 @@ function finderFollowUp(tries,searches){
   });
   return best&&best.f;
 }
-async function finderGuide(blob){
+async function finderGuide(blob,ingP){
   try{
     if(!window.ENGINE||!ENGINE.ingest||!window.MELODY||!window.ARCHIVE)return null;
-    const ing=await ENGINE.ingest(blob,{maxSecs:90}),q=MELODY.unpack(MELODY.pack(MELODY.f0(ing.pcm)));
+    const ing=(ingP&&await ingP)||await ENGINE.ingest(blob,{maxSecs:90}),q=MELODY.unpack(MELODY.pack(MELODY.f0(ing.pcm)));
+    /* the whole clip decoded and its melody: the engine reuses them (js/engine/pipeline.js o.pre) instead of doing both again */
+    if(!ing.cut)FINDER.pre={blob,ing,q};
     const mhm=await ARCHIVE.mhManifest(),look=await ARCHIVE.melodyLookup(MELODY.hashes(q,{expand:true}).map(x=>x[0]));
     const ex=FINDER.exclude?new Set([...FINDER.exclude].map(i=>FINDER.man&&FINDER.man.recs[i]&&FINDER.man.recs[i][0])):null;
     /* the tempo grid widened to 1.56 (Dec 2026): "chipmunk" videos sped up about 1.5 times were outside the melody's usual
@@ -769,6 +773,10 @@ async function finderRun(blob){
     finderStatus(t("fListening"));
     await new Promise(r=>setTimeout(r,30));
     const prog=(a,b)=>finderStatus(t("fSearching"),"",a/b);
+    /* speed: the clip is decoded for the melody guide (below, for clips the first search doesn't confirm) while the first
+       search waits for its index parts; the guide's melody step itself waits, since running it alongside slowed the
+       first search of clean clips by about 1 s on a slow phone (Dec 2026, §5) */
+    FINDER.pre=null;const ingP=window.ENGINE&&ENGINE.ingest?ENGINE.ingest(blob,{maxSecs:90}).catch(()=>null):null;
     let res=await finderSearch(dec.x,prog,1,"r"),list=finderSections(res);const notes=[dec.cut?t("fLong"):""];let edit=null,quick=false;
     mark("search");TM.tries=0;
     const searches=[res];   // every search, for the recognition engine (js/engine/pipeline.js)
@@ -790,7 +798,7 @@ async function finderRun(blob){
       /* the first fixed search's index parts download while the melody guide listens */
       const budOf=(dn)=>dn?(dur>90?4800:4000):(dur>90?1200:600);
       finderPrefetch(dec.x,tries[0][0],tries[0][1],budOf(),null);
-      const g=await finderGuide(blob);mark("guide");
+      const g=await finderGuide(blob,ingP);mark("guide");
       /* echo or hall reverb added (or played in a room): the same search with the echo removed, early, since it costs
          one search; with the melody's pitch and speed change when there is one */
       tries.unshift(["e",g?[g.semis,g.k]:[0,1]]);
@@ -834,6 +842,11 @@ async function finderRun(blob){
     await finderRefine(res,list);mark("refine");
     list=finderGroup(list);
     if(edit)list.forEach(r=>{r.edit=edit.mode+":"+(Array.isArray(edit.f)?edit.f.join("/"):edit.f)});
+    /* speed: when the sound search alone confirmed most of the clip, its cards are shown at once while the engine still
+       checks them (about 2 s on a mid-range phone); the engine's answer then replaces them. Nothing is decided earlier:
+       the final cards are the same as before (Dec 2026, docs/RECOGNITION-LEARNING.md §5) */
+    {const cc=list.filter(r=>r.level==="confirmed"&&r.clipA!=null).reduce((a,r)=>a+Math.max(0,r.clipB-r.clipA),0);
+     if(cc>=0.8*dur&&list.length){TM.first=Math.round(performance.now()-T0);finderRender(list.map(r=>Object.assign({},r)),notes,null,0);finderStatus(t("fChecking"))}}
     /* the verses: what the clip recites, checked against each recording's label */
     let verses=null;
     const sm=!edit?0:edit.mode==="p"?edit.f:edit.mode==="pt"||edit.mode==="e"?edit.f[0]:0;
@@ -893,7 +906,7 @@ async function finderRun(blob){
     if(typeof ENGINE!=="undefined"&&ENGINE.run&&S.fEngine!==false){
       try{
         const places=(verses||[]).map(v=>v&&v.place).filter(Boolean).map(p=>({su:p.surah,ay:p.ayah,su2:p.surah2,ay2:p.ayah2,level:p.level}));
-        const eng=await ENGINE.run({blob,searches,places,man,echo:TM.echo||0,secPerFrame:SEC_PER_FRAME,vmOf,exclude:FINDER.exclude?[...FINDER.exclude].map(i=>man.recs[i]&&man.recs[i][0]).filter(Boolean):[],
+        const eng=await ENGINE.run({blob,pre:FINDER.pre&&FINDER.pre.blob===blob?FINDER.pre:null,searches,places,man,echo:TM.echo||0,secPerFrame:SEC_PER_FRAME,vmOf,exclude:FINDER.exclude?[...FINDER.exclude].map(i=>man.recs[i]&&man.recs[i][0]).filter(Boolean):[],
           finder:list.map(r=>({code:r.code,level:r.level,start:r.start,end:r.end,clipA:r.clipA,clipB:r.clipB})),
           onStep:(k,f)=>finderStatus(t("fChecking"),"",f)});
         engPcm=eng.pcm;

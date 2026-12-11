@@ -71,7 +71,7 @@ for (const s of [5, 6, 8, -6]) {
 const src = fs.readFileSync(path.join(ROOT, 'js/finder.js'), 'utf8');
 ok(/\["p",8\]/.test(src) && /\["p",-8\]/.test(src) && /\["r",1\/1\.5\]/.test(src), 'the finder tries pitch ±5…±8 and speed ×1.33/×1.5');
 ok(/tries\.unshift\(\["e",/.test(src), 'the finder tries an echo-removed search early');
-ok(/finderGuide\(blob\)/.test(src), 'the finder tries the melody-guided pitch/speed search first');
+ok(/finderGuide\(blob(,\s*\w+)?\)/.test(src), 'the finder tries the melody-guided pitch/speed search first');
 /* the echo detector (Dec 2026): a slap-back echo is seen, plain speech-like sound is not. A quickly changing line of short
    syllables (60-180 ms), as recitation is: the long steady notes above hide an echo from this measure, as they would */
 { let sd = 7; const r2 = () => (sd = (sd * 1103515245 + 12345) % 2147483648) / 2147483648;
