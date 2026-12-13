@@ -732,6 +732,12 @@ async function finderGuide(blob,ingP){
     /* shift = recording minus clip; a clip raised by s semitones gives -s (octave errors folded) */
     let semis=-best.shift;while(semis>9)semis-=12;while(semis<-9)semis+=12;
     semis=Math.round(semis*4)/4;
+    /* a small speed change of pitch and speed together (a video sped up 1-4 %, common on TikTok): below the fixed
+       searches' 3 % steps and too small for the pitch/speed search, but it smears the sound points (Dec 2026: a Sayyida
+       Zaynab Yusuf clip sped up 1.7 % under music had 3 points; searched at exactly that speed, 27 and confirmed). One
+       search at that speed; it needs the same confirmation as every other speed search */
+    const kr=best.k,rs=12*Math.log2(kr);
+    if(Math.abs(kr-1)>=0.008&&Math.abs(kr-1)<0.04&&Math.abs(-best.shift-rs)<0.35)return {semis:0,k:1,r:+(1/kr).toFixed(4),code:best.code,score:best.score};
     if(Math.abs(semis)<0.75&&Math.abs(best.k-1)<0.04)return null;
     return {semis,k:Math.abs(best.k-1)<0.02?1:+best.k.toFixed(3),code:best.code,score:best.score};
   }catch(e){return null}
@@ -802,7 +808,7 @@ async function finderRun(blob){
       /* echo or hall reverb added (or played in a room): the same search with the echo removed, early, since it costs
          one search; with the melody's pitch and speed change when there is one */
       tries.unshift(["e",g?[g.semis,g.k]:[0,1]]);
-      if(g)tries.unshift(["pt",[g.semis,g.k]]);
+      if(g&&g.r)tries.unshift(["r",g.r]);else if(g)tries.unshift(["pt",[g.semis,g.k]]);
       /* speed: after the echo search and after the common edits, a quick check by the recognition engine (landmark lines
          and melody on one timeline, the first 5 candidates). When it already confirms most of the clip, the remaining
          searches cannot add to it and are skipped; the full engine run below still checks everything again */
@@ -902,20 +908,35 @@ async function finderRun(blob){
        search's when it has one; if it fails (offline, an index missing) the sound search's answer stays. */
     FINDER.lastVerses=verses;   // (read by the tests)
     mark("verses");
-    let engPcm=null;
+    let engPcm=null,engLog=null;
+    const runEngine=async()=>{
     if(typeof ENGINE!=="undefined"&&ENGINE.run&&S.fEngine!==false){
       try{
         const places=(verses||[]).map(v=>v&&v.place).filter(Boolean).map(p=>({su:p.surah,ay:p.ayah,su2:p.surah2,ay2:p.ayah2,level:p.level}));
         const eng=await ENGINE.run({blob,pre:FINDER.pre&&FINDER.pre.blob===blob?FINDER.pre:null,searches,places,man,echo:TM.echo||0,secPerFrame:SEC_PER_FRAME,vmOf,exclude:FINDER.exclude?[...FINDER.exclude].map(i=>man.recs[i]&&man.recs[i][0]).filter(Boolean):[],
           finder:list.map(r=>({code:r.code,level:r.level,start:r.start,end:r.end,clipA:r.clipA,clipB:r.clipB})),
           onStep:(k,f)=>finderStatus(t("fChecking"),"",f)});
-        engPcm=eng.pcm;
+        engPcm=eng.pcm;engLog=eng.lineLog||null;
         list=finderFromEngine(eng.parts,list);
         for(const r of list)if(!(r.verse&&r.verse.place)&&!r.mapVerse)try{await finderMapVerse(r)}catch(e){}
         /* the clip's own sound, measured (js/engine/features.js): kept apart from the identification, and never read as the
            age of the original (an old recording can be clear, a new one noisy) */
-        if(ENGINE.transforms){try{const q=ENGINE.transforms(eng.pcm.subarray(0,16000*120));const tx=finderQualityTx(q);if(tx)notes.push(tx)}catch(e){}}
+        if(ENGINE.transforms){try{const q=ENGINE.transforms(eng.pcm.subarray(0,16000*120));const tx=finderQualityTx(q);if(tx&&!notes.includes(tx))notes.push(tx)}catch(e){}}
       }catch(e){console.warn("engine",e)}
+    }
+    };
+    await runEngine();
+    /* a small speed-up the full check measured (Dec 2026): when nothing is confirmed and the engine's melody matched one
+       recording strongly with pitch and speed raised together by 1-4 % (a sped-up video; the fixed searches step by 3 %,
+       and music can hide the clip's melody from the guide), the sound is searched once more at exactly that speed. Only
+       that search's own confirmation counts, as for every speed search, and the engine then checks it again. It uses all
+       the clip's sound points, as the first search does. A Sayyida Zaynab Yusuf clip sped up 1.7 % under music: 3 sound
+       points before; 10 at that speed with the edit searches' smaller set, 39 and confirmed with all of them */
+    if(engLog&&!list.some(r=>r.level==="confirmed")){
+      const sp=engLog.filter(x=>x.mel>=0.8&&Math.abs(x.k-1)>=0.008&&Math.abs(x.k-1)<0.04&&Math.abs(-x.shift-12*Math.log2(x.k))<0.35&&(x.clipB-x.clipA)>=8).sort((a,b)=>b.mel-a.mel)[0];
+      if(sp){try{const f=+(1/sp.k).toFixed(4),res2=await finderSearch(dec.x,(a,b)=>finderStatus(t("fChecking"),"",a/b),f,"r"),r2=finderSections(res2,true);
+        if(r2.some(r=>r.level==="confirmed")){searches.push(res2);list=r2;res=res2;edit={mode:"r",f};TM.speedFix=+sp.k.toFixed(4);
+          notes.push(fx("fSpeedNote",{n:numFmt(Math.max(1,Math.round(Math.abs(sp.k-1)*100)))}));await runEngine()}}catch(e){}}
     }
     mark("engine");
     /* nothing found: the voice check (js/engine/voice.js, Step 7) may add that the voice is unlike Abdul Basit's

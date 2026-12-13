@@ -242,3 +242,27 @@ everything above in place:
 
 Only the 3 wrong cards changed (they now show no match). The 13 clean clips of the set, the unit tests and the app
 tests all pass (§3).
+
+## 6. A clip sped up slightly, under music (13 December 2026)
+
+Your clip: Surah Yusuf from the Sayyida Zaynab Mosque (1987, `e:RD:el-007.mp3`), from TikTok, 46 s. It is sped up
+1.7 %, with music under it. The finder said "no match".
+
+- **Why:** the music left only 3 matching sound points, and the speech model could not hear the ayat through it.
+  The full check's melody matched el-007 strongly (0.85; the next recording 0.58) and measured the change: speed
+  ×1.017 with the pitch raised 0.3 semitone, which is a plain speed-up. But no sound search ran at that speed. The
+  fixed searches step by 3 %, and the melody guide misses the recording because the music garbles its melody hashes.
+- **Fix** (`js/finder.js`, after the engine):
+  - When nothing is confirmed and the engine's melody matches one recording at 0.8 or more, over 8 s or more, with
+    speed and pitch changed together by 1–4 %, the sound is searched once more at exactly that speed.
+  - That search uses all the clip's sound points, like the first search. Only its own confirmation counts, the same
+    rule as every speed search, and the engine then checks the result again.
+- **This clip now:** confirmed, el-007 at 13:46–14:30, Yusuf 8–9, with 39 sound points. The card says "about 2 %
+  faster or slower than the original".
+- **Melody alone was not used:** with the original hidden, other performances of the same ayat also reached 0.84
+  melody with a lead of 0.25 (43–100 wrong cards in the saved runs), so a strong melody can't name a recording on
+  its own.
+- **Safety:** the 4 test sets were run with the original hidden (505 runs: hard set, real-world, social media and
+  debug). The new search ran in none of them, and there were 0 wrong "confirmed" cards. Two wrong "possible" cards
+  appeared on the real-world set. The 10 December code shows the same 2 cards on today's library, so they come from
+  library changes since then, not from this fix. They are listed for review.
