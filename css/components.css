@@ -681,3 +681,14 @@ body.subs-on .screen:not(.has-nav) .body{padding-bottom:calc(96px + var(--sb))}
 @media (max-height:520px) and (orientation:landscape){.nav.on~.subbar{bottom:calc(52px + var(--sb))}.subbar{min-height:46px;padding:5px 10px}.sub{line-height:1.7}}
 @media (prefers-reduced-motion:reduce){.subbar,.sub{transition:none}}
 .subcredit{max-width:340px;margin:10px auto 0;color:var(--muted);line-height:1.5}
+/* light theme: ayah subtitles in black ink; seek bar and Pin in a lighter gold */
+body.light .sub,body.light .suborn{color:#1b1810}
+body.light .sub{text-shadow:none}
+body.light .subnum{border-color:rgba(27,24,16,.45);color:#1b1810}
+body.light{--gold-lt:color-mix(in srgb,var(--gold) 62%,#fff)}
+body.light input[type=range]::-webkit-slider-runnable-track{background:linear-gradient(90deg,var(--gold-lt) var(--p,0%),var(--line) var(--p,0%))}
+body.light[dir=rtl] input[type=range]::-webkit-slider-runnable-track,[dir=rtl] body.light input[type=range]::-webkit-slider-runnable-track{background:linear-gradient(270deg,var(--gold-lt) var(--p,0%),var(--line) var(--p,0%))}
+body.light input[type=range]::-webkit-slider-thumb{background:var(--gold-lt)}
+body.light input[type=range]::-moz-range-progress{background:var(--gold-lt)}
+body.light input[type=range]::-moz-range-thumb{background:var(--gold-lt)}
+body.light .pinbtn{background:var(--gold-lt);color:#3a2e12}
