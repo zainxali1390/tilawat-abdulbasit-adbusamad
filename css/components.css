@@ -721,4 +721,5 @@ body.light .lrow .tx small{color:var(--muted)}
 .plAyah.in,.npAyah.in{animation:paIn .35s ease both}
 @keyframes paIn{from{opacity:0;transform:translateY(4px)}to{opacity:1;transform:none}}
 body:has(#player.on) .subbar,body:has(#home.on #npAyah:not([hidden])) .subbar{display:none}
-#home .npAyah .pa-ar{font-size:24px}
+#home .npAyah .pa-ar{font-size:24px;line-height:1.8;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+#home .npAyah .pa-tr{-webkit-line-clamp:2;cursor:default}

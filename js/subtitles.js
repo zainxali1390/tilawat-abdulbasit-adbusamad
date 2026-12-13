@@ -105,15 +105,32 @@ function subAt(p,t){
   return {i,k};
 }
 /* the player screen shows the whole ayah being recited, with its translation, under the controls (same timings as the bar) */
-document.addEventListener("click",e=>{const t=e.target.closest&&e.target.closest("#plAyah .pa-tr,#npAyah .pa-tr");if(t){e.stopPropagation();t.classList.toggle("open")}},true);
+document.addEventListener("click",e=>{const t=e.target.closest&&e.target.closest("#plAyah .pa-tr");if(t){e.stopPropagation();t.classList.toggle("open")}},true);
 const SUB_ISTI_EN="I seek refuge in Allah from Satan, the accursed.";
 let PA_KEY="";
 function plAyah(x){
-  const boxes=["#plAyah","#npAyah"].map(q=>$(q)).filter(Boolean);
-  if(!x){PA_KEY="";boxes.forEach(b=>b.hidden=true);return}
+  const boxes=["#plAyah"].map(q=>$(q)).filter(Boolean);
+  if(!x){PA_KEY="";NP_KEY="";NP_AY="";boxes.forEach(b=>b.hidden=true);const h=$("#npAyah");if(h)h.hidden=true;return}
   const [,,s,a]=x,key=s+":"+a;if(key===PA_KEY)return;PA_KEY=key;
   const words=subWords(x);if(!words){boxes.forEach(b=>b.hidden=true);return}
   boxes.forEach(box=>paFill(box,x,words,key));
+}
+/* Home: only the line being recited (the same line as the subtitle bar, at most 2 lines), with the ayah's translation
+   (at most 2 lines) */
+let NP_KEY="",NP_AY="";
+function npAyah(x,part,v){
+  const box=$("#npAyah");if(!box||!part)return;
+  const key=v.i+":"+v.k;if(key===NP_KEY)return;NP_KEY=key;
+  const [,,s,a]=x,ay=s+":"+a;
+  box.querySelector(".pa-ar").innerHTML=part.text+(part.num?` <span class="pa-n">\u06DD${part.num}</span>`:"");
+  box.hidden=false;
+  if(ay===NP_AY)return;NP_AY=ay;
+  box.classList.remove("in");void box.offsetWidth;box.classList.add("in");
+  const tr=box.querySelector(".pa-tr");tr.textContent="";tr.hidden=S.lang==="ar";
+  if(S.lang==="ar")return;
+  if(s===0&&a===0){tr.textContent=S.lang==="en"?SUB_ISTI_EN:"";return}
+  if(typeof trData!=="function")return;
+  trData(s||1).then(j=>{if(NP_AY!==ay)return;const vv=j.verses&&j.verses[(s?a:1)-1];tr.textContent=vv&&vv.translation||""}).catch(()=>{});
 }
 function paFill(box,x,words,key){
   const [,,s,a]=x;
@@ -138,7 +155,7 @@ function subRender(v){
   if(key===SUBS.key)return;
   SUBS.key=key;
   const x=SUBS.p[v.i],part=v.blank?null:subParts(v.i)[v.k];
-  if(part)plAyah(x);
+  if(part){plAyah(x);npAyah(x,part,v)}
   SUBS.cur=part?x:null;
   if(!part&&!bar.classList.contains("on"))return;
   /* two layers: the new line fades in over the old one, so the bar never blinks between ayahs */
