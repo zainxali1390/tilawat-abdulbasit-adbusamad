@@ -69,7 +69,21 @@ async function lockArt(tr){
     while(fs>11&&g.measureText(tx).width>W-96){fs--;g.font=(isAr()?"500 "+fs+"px 'IBM Plex Sans Arabic'":"500 "+fs+"px 'El Messiri'");if("letterSpacing" in g&&!isAr())g.letterSpacing=Math.max(1,fs/4)+"px"}
     g.fillText(tx,W/2,fy+38);
   }
-  LA.key=key;LA.url=c.toDataURL("image/jpeg",.88);
+  const data=c.toDataURL("image/jpeg",.88);
+  /* handed to the phone as an ordinary same-origin image file (kept in a cache the service worker serves from); without a
+     service worker, as the image data itself */
+  let url=data;
+  try{
+    if("caches" in window&&navigator.serviceWorker&&navigator.serviceWorker.controller){
+      const blob=await new Promise(r=>c.toBlob(r,"image/jpeg",.88));
+      const h=Array.from(key).reduce((q,ch)=>(q*31+ch.charCodeAt(0))>>>0,7).toString(36);
+      url=new URL("lockart/"+h+".jpg",location.href).href;
+      const cache=await caches.open("la-art");
+      const old=await cache.keys();if(old.length>12)await Promise.all(old.slice(0,old.length-12).map(k=>cache.delete(k)));
+      await cache.put(url,new Response(blob,{headers:{"Content-Type":"image/jpeg"}}));
+    }
+  }catch(e){url=data}
+  LA.key=key;LA.url=url;
   return LA.url;
 }
 /* set the phone's media info for a track: at once with the app icon, then with the drawn picture when ready */

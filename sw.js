@@ -12,7 +12,7 @@
  * All paths are relative to this file, so the app works from a GitHub Pages sub-folder, a custom
  * domain or a local server without changes. Change VERSION whenever the list below changes.
  */
-const VERSION = 'v129';
+const VERSION = 'v130';
 const PREFIX = 'abdulbasit-';
 const SHELL_CACHE = PREFIX + 'shell-' + VERSION;
 const QURAN_CACHE = PREFIX + 'quran-v1';   // package versions are fixed, so these never go stale
@@ -142,6 +142,13 @@ self.addEventListener('fetch', event => {
   }
   if (req.method !== 'GET') return;
   const url = new URL(req.url);
+
+  // the lock-screen picture drawn by the page (js/lockart.js) is kept in its own cache and served from there, so the phone
+  // can load it like any image file
+  if (url.origin === location.origin && url.pathname.includes('/lockart/')) {
+    event.respondWith(caches.open('la-art').then(c => c.match(req, {ignoreSearch: true})).then(r => r || fetch('assets/icons/basit-512.png')));
+    return;
+  }
 
   // audio is streamed (and seeked with range requests) straight from the network
   if (req.headers.has('range') || isAudio(req, url)) return;
