@@ -36,7 +36,11 @@ img,svg{max-width:100%}
   #home .hcol2 .sec:first-child{margin-top:16px}
   .agrid{grid-template-columns:repeat(4,1fr)}
   .slist{grid-template-columns:repeat(3,1fr)}
-  #favList .card,#recentList{columns:2;column-gap:0}
+  /* favourites in two columns (as a grid, so a row's title and play button never split across columns); Recently Played stays one column */
+  #favList .card{display:grid;grid-template-columns:1fr 1fr;column-gap:0;align-items:stretch}
+  #favList .card>.row{min-width:0}
+  #favList .card>.row:nth-child(2){border-top:0}
+  #favList .card>.row:nth-child(odd){border-inline-end:1px solid var(--line2)}
 }
 @media (max-height:520px) and (orientation:landscape){
   .bar{height:46px}
