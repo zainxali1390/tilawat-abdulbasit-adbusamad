@@ -90,7 +90,8 @@ function renderPins(force){
   if(sig===_pinSig&&force!==true)return;_pinSig=sig;
   ["np","pl"].forEach(id=>{
     const row=$("#"+id+"Pins");if(!row)return;
-    row.hidden=!has;if(!has){$("#"+id+"Marks").innerHTML="";return}
+    if(id==="np"){const pb=$("#npPinBtn");if(pb){pb.style.visibility=has?"":"hidden";pb.setAttribute("aria-label",t("pinThis"))}}
+    row.hidden=!has||(id==="np"&&!m.length);if(!has){$("#"+id+"Marks").innerHTML="";return}
     row.innerHTML=`<button class="pinbtn" data-pinadd aria-label="${t("pinThis")}">${ic("pin")}${t("pin")}</button>`+m.map(at=>chipHTML(cur.k,at,Math.abs(c-at)<2)).join("");
     const side=document.documentElement.dir==="rtl"?"right":"left";
     $("#"+id+"Marks").innerHTML=isFinite(d)&&d>0?m.map(at=>`<i style="${side}:${Math.min(100,at/d*100)}%"></i>`).join(""):"";
