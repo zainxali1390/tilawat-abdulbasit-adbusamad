@@ -1,0 +1,83 @@
+/* Lock-screen / notification picture for the recitation playing: its surahs in Thuluth calligraphy over a photo of the
+   Sheikh, with the place and year underneath. The calligraphy is pre-drawn (assets/sn/: "surah", "wa" and 001–114, white
+   on transparent, drawn once from DecoType Thuluth II; the font itself is not shipped), tinted and laid out here on a
+   canvas, and handed to the phone as the media-session artwork. Layout: "سورة" in white, the surah names in gold, one
+   surah per line (at most three). */
+const LA={img:{},key:"",url:"",idx:null};
+const LA_SIZE=512,LA_GOLD="#e0b378",LA_WHITE="#f7f2e6",LA_STATIC="assets/icons/basit-512.png";
+function laImg(src){
+  return LA.img[src]||(LA.img[src]=new Promise((res,rej)=>{const i=new Image();i.onload=()=>res(i);i.onerror=()=>{delete LA.img[src];rej()};i.src=src}));
+}
+const laNorm=s=>String(s).replace(/[ً-ٰٟـ]/g,"").replace(/[أإآٱ]/g,"ا").replace(/ى/g,"ي").replace(/ة/g,"ه").replace(/\s+/g," ").trim();
+/* the surahs of a recording, in order: a plain surah track, or the names in its Arabic title ("المزمل (1–20) · النبأ") */
+function laSurahs(tr){
+  if(!tr)return [];
+  if(!tr.eg&&tr.n)return [tr.n];
+  if(!LA.idx){LA.idx=new Map();SURAHS.forEach((s,i)=>LA.idx.set(laNorm(s[0]),i+1))}
+  const out=[];
+  for(let part of String(tr.tAr||"").split("·")){
+    part=part.replace(/\(.*?\)/g,"").replace(/[0-9٠-٩–\-]/g,"").replace(/^\s*(سورة|الربع)\s*/,"");
+    const n=LA.idx.get(laNorm(part));if(n&&!out.includes(n))out.push(n);
+  }
+  return out;
+}
+function laPlace(tr){
+  if(!tr.eg)return "";
+  const p=isAr()?(tr.pAr||tr.aAr):(tr.pEn||tr.aEn);
+  return [p,tr.y].filter(Boolean).join(" · ");
+}
+/* a white-on-transparent image drawn in a colour */
+function laTint(img,col){
+  const c=document.createElement("canvas");c.width=img.width;c.height=img.height;const g=c.getContext("2d");
+  g.drawImage(img,0,0);g.globalCompositeOperation="source-in";g.fillStyle=col;g.fillRect(0,0,c.width,c.height);return c;
+}
+async function lockArt(tr){
+  const sus=laSurahs(tr).slice(0,3),place=laPlace(tr);
+  const b=(typeof BGS!=="undefined"&&(BGS.find(x=>x[0]===S.bgc)||BGS[0]))||["","#131b3c","#070c22"];
+  const key=[sus.join(","),place,b[0],S.lang].join("|");
+  if(key===LA.key&&LA.url)return LA.url;
+  const [bg,sw,wa,...names]=await Promise.all([laImg("assets/images/lock-bg.jpg"),laImg("assets/sn/surah.png"),laImg("assets/sn/wa.png"),
+    ...sus.map(n=>laImg("assets/sn/"+String(n).padStart(3,"0")+".png"))]);
+  try{await document.fonts.load("500 20px 'El Messiri'")}catch(e){}
+  const W=LA_SIZE,c=document.createElement("canvas");c.width=c.height=W;const g=c.getContext("2d");
+  const gr=g.createLinearGradient(0,0,0,W);gr.addColorStop(0,b[3]||b[1]);gr.addColorStop(1,b[1]);g.fillStyle=gr;g.fillRect(0,0,W,W);
+  g.globalAlpha=.3;g.drawImage(bg,0,0,W,W);g.globalAlpha=1;
+  /* darker towards the bottom, where the phone writes its own title */
+  const sh=g.createLinearGradient(0,W*.55,0,W);sh.addColorStop(0,"rgba(0,0,0,0)");sh.addColorStop(1,"rgba(0,0,0,.45)");g.fillStyle=sh;g.fillRect(0,0,W,W);
+  g.strokeStyle="#d9bb74";g.globalAlpha=.6;g.lineWidth=1.5;g.strokeRect(23,23,W-46,W-46);g.globalAlpha=.3;g.strokeRect(31,31,W-62,W-62);g.globalAlpha=1;
+  /* the calligraphy: line 1 "سورة" + first name, then "و" + each further name; right to left, centred */
+  const lines=names.map((im,i)=>i===0?[[laTint(sw,LA_WHITE),18],[laTint(im,LA_GOLD),0]]:[[laTint(wa,LA_GOLD),-4],[laTint(im,LA_GOLD),0]]);
+  const maxW=W-110,lineH=names.length>2?78:92;
+  let sc=names.length>2?.44:.5;
+  for(const L of lines){const w=L.reduce((q,[im,gap])=>q+im.width*sc+gap,0);if(w>maxW)sc=Math.min(sc,sc*maxW/w)}
+  const imgH=210*sc,top=(names.length?W*.43-((lines.length-1)*lineH+imgH)/2:0);
+  g.shadowColor="rgba(0,0,0,.6)";g.shadowBlur=8;
+  lines.forEach((L,li)=>{
+    const w=L.reduce((q,[im,gap])=>q+im.width*sc+gap,0);let x=(W+w)/2;const y=top+li*lineH;
+    for(const [im,gap] of L){const iw=im.width*sc;x-=iw;g.drawImage(im,x,y,iw,imgH);x-=gap}
+  });
+  g.shadowBlur=0;
+  /* the place and year */
+  const fy=names.length?Math.min(W-150,top+(lines.length-1)*lineH+imgH+22):W*.5;
+  if(place){
+    g.fillStyle="#d9bb74";g.save();g.translate(W/2,fy);g.rotate(Math.PI/4);g.fillRect(-3.5,-3.5,7,7);g.restore();
+    g.strokeStyle="#d9bb74";g.globalAlpha=.6;g.lineWidth=1;g.beginPath();g.moveTo(W/2-66,fy);g.lineTo(W/2-12,fy);g.moveTo(W/2+12,fy);g.lineTo(W/2+66,fy);g.stroke();g.globalAlpha=1;
+    g.fillStyle="#efe6cf";g.textAlign="center";g.direction=isAr()?"rtl":"ltr";
+    g.font=(isAr()?"500 22px 'IBM Plex Sans Arabic'":"500 19px 'El Messiri'");
+    if("letterSpacing" in g&&!isAr())g.letterSpacing="5px";
+    const tx=isAr()?place:place.toUpperCase();let fs=isAr()?22:19;
+    while(fs>11&&g.measureText(tx).width>W-96){fs--;g.font=(isAr()?"500 "+fs+"px 'IBM Plex Sans Arabic'":"500 "+fs+"px 'El Messiri'");if("letterSpacing" in g&&!isAr())g.letterSpacing=Math.max(1,fs/4)+"px"}
+    g.fillText(tx,W/2,fy+38);
+  }
+  LA.key=key;LA.url=c.toDataURL("image/jpeg",.88);
+  return LA.url;
+}
+/* set the phone's media info for a track: at once with the app icon, then with the drawn picture when ready */
+function laMeta(tr,title,album){
+  if(!("mediaSession" in navigator))return;
+  const base={title,artist:"Abdul Basit Abdul Samad",album};
+  try{navigator.mediaSession.metadata=new MediaMetadata(Object.assign({artwork:[{src:new URL(LA_STATIC,location.href).href,sizes:"512x512",type:"image/png"}]},base))}catch(e){}
+  lockArt(tr).then(url=>{if(cur!==tr||!url)return;
+    try{navigator.mediaSession.metadata=new MediaMetadata(Object.assign({artwork:[{src:url,sizes:LA_SIZE+"x"+LA_SIZE,type:"image/jpeg"}]},base))}catch(e){}
+  }).catch(()=>{});
+}

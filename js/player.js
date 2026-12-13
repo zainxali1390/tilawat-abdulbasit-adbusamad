@@ -37,7 +37,7 @@ function playTrack(tr,opt){
   syncRows();
   if($("#loc").classList.contains("on"))renderLoc();if($("#collections").classList.contains("on")&&$("#cq").value)renderCollections();
   if("mediaSession" in navigator){
-    try{navigator.mediaSession.metadata=new MediaMetadata({title:trTitle(tr),artist:"Abdul Basit Abdul Samad",album:trSub(tr)});
+    try{if(typeof laMeta==="function")laMeta(tr,trTitle(tr),trSub(tr));else navigator.mediaSession.metadata=new MediaMetadata({title:trTitle(tr),artist:"Abdul Basit Abdul Samad",album:trSub(tr)});
       navigator.mediaSession.setActionHandler("previoustrack",()=>step(-1));
       navigator.mediaSession.setActionHandler("nexttrack",()=>step(1));
       navigator.mediaSession.setActionHandler("play",()=>au.play());
