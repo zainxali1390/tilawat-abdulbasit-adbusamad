@@ -1,6 +1,6 @@
 /* Recitations: tracks, Live/Radio collections, favourites, khatmas, YouTube khatma, file-name repair, colour swatches and sheets */
 /* tracks: one playable item (a surah from a full set, or a single recording) */
-const isAr=()=>S.lang==="ar";
+const isAr=()=>S.lang==="ar"||S.lang==="ur"; /* right-to-left, Arabic names */
 function surahTrack(r,n){return{k:r.id+":"+n,url:r.surahs[n],n,rec:r.id}}
 function egTrack(ai,si,ii){const a=AREAS[ai],sc=a.secs[si],it=sc.items[ii];
   return{k:"eg:"+it[0]+":"+it[1],url:EG_BASE[it[0]]+encodeURIComponent(it[1]),eg:1,n:0,tAr:it[2],tEn:it[3],y:it[4],pAr:it[5],pEn:it[6],aAr:a.ar,aEn:a.en,sAr:sc.ar,sEn:sc.en}}
@@ -15,7 +15,7 @@ function trSub(tr){
 function trInfo(tr){
   if(!tr.eg){const r=RECITATIONS.find(x=>x.id===tr.rec);return{style:rs(r),year:"",loc:"",src:r?r.source:""}}
   const p=isAr()?tr.pAr:tr.pEn,a=isAr()?tr.aAr:tr.aEn;
-  return{style:isAr()?tr.sAr:tr.sEn,year:tr.y,loc:p&&p!==a?p+" · "+a:a,src:(tr.k||"").startsWith("kf:")?(isAr()?"مضمّن في التطبيق":"Built into the app"):"archive.org"};
+  return{style:isAr()?tr.sAr:tr.sEn,year:tr.y,loc:p&&p!==a?p+" · "+a:a,src:(tr.k||"").startsWith("kf:")?t("builtIn"):"archive.org"};
 }
 function rowHTML(tr,attr){return `<div class="row${cur&&cur.k===tr.k?" playing":""}"><div class="tx"><b>${trTitle(tr)}</b><small>${trSub(tr)}</small></div><button class="playc" ${attr}>${ic("play")}</button></div>`}
 const validTr=x=>x&&x.url&&x.k&&(!x.eg||x.tEn);
@@ -185,7 +185,7 @@ $("#klist").addEventListener("click",e=>{const b=e.target.closest("[data-k]");if
 let kCur={K:null,list:[]};
 async function renderKhatma(){
   const K=KHATMAS.find(x=>x.id===S.kid)||KHATMAS[0];kCur.K=K;
-  $("#kTitle").textContent=isAr()?"الختمة":"Khatma";
+  $("#kTitle").textContent=t("khatmaT");
   $("#kAr").textContent=K.ar;$("#kSub").textContent=isAr()?"":K.en;{const n=isAr()?K.noteAr:K.noteEn;$("#kNote").textContent=n||"";$("#kNote").hidden=!n}
   if(K.yt){renderYtKhatma(K);return}
   $("#ytWrap").hidden=true;
@@ -296,7 +296,7 @@ function renderRecSel(){
   $("#rpRiw").textContent=riwName(c.riwaya);
   $("#rpRiwSeg").innerHTML=RIWAYAT.map(([k,en,ar])=>`<button class="${k===c.riwaya?"on":""}" data-riw="${k}">${isAr()?ar.split(" ")[0]:en.split(" ")[0]}</button>`).join("");
   $("#rpKindSeg").innerHTML=KINDS.map(k=>{const r=findRec(c.riwaya,k);return `<button class="${r&&r.id===c.id?"on":""}" data-kind="${k}"${r?"":" disabled"}>${t(k)}${r?"":`<small>${t("notRecorded")}</small>`}</button>`}).join("");
-  if(sheetMode==="riwaya")$("#sheetBody").innerHTML=RIWAYAT.map(([k,en,ar])=>`<div class="grp"><h5>${isAr()?`<span class="ar u-m0">${ar}</span>`:`${en}<span class="ar">${ar}</span>`}</h5><div class="card">${KINDS.map(kd=>{const r=findRec(k,kd);return `<button class="opt${r&&r.id===c.id?" on":""}" ${r?`data-pick="${r.id}"`:"disabled"}><span class="dot"></span><span class="tx"><b>${t(kd)}</b><small>${r?(isAr()?"١١٤ سورة":"114 surahs"):t("notRecorded")}</small></span></button>`}).join("")}</div></div>`).join("");
+  if(sheetMode==="riwaya")$("#sheetBody").innerHTML=RIWAYAT.map(([k,en,ar])=>`<div class="grp"><h5>${isAr()?`<span class="ar u-m0">${ar}</span>`:`${en}<span class="ar">${ar}</span>`}</h5><div class="card">${KINDS.map(kd=>{const r=findRec(k,kd);return `<button class="opt${r&&r.id===c.id?" on":""}" ${r?`data-pick="${r.id}"`:"disabled"}><span class="dot"></span><span class="tx"><b>${t(kd)}</b><small>${r?t("n114"):t("notRecorded")}</small></span></button>`}).join("")}</div></div>`).join("");
 }
 function setRec(id){if(!id){closeSheet();return}const same=curRec().id===id;S.recId=id;save();renderRecSel();closeSheet();if(!same&&cur&&!cur.eg)playSurah(cur.n)}
 let sheetMode="riwaya";

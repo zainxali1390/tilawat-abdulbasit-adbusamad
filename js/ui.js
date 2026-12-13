@@ -21,8 +21,8 @@ try{matchMedia("(prefers-color-scheme: light)").addEventListener("change",()=>S.
 /* language */
 function applyLang(){
   const l=S.lang||"en";
-  document.documentElement.lang=l;document.documentElement.dir=l==="ar"?"rtl":"ltr";
-  document.body.classList.toggle("lang-ar",l==="ar");
+  document.documentElement.lang=l;document.documentElement.dir=(l==="ar"||l==="ur")?"rtl":"ltr";
+  document.body.classList.toggle("lang-ar",l==="ar"||l==="ur");document.body.classList.toggle("lang-ur",l==="ur");
   $$("[data-i18n]").forEach(el=>el.textContent=t(el.dataset.i18n));
   $$("[data-i18n-ph]").forEach(el=>el.placeholder=t(el.dataset.i18nPh));
   $("#curLang").textContent=(LANGS.find(x=>x[0]===l)||LANGS[0])[1];
