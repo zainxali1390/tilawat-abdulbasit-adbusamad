@@ -4,7 +4,7 @@
    canvas, and handed to the phone as the media-session artwork. Layout: "سورة" in white, the surah names in gold, one
    surah per line (at most three). */
 const LA={img:{},key:"",url:"",idx:null};
-const LA_SIZE=512,LA_GOLD="#e0b378",LA_WHITE="#f7f2e6",LA_STATIC="assets/icons/basit-512.png";
+const LA_SIZE=1024,LA_GOLD="#e0b378",LA_WHITE="#f7f2e6",LA_STATIC="assets/icons/basit-512.png";
 function laImg(src){
   return LA.img[src]||(LA.img[src]=new Promise((res,rej)=>{const i=new Image();i.onload=()=>res(i);i.onerror=()=>{delete LA.img[src];rej()};i.src=src}));
 }
@@ -38,44 +38,44 @@ async function lockArt(tr){
   if(key===LA.key&&LA.url)return LA.url;
   const [bg,sw,wa,...names]=await Promise.all([laImg("assets/images/lock-bg.jpg"),laImg("assets/sn/surah.png"),laImg("assets/sn/wa.png"),
     ...sus.map(n=>laImg("assets/sn/"+String(n).padStart(3,"0")+".png"))]);
-  try{await document.fonts.load("500 20px 'El Messiri'")}catch(e){}
+  try{await document.fonts.load("500 38px 'El Messiri'")}catch(e){}
   const W=LA_SIZE,c=document.createElement("canvas");c.width=c.height=W;const g=c.getContext("2d");
   const gr=g.createLinearGradient(0,0,0,W);gr.addColorStop(0,b[3]||b[1]);gr.addColorStop(1,b[1]);g.fillStyle=gr;g.fillRect(0,0,W,W);
-  g.globalAlpha=.3;g.drawImage(bg,0,0,W,W);g.globalAlpha=1;
+  g.globalAlpha=.26;g.drawImage(bg,0,0,W,W);g.globalAlpha=1;
   /* darker towards the bottom, where the phone writes its own title */
   const sh=g.createLinearGradient(0,W*.55,0,W);sh.addColorStop(0,"rgba(0,0,0,0)");sh.addColorStop(1,"rgba(0,0,0,.45)");g.fillStyle=sh;g.fillRect(0,0,W,W);
-  g.strokeStyle="#d9bb74";g.globalAlpha=.6;g.lineWidth=1.5;g.strokeRect(23,23,W-46,W-46);g.globalAlpha=.3;g.strokeRect(31,31,W-62,W-62);g.globalAlpha=1;
+  g.strokeStyle="#d9bb74";g.globalAlpha=.6;g.lineWidth=3;g.strokeRect(46,46,W-92,W-92);g.globalAlpha=.3;g.strokeRect(62,62,W-124,W-124);g.globalAlpha=1;
   /* the calligraphy: line 1 "سورة" + first name, then "و" + each further name; right to left, centred */
   const lines=names.map((im,i)=>i===0?[[laTint(sw,LA_WHITE),18],[laTint(im,LA_GOLD),0]]:[[laTint(wa,LA_GOLD),-4],[laTint(im,LA_GOLD),0]]);
-  const maxW=W-110,lineH=names.length>2?78:92;
-  let sc=names.length>2?.44:.5;
+  const maxW=W-200,lineH=names.length>2?150:180;
+  let sc=names.length>2?.86:1.05;
   for(const L of lines){const w=L.reduce((q,[im,gap])=>q+im.width*sc+gap,0);if(w>maxW)sc=Math.min(sc,sc*maxW/w)}
-  const imgH=210*sc,top=(names.length?W*.43-((lines.length-1)*lineH+imgH)/2:0);
-  g.shadowColor="rgba(0,0,0,.6)";g.shadowBlur=8;
+  const imgH=210*sc,top=(names.length?W*.42-((lines.length-1)*lineH+imgH)/2:0);
+  g.shadowColor="rgba(0,0,0,.75)";g.shadowBlur=18;
   lines.forEach((L,li)=>{
     const w=L.reduce((q,[im,gap])=>q+im.width*sc+gap,0);let x=(W+w)/2;const y=top+li*lineH;
     for(const [im,gap] of L){const iw=im.width*sc;x-=iw;g.drawImage(im,x,y,iw,imgH);x-=gap}
   });
   g.shadowBlur=0;
   /* the place and year */
-  const fy=names.length?Math.min(W-150,top+(lines.length-1)*lineH+imgH+22):W*.5;
+  const fy=names.length?Math.min(W-300,top+(lines.length-1)*lineH+imgH+44):W*.5;
   if(place){
-    g.fillStyle="#d9bb74";g.save();g.translate(W/2,fy);g.rotate(Math.PI/4);g.fillRect(-3.5,-3.5,7,7);g.restore();
-    g.strokeStyle="#d9bb74";g.globalAlpha=.6;g.lineWidth=1;g.beginPath();g.moveTo(W/2-66,fy);g.lineTo(W/2-12,fy);g.moveTo(W/2+12,fy);g.lineTo(W/2+66,fy);g.stroke();g.globalAlpha=1;
+    g.fillStyle="#d9bb74";g.save();g.translate(W/2,fy);g.rotate(Math.PI/4);g.fillRect(-7,-7,14,14);g.restore();
+    g.strokeStyle="#d9bb74";g.globalAlpha=.6;g.lineWidth=2;g.beginPath();g.moveTo(W/2-132,fy);g.lineTo(W/2-24,fy);g.moveTo(W/2+24,fy);g.lineTo(W/2+132,fy);g.stroke();g.globalAlpha=1;
     g.fillStyle="#efe6cf";g.textAlign="center";g.direction=isAr()?"rtl":"ltr";
-    g.font=(isAr()?"500 22px 'IBM Plex Sans Arabic'":"500 19px 'El Messiri'");
-    if("letterSpacing" in g&&!isAr())g.letterSpacing="5px";
-    const tx=isAr()?place:place.toUpperCase();let fs=isAr()?22:19;
-    while(fs>11&&g.measureText(tx).width>W-96){fs--;g.font=(isAr()?"500 "+fs+"px 'IBM Plex Sans Arabic'":"500 "+fs+"px 'El Messiri'");if("letterSpacing" in g&&!isAr())g.letterSpacing=Math.max(1,fs/4)+"px"}
-    g.fillText(tx,W/2,fy+38);
+    g.font=(isAr()?"500 44px 'IBM Plex Sans Arabic'":"500 38px 'El Messiri'");
+    if("letterSpacing" in g&&!isAr())g.letterSpacing="10px";
+    const tx=isAr()?place:place.toUpperCase();let fs=isAr()?44:38;
+    while(fs>22&&g.measureText(tx).width>W-192){fs--;g.font=(isAr()?"500 "+fs+"px 'IBM Plex Sans Arabic'":"500 "+fs+"px 'El Messiri'");if("letterSpacing" in g&&!isAr())g.letterSpacing=Math.max(2,fs/4)+"px"}
+    g.fillText(tx,W/2,fy+76);
   }
-  const data=c.toDataURL("image/jpeg",.88);
+  const data=c.toDataURL("image/jpeg",.92);
   /* handed to the phone as an ordinary same-origin image file (kept in a cache the service worker serves from); without a
      service worker, as the image data itself */
   let url=data;
   try{
     if("caches" in window&&navigator.serviceWorker&&navigator.serviceWorker.controller){
-      const blob=await new Promise(r=>c.toBlob(r,"image/jpeg",.88));
+      const blob=await new Promise(r=>c.toBlob(r,"image/jpeg",.92));
       const h=Array.from(key).reduce((q,ch)=>(q*31+ch.charCodeAt(0))>>>0,7).toString(36);
       url=new URL("lockart/"+h+".jpg",location.href).href;
       const cache=await caches.open("la-art");
