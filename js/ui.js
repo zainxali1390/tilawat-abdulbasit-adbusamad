@@ -1,16 +1,19 @@
 /* Theme, language and the surah list */
 /* theme */
+function mixHex(a,b,t){const p=h=>[1,3,5].map(i=>parseInt(h.slice(i,i+2),16)),x=p(a),y=p(b);return "#"+x.map((v,i)=>Math.round(v+(y[i]-v)*t).toString(16).padStart(2,"0")).join("")}
 function applyTheme(){
   const sysLight=window.matchMedia&&matchMedia("(prefers-color-scheme: light)").matches;
   const light=S.theme==="light"||(S.theme==="system"&&sysLight);
   document.body.classList.toggle("light",light);
   const b=BGS.find(x=>x[0]===S.bgc)||BGS[0], o=light?5:1;
   const r=document.body.style;
-  ["--bg","--bg2","--card","--card2"].forEach((k,i)=>r.setProperty(k,b[o+i]));
+  /* light theme: cards are a lighter tint of the chosen colour (not near-white), so the page and cards stay one colour family */
+  const vals=light?[b[5],b[6],mixHex(b[5],"#ffffff",.42),mixHex(b[5],"#ffffff",.26)]:b.slice(1,5);
+  ["--bg","--bg2","--card","--card2"].forEach((k,i)=>r.setProperty(k,vals[i]));
   /* opening screen follows the theme too (light or dark); clear values older versions set on it */
   const sp=$("#splash").style;["--bg","--bg2","--card","--card2","--gold","--gold2","--text","--muted","--line","--line2"].forEach(k=>sp.removeProperty(k));
   /* light theme: a soft deep bronze for gold text and icons (readable on pale backgrounds), a brighter gold for gradients */
-  r.setProperty("--gold",light?"#5c4108":"#d3b06e");r.setProperty("--gold2",light?"#c99a3e":"#eed59e");
+  r.setProperty("--gold",light?"#B89A50":"#d3b06e");r.setProperty("--gold2",light?"#cdb373":"#eed59e");
   $('meta[name="theme-color"]').content=b[o];
   $$("#themeChips .chip").forEach(c=>c.classList.toggle("on",c.dataset.theme===S.theme));
   renderSwatches();
