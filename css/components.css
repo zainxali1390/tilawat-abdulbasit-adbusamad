@@ -346,12 +346,13 @@ body.light #mushaf{--mp-bg:color-mix(in srgb,#fdfaf3 86%,var(--bg));--mp-ink:#1b
 .w.hl{background:var(--mp-hl)}
 .w.play{background:var(--mp-hl2)}
 .qend{color:var(--mp-acc)}
+.ql.qt{font-family:'Scheherazade New','Amiri Quran',serif;line-height:1.9}
 /* translation view */
 #mTr{max-width:640px;margin:0 auto;width:100%}
 .trh{text-align:center;padding:14px 0 6px}
 .trh b{display:block;font-family:'Amiri',var(--ar);font-size:26px;color:var(--mp-acc)}
 .trh small{color:var(--muted);font-size:12.5px}
-.trbism{font-family:'Amiri Quran','Amiri',serif;text-align:center;font-size:24px;color:var(--mp-ink);padding:4px 0 10px}
+.trbism{font-family:'Scheherazade New','Amiri Quran',serif;text-align:center;font-size:24px;color:var(--mp-ink);padding:4px 0 10px}
 .tv{padding:14px 2px;border-top:1px solid var(--mp-line)}
 .tv.play,.tv.hl{background:var(--mp-hl);border-radius:12px;padding-inline:10px}
 .tv .tk{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:6px}
@@ -359,7 +360,7 @@ body.light #mushaf{--mp-bg:color-mix(in srgb,#fdfaf3 86%,var(--bg));--mp-ink:#1b
 .tv .tk>div{display:flex;gap:2px}
 .tv .tk .ib{width:34px;height:34px}
 .tv .tk .ib svg{width:17px;height:17px}
-.tv .ta{font-family:'Amiri Quran','Amiri',serif;direction:rtl;text-align:right;font-size:calc(var(--trs,1) * 25px);line-height:2.1;color:var(--mp-ink)}
+.tv .ta{font-family:'Scheherazade New','Amiri Quran',serif;direction:rtl;text-align:right;font-size:calc(var(--trs,1) * 25px);line-height:2.1;color:var(--mp-ink)}
 .tv .te{font-size:calc(var(--trs,1) * 15px);line-height:1.6;color:var(--text);margin-top:4px}
 .trnav{display:flex;justify-content:space-between;gap:10px;padding:16px 0}
 .trnav button{flex:1;padding:11px;border:1px solid var(--mp-line);border-radius:12px;color:var(--mp-acc);font-size:13.5px}

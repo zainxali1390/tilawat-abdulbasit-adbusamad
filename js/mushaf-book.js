@@ -28,8 +28,7 @@ function mView(){
 async function bookLoad(n){
   if(n<1||n>604)return null;
   const d=await qPageData(n);
-  const fonts=new Set();d.lines.forEach(l=>l.words.forEach(w=>fonts.add(w.font)));
-  await Promise.all([...fonts].map(qFont));
+  await qPrep(d);
   return d;
 }
 function bookPageHTML(n,d){
@@ -37,7 +36,7 @@ function bookPageHTML(n,d){
   return `<div class="ph"><span>${isAr()?"سورة "+SURAHS[su-1][0]:SURAHS[su-1][1]}</span><span>${fmtN("juzN",{n:juzOf(n)})}</span></div>`+
     `<div class="blines">${qLinesHTML(d.lines)}</div><div class="pf">${numFmt(n)}</div>`;
 }
-const lineW=l=>{let s=0;for(const c of l.children)s+=c.getBoundingClientRect().width;return s};
+const lineW=l=>{let s=0;for(const c of l.children)s+=c.getBoundingClientRect().width;return s+(parseFloat(getComputedStyle(l).columnGap)||0)*Math.max(0,l.children.length-1)};
 const widest=el=>{let m=0;el.querySelectorAll(".ql:not(.qc)").forEach(l=>{const w=lineW(l);if(w>m)m=w});return m};
 
 /* the widest line of a full page at 20px: the same for every full page, so every spread is the same size */

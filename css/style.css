@@ -5,10 +5,10 @@
   --gold:#d3b06e;--gold2:#eed59e;--on-gold:#1c1810;
   --text:#ece7dd;--muted:#a8a294;
   --parch:#f3e7c9;--parch2:#e8d6a8;--ink:#2a2213;
-  --ui:'Inter',system-ui,-apple-system,'Segoe UI',Roboto,sans-serif;
-  --serif:'Cormorant Garamond',Georgia,'Times New Roman',serif;
+  --ui:'Quicksand',system-ui,-apple-system,'Segoe UI',Roboto,sans-serif;
+  --serif:'El Messiri',Georgia,'Times New Roman',serif;
   --ar:'Amiri','Scheherazade New','Traditional Arabic',serif;
-  --arui:'Tajawal','Segoe UI',Tahoma,sans-serif;
+  --arui:'IBM Plex Sans Arabic','Segoe UI',Tahoma,sans-serif;
   --st:env(safe-area-inset-top,0px);--sb:env(safe-area-inset-bottom,0px);
 }
 body.light{

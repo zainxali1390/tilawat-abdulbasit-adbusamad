@@ -10,6 +10,30 @@ const fmtN=(k,o)=>t(k).replace(/\{(\w)\}/g,(_,x)=>numFmt(o[x]));
 const juzOf=p=>{let j=1;JUZ_PAGE.forEach((s,i)=>{if(s<=p)j=i+1});return j};
 const surahAt=p=>{let s=1;SURAH_PAGE.forEach((x,i)=>{if(x<=p)s=i+1});return s};
 const sName=n=>isAr()?SURAHS[n-1][0]:SURAHS[n-1][1];
+/* Mushaf text: Uthmani script (quran-json) in the Scheherazade New font, laid out on the Madinah page lines (QCF4 page data) */
+const QTXF="'Scheherazade New'";
+const qUth={};
+const Q_MERGE={"15:7":0,"27:20":3,"36:22":0,"37:164":0,"41:47":24}; /* where two printed words are one word in the Uthmani text */
+function uthTokens(t){const out=[];for(const x of t.split(/\s+/)){if(!x)continue;if(out.length&&/^\p{M}/u.test(x))out[out.length-1]+=x;else out.push(x)}return out}
+function uthData(su){
+  if(!qUth[su])qUth[su]=fetch(QTR+su+".json").then(r=>{if(!r.ok)throw new Error("http");return r.json()}).then(j=>{const m={};j.verses.forEach(v=>m[su+":"+v.id]=uthTokens(v.text));return m}).catch(e=>{delete qUth[su];throw e});
+  return qUth[su];
+}
+async function qPrep(d,lines){
+  lines=lines||d.lines;const sus=new Set(),jobs=[];
+  lines.forEach(l=>l.words.forEach(w=>{if(w.verse_key)sus.add(+w.verse_key.split(":")[0]);if(w.type==="surah_header")jobs.push(qFont(w.font))}));
+  jobs.push(document.fonts.load("20px "+QTXF).catch(()=>{}));
+  const maps=await Promise.all([...sus].map(uthData));const M=Object.assign({},...maps);
+  lines.forEach(l=>l.words.forEach(w=>{
+    if(!w.verse_key||w.type!=="word"){return}
+    if(String(w.text||"").startsWith("#")){w.u="";return}
+    const T=M[w.verse_key]||[],i=(w.position||1)-1,m=Q_MERGE[w.verse_key];
+    w.u=m===undefined||i<m?T[i]:i===m?T[m]:i===m+1?"":T[i-1];
+    if(w.u===undefined)w.u=w.text||"";
+  }));
+  await Promise.all(jobs);
+}
+const Q_BISM="بِسۡمِ ٱللَّهِ ٱلرَّحۡمَٰنِ ٱلرَّحِيمِ";
 /* fonts and page data, loaded on demand and kept */
 const qFonts={},qPages={},qTr={};
 function qFont(name){
@@ -60,8 +84,7 @@ async function drawPage(n){
     // only the lines of the surah being read
     const lines=d.lines.filter(l=>{const w=l.words[0];if(w.type==="surah_header"||w.type==="bismillah")return w.sura===su;const k=l.words.find(x=>x.verse_key);return k&&+k.verse_key.split(":")[0]===su});
     if(!lines.length){el.hidden=true;el._drawn=true;pgList=pgList.filter(x=>x!==n);el._busy=false;return}
-    const fonts=new Set();lines.forEach(l=>l.words.forEach(w=>fonts.add(w.font)));
-    await Promise.all([...fonts].map(qFont));
+    await qPrep(d,lines);
     let h=`<div class="ph"><span>${isAr()?"سورة "+SURAHS[su-1][0]:SURAHS[su-1][1]}</span><span>${fmtN("juzN",{n:juzOf(n)})}</span></div>`;
     h+=qLinesHTML(lines);
     h+=`<div class="pf">${numFmt(n)}</div>`;
@@ -76,15 +99,19 @@ function qLinesHTML(lines){
   let h="";
   for(const l of lines){
     const w0=l.words[0];
-    if(w0.type==="surah_header"||w0.type==="bismillah"){h+=`<div class="ql qc ${w0.type==="surah_header"?"qh":"qb"}"><span style="font-family:${w0.font}">${w0.char}</span></div>`;continue}
-    h+=`<div class="ql">`+l.words.map(w=>w.verse_key?`<span class="w${w.type==="end"?" qend":""}" data-v="${w.verse_key}" style="font-family:${w.font}">${w.char}</span>`:`<span style="font-family:${w.font}">${w.char}</span>`).join("")+`</div>`;
+    if(w0.type==="surah_header"){h+=`<div class="ql qc qh"><span style="font-family:${w0.font}">${w0.char}</span></div>`;continue}
+    if(w0.type==="bismillah"){h+=`<div class="ql qc qb qt"><span>${Q_BISM}</span></div>`;continue}
+    h+=`<div class="ql qt">`+l.words.map(w=>{
+      if(w.type==="end"){const a=+w.verse_key.split(":")[1];return `<span class="w qend" data-v="${w.verse_key}">\u06DD${arNum(a)}</span>`}
+      if(w.verse_key)return w.u?`<span class="w" data-v="${w.verse_key}">${w.u}</span>`:"";
+      return `<span>${w.u||w.text||""}</span>`}).join("")+`</div>`;
   }
   return h;
 }
 function fitPage(el){
   const W=el.clientWidth;if(!W)return;
   el.style.setProperty("--qfs","20px");
-  let mx=0;el.querySelectorAll(".ql:not(.qc)").forEach(l=>{let s2=0;for(const c of l.children)s2+=c.getBoundingClientRect().width;if(s2>mx)mx=s2});
+  let mx=0;el.querySelectorAll(".ql:not(.qc)").forEach(l=>{let s2=0;for(const c of l.children)s2+=c.getBoundingClientRect().width;s2+=(parseFloat(getComputedStyle(l).columnGap)||0)*Math.max(0,l.children.length-1);if(s2>mx)mx=s2});
   const part=el.classList.contains("part"),short=el.classList.contains("short");
   let fs=mx?20*W*.985/mx:(mFs||24);
   if(short)fs=Math.min(fs,(mFs||W/17)*1.3);
