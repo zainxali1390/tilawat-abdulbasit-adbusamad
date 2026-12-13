@@ -68,3 +68,29 @@ and studio, with crowd noise) and on reversed copies of the same audio.
 | App test (tools/test_subtitles.js) | 27 checks pass: timing, hold, hide, basmala, long ayahs, numbers, cross-fade, position on every screen, toggle, light mode |
 
 When a stretch can't be placed with confidence, nothing is shown for it.
+
+## Unclear audio: using where the reciter is (13 Dec 2026)
+
+Your request: when the audio is unclear, the subtitles should use the surah and verse being recited to work out what is being read.
+
+1. **Between two placed stretches** (`tools/subs/align.py`, `BRIDGE_*`).
+   - A stretch the model heard unclearly gets a second chance when the stretches just before and after it (within 20 s each) are both placed. Unclear here means an old tape, the crowd, or a long held note.
+   - The recitation must then be between those two places, so the stretch is aligned only to that text, or to the lines just before it, for a repeat.
+   - There, up to 30 % of the letters may differ, instead of 12 %. The model's confidence check stays as strict as before: within 0.1 of its own best reading.
+   - One placed neighbour alone is not enough.
+2. **Inside one ayah** (`js/subtitles.js`). When something unclear is recited between two pieces of the same ayah, that ayah stays on the bar instead of being cleared. The reciter is still inside it.
+
+**Checks** (the 17 test recordings, the same as above):
+
+| Check | Result |
+| --- | --- |
+| Subtitled time | 15,891 s → 16,201 s (+310 s; 17 more stretches) |
+| Added stretches, against the separate verse map | 4 agree, 0 differ (the others fall where the verse map has no reading) |
+| Added stretches, order | every one lies between its two neighbours, in Quran order |
+| A stretch of a **different passage** put in its place (2,491 tries) | 0 accepted |
+| The same stretch **reversed** (841 tries) | 0 accepted |
+| The real stretch put back (841 tries) | 743 placed again (88 %) |
+| Reversed whole recordings | still 0 stretches placed |
+| App test (`tools/test_subtitles.js`) | 42 checks pass, including the new "same ayah stays" check |
+
+A looser model check (0.35 or 0.5) placed more, but it also accepted 2–24 of the foreign stretches, so it was not used.

@@ -39,6 +39,10 @@ const fnv=s=>{let h=0x811c9dc5;for(const b of Buffer.from(s,'utf8')){h^=b;h=Math
  x=await at(9.6);ok(x.on&&x.tx.startsWith('ذَٰلِكَ'),'after the ayah, through the silence: it stays (the bar does not disappear)');
  x=await at(12);ok(x.on&&x.tx==='','something recited that could not be named: the bar stays, with no ayah in it');
  x=await at(15.5);ok(x.on&&x.tx==='','after it, still no ayah until the next named one (an older ayah never comes back)');
+ /* an unclear stretch between two pieces of the same ayah: the ayah stays (the reciter is still inside it); between
+    different ayahs it is cleared */
+ ok(await p.evaluate(()=>{const P=[[100,400,2,5,0,3],[900,1200,2,5,4,8],[1500,1800,2,6,0,4]],keep=SUBS.u;SUBS.u=[[450,800],[1250,1400]];
+   const a=subAt(P,6),b=subAt(P,13);SUBS.u=keep;return a&&!a.blank&&a.i===0&&b&&b.blank&&b.i===1}),'unclear words inside one ayah: it stays; before a different ayah: cleared');
  x=await at(20.6);ok(x.on&&x.tx.startsWith('بِسۡمِ')&&x.numHidden,'the basmala before a surah: no number');
  /* every part of every piece is one line that fits the bar, without "…" */
  const lines=await p.evaluate(()=>{const out=[];const el=$('#subA .subtx'),l=$('#subBar .sublayers');

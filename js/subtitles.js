@@ -96,7 +96,10 @@ function subAt(p,t){
   if(i<0)return null;
   /* recitation that could not be placed, after this piece: from there until the next piece no ayah is shown */
   const u=SUBS.u;
-  if(u&&u.length){const after=p[i][1];for(const [a,b] of u){if(a/100>t)break;if(a>=after-5)return {i,blank:true}}}
+  /* except when the next named piece is the same ayah: the reciter is still inside it (a word heard unclearly, a
+     repeat), so it stays up (Dec 2026) */
+  const nx=p[i+1],same=nx&&p[i][2]&&nx[2]===p[i][2]&&nx[3]===p[i][3];
+  if(u&&u.length&&!same){const after=p[i][1];for(const [a,b] of u){if(a/100>t)break;if(a>=after-5)return {i,blank:true}}}
   const parts=subParts(i);if(!parts)return null;
   let k=0;while(k+1<parts.length&&parts[k+1].t-SUB_LEAD<=t)k++;
   return {i,k};

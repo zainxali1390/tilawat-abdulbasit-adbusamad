@@ -217,6 +217,9 @@ def place(Q, c, best_ref, ra, rb, ctx):
     return ((best_ref - sc) / len(c), ra + fl, ra + ll, {ra + k: v for k, v in first.items()}, ctx)
 
 
+BRIDGE_ED, BRIDGE_DEF, BRIDGE_GAP = 0.30, 0.10, 400
+
+
 def align(Q, wave, lp, vocab, maxdef=0.35, minletters=6):
     cl = class_logprobs(lp, vocab)
     segs = stretches(wave, cl)
@@ -311,13 +314,31 @@ def align(Q, wave, lp, vocab, maxdef=0.35, minletters=6):
             old = dict(r); judge(Q, r, x, minletters, maxdef)
             if r['ok']: r['replaced'] = True; break
             r.clear(); r.update(old)
+    # BETWEEN TWO PLACED STRETCHES (Dec 2026): a stretch the model heard unclearly (an old tape, the crowd, a long held
+    # note) is placed when the stretches just before and after it are placed. The recitation is then known to be
+    # between them, so the stretch can only be the text in between (or a repeat of the lines just before). There, more
+    # differences are allowed (BRIDGE_ED of the letters instead of 12 %), since the place no longer comes from a search
+    # in the whole Quran. One placed neighbour alone is not enough
+    for i, r in enumerate(res):
+        if r['ok'] or 'c0' not in r: continue
+        pv = next((x for x in res[i - 1::-1] if x['ok'] and not isbas(x)), None) if i else None
+        nx = next((x for x in res[i + 1:] if x['ok'] and not isbas(x)), None)
+        if pv is None or nx is None or r['a'] - pv['b'] > 20 or nx['a'] - r['b'] > 20: continue
+        lo, hi = pv['f1'], nx['f0']
+        if not (-60 <= hi - lo <= BRIDGE_GAP): continue
+        c = cl[r['c0']:int(round(r['b'] * FPS))]
+        x = place(Q, c, r['best_ref'], max(0, lo - 60), min(len(Q.L), hi + 10), True)
+        if x is None or x[1] < lo - 60 or x[2] > hi + 10 or x[0] > BRIDGE_DEF: continue
+        old = dict(r); judge(Q, r, x, minletters, BRIDGE_DEF, BRIDGE_ED)
+        if r['ok']: r['bridged'] = True
+        else: r.clear(); r.update(old)
     for r in res:
         for k in ('gl', 'best_ref', 'c0', 'short'): r.pop(k, None)
     finish(res)
     return res
 
 
-def judge(Q, rec, best, minletters, maxdef):
+def judge(Q, rec, best, minletters, maxdef, edfrac=0.12):
     """keep the placement only when it clearly is what the model heard; then the pieces per ayah"""
     defi, f0, f1, first, ctx = best
     gl = rec['gl']; a = rec['c0']
@@ -326,7 +347,7 @@ def judge(Q, rec, best, minletters, maxdef):
     ed = edit(gl, Q.L[f0:f1 + 1].tolist())
     # a short stretch can match somewhere in 325,000 letters by chance (time-reversed audio did, with 6-7 letters):
     # a place found by search needs 12 letters, a stretch that continues where the last one ended needs 6
-    ok = defi <= maxdef and nlet >= (minletters if ctx else 12) and ed <= 2 + 0.12 * max(len(gl), nlet)
+    ok = defi <= maxdef and nlet >= (minletters if ctx else 12) and ed <= 2 + edfrac * max(len(gl), nlet)
     short = not ok and not ctx and defi <= maxdef and minletters <= nlet < 12 and ed <= 2 + 0.12 * max(len(gl), nlet)
     rec.update({'def': round(defi, 3), 'n': nlet, 'g': len(gl), 'ed': ed, 'ok': bool(ok), 'f0': f0, 'f1': f1, 'pieces': [],
                 'short': bool(short)})
