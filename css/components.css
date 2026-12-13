@@ -723,3 +723,4 @@ body.light .lrow .tx small{color:var(--muted)}
 body:has(#player.on) .subbar,body:has(#home.on #npAyah:not([hidden])) .subbar{display:none}
 #home .npAyah .pa-ar{font-size:24px;line-height:1.8;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
 #home .npAyah .pa-tr{-webkit-line-clamp:2;cursor:default}
+.pa-tr,.tv .te,#vTrTxt{unicode-bidi:plaintext}

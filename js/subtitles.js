@@ -202,3 +202,6 @@ $("#subBar").addEventListener("keydown",e=>{if(e.key==="Enter"||e.key===" "){e.p
 window.addEventListener("resize",()=>{SUBS.parts.clear();SUBS.key="";subTick()});
 if(document.fonts&&document.fonts.ready)document.fonts.ready.then(()=>{SUBS.parts.clear();SUBS.key="";subTick()});
 document.addEventListener("click",e=>{if(e.target.closest('[data-tg="subs"]'))setTimeout(()=>{SUBS.code=undefined;subTrack()},0)});
+
+/* a new app language: the ayah cards are filled again, with the translation in that language */
+if(typeof applyLang==="function"){const _alS=applyLang;applyLang=function(){_alS.apply(this,arguments);PA_KEY="";NP_KEY="";NP_AY="";SUBS.key="";try{subTick()}catch(e){}}}
