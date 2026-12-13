@@ -685,10 +685,16 @@ body.subs-on .screen:not(.has-nav) .body{padding-bottom:calc(96px + var(--sb))}
 body.light .sub,body.light .suborn{color:#1b1810}
 body.light .sub{text-shadow:none}
 body.light .subnum{border-color:rgba(27,24,16,.45);color:#1b1810}
-body.light{--gold-lt:color-mix(in srgb,var(--gold) 62%,#fff)}
+
 body.light input[type=range]::-webkit-slider-runnable-track{background:linear-gradient(90deg,var(--gold-lt) var(--p,0%),var(--line) var(--p,0%))}
 body.light[dir=rtl] input[type=range]::-webkit-slider-runnable-track,[dir=rtl] body.light input[type=range]::-webkit-slider-runnable-track{background:linear-gradient(270deg,var(--gold-lt) var(--p,0%),var(--line) var(--p,0%))}
 body.light input[type=range]::-webkit-slider-thumb{background:var(--gold-lt)}
 body.light input[type=range]::-moz-range-progress{background:var(--gold-lt)}
 body.light input[type=range]::-moz-range-thumb{background:var(--gold-lt)}
 body.light .pinbtn{background:var(--gold-lt);color:#3a2e12}
+
+/* light theme: text in a deep shade of the chosen colour (--gold); icons, ornaments and accents stay gold #B89A50 (--gold-ic) */
+body.light{--gold-lt:color-mix(in srgb,#B89A50 62%,#fff)}
+body.light .ttl-ar{background:none;-webkit-text-fill-color:currentColor}
+body.light :is(.ib,.orn,.tile svg,.playc,.empty svg,.coll .cic,.li>svg:first-child,.vsheet .vacts svg,.fhero .fwave,.facts button svg,.facts .fbtnlink svg,.lpick svg,.plic,.dua .mosque,.lang .ck,.chip.on .dot,.opt.on .dot,.npshare,.ctrls .ib.act,.ctrls .rep.act,.favbtn,.nav button.on svg,.bar .ib svg,.np-more svg){color:var(--gold-ic)}
+body.light .orn i{background:linear-gradient(90deg,transparent,var(--gold-ic))}

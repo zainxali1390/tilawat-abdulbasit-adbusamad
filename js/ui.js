@@ -1,6 +1,12 @@
 /* Theme, language and the surah list */
 /* theme */
 function mixHex(a,b,t){const p=h=>[1,3,5].map(i=>parseInt(h.slice(i,i+2),16)),x=p(a),y=p(b);return "#"+x.map((v,i)=>Math.round(v+(y[i]-v)*t).toString(16).padStart(2,"0")).join("")}
+/* light theme text colour: a deep shade of the chosen background colour (same hue) */
+function deepOf(hex){let[r,g,b]=[1,3,5].map(i=>parseInt(hex.slice(i,i+2),16)/255);const mx=Math.max(r,g,b),mn=Math.min(r,g,b),d=mx-mn;let h=0;
+  if(d){h=mx===r?((g-b)/d)%6:mx===g?(b-r)/d+2:(r-g)/d+4;h*=60;if(h<0)h+=360}
+  const s=d?Math.min(.5,d/(1-Math.abs(mx+mn-1))):0,l=.27,c=(1-Math.abs(2*l-1))*s,x=c*(1-Math.abs((h/60)%2-1)),m=l-c/2;
+  const[a,b2,e]=h<60?[c,x,0]:h<120?[x,c,0]:h<180?[0,c,x]:h<240?[0,x,c]:h<300?[x,0,c]:[c,0,x];
+  return "#"+[a,b2,e].map(v=>Math.round((v+m)*255).toString(16).padStart(2,"0")).join("")}
 function applyTheme(){
   const sysLight=window.matchMedia&&matchMedia("(prefers-color-scheme: light)").matches;
   const light=S.theme==="light"||(S.theme==="system"&&sysLight);
@@ -13,7 +19,7 @@ function applyTheme(){
   /* opening screen follows the theme too (light or dark); clear values older versions set on it */
   const sp=$("#splash").style;["--bg","--bg2","--card","--card2","--gold","--gold2","--text","--muted","--line","--line2"].forEach(k=>sp.removeProperty(k));
   /* light theme: a soft deep bronze for gold text and icons (readable on pale backgrounds), a brighter gold for gradients */
-  r.setProperty("--gold",light?"#B89A50":"#d3b06e");r.setProperty("--gold2",light?"#cdb373":"#eed59e");
+  r.setProperty("--gold",light?deepOf(b[6]):"#d3b06e");r.setProperty("--gold-ic",light?"#B89A50":"#d3b06e");r.setProperty("--gold2",light?"#cdb373":"#eed59e");
   $('meta[name="theme-color"]').content=b[o];
   $$("#themeChips .chip").forEach(c=>c.classList.toggle("on",c.dataset.theme===S.theme));
   renderSwatches();
