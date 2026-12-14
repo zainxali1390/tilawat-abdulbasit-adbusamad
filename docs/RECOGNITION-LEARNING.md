@@ -347,3 +347,19 @@ semitones; 15-30 s; music or nasheed under it; AAC) found 43 of 60.
   (`eg60-008`, `k-arb2:199`) were there before.
 - **Still missed:** a nasheed loud enough to hide the ayat (×1.15 tempo, 5 of 12) and some ×1.2 +3 semitone clips under
   music (5 of 12).
+
+**Denser sound points (same day, v148).** At exactly ×1.2 +3 semitones the missed clips gave 10-52 sound points
+against the original, but the search found about 3: with music under it, the clip's normal landmarks are too few. The 6
+TikTok searches now use the dense landmarks and larger index budget of the echo follow-up search.
+
+| Set | v144 | v148 |
+|---|---|---|
+| TikTok (60) | 47 | 55 |
+| Hard (195) | 122 | 122 |
+| New recordings (156) | 114 | 115 |
+| Social (49) | 37 | 37 |
+| Real (144) | 137 | 137 |
+
+- **Safety:** 1,325 runs (all sets, recording present and hidden): no new wrong card; the same known khatma copies and
+  old "possible" cards as before. About 2 s more on clips that reach these searches.
+- **Still missed:** 5 of 60 (a loud nasheed hiding the ayat; one clip with very few sound points).

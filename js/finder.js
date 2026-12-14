@@ -819,7 +819,9 @@ async function finderRun(blob){
            12 at x1.2 with +3 semitones */
         /* their candidates go to the engine only when the step itself confirmed: unconfirmed, the 6 extra searches' candidates
            together gave the engine 2 wrong confirmed cards on clips whose recording was hidden (no one step alone did) */
-        for(const x of [["r",1/1.15],["r",1/1.2],["t",1.15],["t",1.2],["pt",[3,1.2]],["pt",[2,1.15]]]){x.own=1;tries.push(x)}
+        /* with the dense landmarks and larger index budget of the echo follow-up search (the third element): the clip's music
+           leaves few sound points, and denser ones found 55 of the 60 TikTok clips instead of 47 */
+        for(const x of [["r",1/1.15,1],["r",1/1.2,1],["t",1.15,1],["t",1.2,1],["pt",[3,1.2],1],["pt",[2,1.15],1]]){x.own=1;tries.push(x)}
         /* larger edits, last: a voice raised or lowered 5-8 semitones, and "chipmunk" videos sped up 1.33-1.5 times
            (pitch and speed together) */
         tries.push(["p",5],["p",6],["p",-5],["p",-6],["p",7],["p",8],["p",-7],["p",-8],["r",1/1.33],["r",1/1.5])}

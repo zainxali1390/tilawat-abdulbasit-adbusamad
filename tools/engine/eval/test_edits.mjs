@@ -117,7 +117,7 @@ ok(/finderSearch\(x,onStep,factor,mode,budget,dens\)/.test(src) && /tries\.splic
   const short = lms.map(([h, t]) => [h, t / 10]);
   ok(vote(short, shards, 1, true).length === 0, 'time neighbours: not used for under 10 s of audio'); }
 ok(/x\.vexact&&x\.verse!=="contradict"&&x\.mel>=0\.55/.test(src) && /\["pt",\[\+\(-x\.shift\)\.toFixed\(2\),\+x\.k\.toFixed\(4\)\]\]/.test(src) && /TM\.pitchFix=f/.test(src), 'a pitch change the engine measured where the heard ayat are recited gets one search at exactly that pitch and tempo');
-ok(/for\(const x of \[\["r",1\/1\.15\],\["r",1\/1\.2\],\["t",1\.15\],\["t",1\.2\],\["pt",\[3,1\.2\]\],\["pt",\[2,1\.15\]\]\]\)\{x\.own=1;tries\.push\(x\)\}/.test(src), 'TikTok speeds: x1.15 and x1.2 (pitch with it, kept, or +2/+3 semitones) among the fixed searches, marked own');
+ok(src.includes('for(const x of [["r",1/1.15,1],["r",1/1.2,1],["t",1.15,1],["t",1.2,1],["pt",[3,1.2],1],["pt",[2,1.15],1]]){x.own=1;tries.push(x)}'), 'TikTok speeds: x1.15 and x1.2 (pitch with it, kept, or +2/+3 semitones) among the fixed searches, dense, marked own');
 ok(src.includes('tries[i].own&&!conf?{...res2,blocks:[]}:res2'), 'TikTok steps give the engine candidates only when they confirmed themselves');
 ok(/const \[m,f\]=tape\?\["r",\+\(1\/x\.k\)\.toFixed\(4\)\]:tempo\?\["t",\+x\.k\.toFixed\(4\)\]/.test(src), 'a speed change the engine measured (up to 30 %) is searched as a tape speed-up, a tempo change or pitch and tempo');
 ok(/const FINDER_FUZZ=\[0,1,-1\],FINDER_FUZZ_MIN=10;/.test(src) && /tries\.unshift\(\["f",1\]\)/.test(src), 'time neighbours: one extra plain search (mode "f"), for clips of 10 s or more');
