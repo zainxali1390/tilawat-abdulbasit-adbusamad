@@ -87,22 +87,23 @@
         <div class="sub" id="npSub"></div>
         <div class="np-more" id="npMore" hidden><span id="npMoreTx"></span><svg class="flip" data-ic="chev"></svg></div>
       </div>
-      <div class="seekw"><input type="range" id="npSeek" min="0" max="10000" value="0" aria-label="Seek"><div class="pmarks" id="npMarks"></div></div>
-      <div class="times"><span id="npCur">0:00</span><span id="npDur">0:00</span></div>
-      <div class="pins" id="npPins" hidden></div>
+      <div class="npAyah" id="npAyah" hidden><div class="pa-ar" lang="ar" dir="rtl"></div><div class="pa-tr"></div></div>
       <div class="ctrls">
-        <span class="ib ctrl-sp" aria-hidden="true"></span>
+        <button class="pinbtn nppin" id="npPinBtn" data-pinadd style="visibility:hidden"><svg data-ic="pin"></svg><span data-i18n="pin"></span></button>
         <button class="ib" data-act="prev" aria-label="Previous"><svg class="flip" data-ic="prev"></svg></button>
         <button class="pp" data-act="toggle" aria-label="Play/Pause"><svg data-ic="play" data-ppic></svg></button>
         <button class="ib" data-act="next" aria-label="Next"><svg class="flip" data-ic="next"></svg></button>
         <button class="ib rep" data-act="repeat" aria-label="Repeat this recitation" aria-pressed="false"><svg data-ic="repeat"></svg><i>1</i></button>
       </div>
+      <div class="seekw"><input type="range" id="npSeek" min="0" max="10000" value="0" aria-label="Seek"><div class="pmarks" id="npMarks"></div></div>
+      <div class="times"><span id="npCur">0:00</span><span id="npDur">0:00</span></div>
+      <div class="pins" id="npPins" hidden></div>
     </div>
 
     <div class="grid">
       <button class="tile" data-go="surahs"><svg data-ic="book"></svg><span data-i18n="surahs"></span></button>
       <button class="tile" data-go="mushaf"><svg data-ic="mushaf"></svg><span data-i18n="mushaf"></span></button>
-      <button class="tile" data-go="favourites"><svg data-ic="heart"></svg><span data-i18n="favourites"></span></button>
+      <button class="tile" data-go="favourites"><svg data-ic="bookmark"></svg><span data-i18n="favourites"></span></button>
       <button class="tile" data-go="playlists"><svg data-ic="list"></svg><span data-i18n="playlists"></span></button>
     </div>
     </div>
@@ -154,6 +155,7 @@
     <div class="seekw"><input type="range" id="plSeek" min="0" max="10000" value="0" aria-label="Seek"><div class="pmarks" id="plMarks"></div></div>
     <div class="times"><span id="plCur">0:00</span><span id="plDur">0:00</span></div>
     <div class="pins" id="plPins" hidden></div>
+    <div class="card plAyah" id="plAyah" hidden><div class="pa-ar" lang="ar" dir="rtl"></div><div class="pa-tr"></div></div>
 
     <div class="seg"><button class="on" data-ptab="info" data-i18n="info"></button><button data-ptab="text" data-i18n="text"></button></div>
     <div class="card info" id="ptInfo">
@@ -220,8 +222,9 @@
   <div class="bar"><button class="ib" data-back aria-label="Back"><svg class="flip" data-ic="back"></svg></button><h1 data-i18n="favourites"></h1><span></span></div>
   <div class="body">
     <label class="search"><svg data-ic="search"></svg><input id="fq" type="search" data-i18n-ph="searchFav" autocomplete="off"></label>
-    <div id="pinList"></div>
-    <div id="favList"></div>
+    <div class="card llist" id="svSeg"><button class="lrow" data-sv="pins"><span class="tx"><b data-i18n="svPins"></b><small lang="ar" dir="rtl" class="svar">المقاطع المثبتة</small></span><span class="cnt" id="svNp"></span><svg class="chev flip" data-ic="chev"></svg></button><button class="lrow" data-sv="recs"><span class="tx"><b data-i18n="svRecs"></b><small lang="ar" dir="rtl" class="svar">التلاوات المفضلة</small></span><span class="cnt" id="svNr"></span><svg class="chev flip" data-ic="chev"></svg></button></div>
+    <div id="pinList" hidden></div>
+    <div id="favList" hidden></div>
   </div>
 </section>
 
@@ -419,7 +422,7 @@
 <nav class="nav" id="nav">
   <button data-tab="home"><svg data-ic="home"></svg><span data-i18n="home"></span></button>
   <button data-tab="surahs"><svg data-ic="list"></svg><span data-i18n="surahs"></span></button>
-  <button data-tab="favourites"><svg data-ic="heart"></svg><span data-i18n="favourites"></span></button>
+  <button data-tab="favourites"><svg data-ic="bookmark"></svg><span data-i18n="favourites"></span></button>
 </nav>
 <div class="subbar" id="subBar" role="button" tabindex="0" aria-live="polite" lang="ar" dir="rtl"><svg class="suborn" viewBox="0 0 32 24" aria-hidden="true"><g fill="none" stroke="currentColor" stroke-width="1.05" stroke-linecap="round"><path d="M16 3.2c1.6 2.3 1.6 4.6 0 6.9-1.6-2.3-1.6-4.6 0-6.9zM16 20.8c1.6-2.3 1.6-4.6 0-6.9-1.6 2.3-1.6 4.6 0 6.9zM8.6 12c2.3-1.6 4.6-1.6 6.9 0-2.3 1.6-4.6 1.6-6.9 0zM23.4 12c-2.3-1.6-4.6-1.6-6.9 0 2.3 1.6 4.6 1.6 6.9 0z"/><path d="M8.6 12C6.4 12 5 10.2 3.2 10.8 2 11.2 2 12.8 3.2 13.2 5 13.8 6.4 12 8.6 12zM23.4 12c2.2 0 3.6-1.8 5.4-1.2 1.2.4 1.2 2 0 2.4-1.8.6-3.2-1.2-5.4-1.2z" stroke-width=".9"/><path d="M11.2 7.2l1.5 1.5M20.8 7.2l-1.5 1.5M11.2 16.8l1.5-1.5M20.8 16.8l-1.5-1.5" stroke-width=".8"/></g><circle cx="16" cy="12" r="1.6" fill="currentColor"/><circle cx="16" cy="1.6" r=".8" fill="currentColor"/><circle cx="16" cy="22.4" r=".8" fill="currentColor"/></svg><div class="sublayers"><p class="sub on" id="subA"><span class="subtx"></span> <span class="subnum" hidden></span></p><p class="sub" id="subB"><span class="subtx"></span> <span class="subnum" hidden></span></p></div><svg class="suborn" viewBox="0 0 32 24" aria-hidden="true"><g fill="none" stroke="currentColor" stroke-width="1.05" stroke-linecap="round"><path d="M16 3.2c1.6 2.3 1.6 4.6 0 6.9-1.6-2.3-1.6-4.6 0-6.9zM16 20.8c1.6-2.3 1.6-4.6 0-6.9-1.6 2.3-1.6 4.6 0 6.9zM8.6 12c2.3-1.6 4.6-1.6 6.9 0-2.3 1.6-4.6 1.6-6.9 0zM23.4 12c-2.3-1.6-4.6-1.6-6.9 0 2.3 1.6 4.6 1.6 6.9 0z"/><path d="M8.6 12C6.4 12 5 10.2 3.2 10.8 2 11.2 2 12.8 3.2 13.2 5 13.8 6.4 12 8.6 12zM23.4 12c2.2 0 3.6-1.8 5.4-1.2 1.2.4 1.2 2 0 2.4-1.8.6-3.2-1.2-5.4-1.2z" stroke-width=".9"/><path d="M11.2 7.2l1.5 1.5M20.8 7.2l-1.5 1.5M11.2 16.8l1.5-1.5M20.8 16.8l-1.5-1.5" stroke-width=".8"/></g><circle cx="16" cy="12" r="1.6" fill="currentColor"/><circle cx="16" cy="1.6" r=".8" fill="currentColor"/><circle cx="16" cy="22.4" r=".8" fill="currentColor"/></svg></div>
 <div class="toast" id="toast"></div>
@@ -438,6 +441,7 @@
 <script src="js/ui.js"></script>
 <script src="js/recitations.js"></script>
 <script src="js/library.js"></script>
+<script src="js/lockart.js"></script>
 <script src="js/player.js"></script>
 <script src="js/mushaf.js"></script>
 <script src="js/mushaf-book.js"></script>

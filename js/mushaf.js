@@ -45,9 +45,17 @@ function qPageData(n){
   if(!qPages[n])qPages[n]=fetch(QCF+"pages/"+String(n).padStart(3,"0")+".json").then(r=>{if(!r.ok)throw new Error("http");return r.json()}).catch(e=>{delete qPages[n];throw e});
   return qPages[n];
 }
+/* the translation in the app's language: French and Turkish from quran-json; Urdu (Fateh Muhammad Jalandhry) and German
+   (Bubenheim & Elyas) from fawazahmed0/quran-api, put into the same shape (the Arabic text comes from the English file) */
+const TR_EXTRA={ur:"urd-fatehmuhammadja",de:"deu-asfbubenheimand"};
+const TR_API="https://cdn.jsdelivr.net/gh/fawazahmed0/quran-api@1/editions/";
 function trData(su){
-  const lang=["fr","tr"].includes(S.lang)?S.lang:"en",k=lang+su;
-  if(!qTr[k])qTr[k]=fetch(QTR+lang+"/"+su+".json").then(r=>{if(!r.ok)throw new Error("http");return r.json()}).catch(e=>{delete qTr[k];throw e});
+  const ex=TR_EXTRA[S.lang],lang=["fr","tr"].includes(S.lang)?S.lang:ex?S.lang:"en",k=lang+su;
+  const get=u=>fetch(u).then(r=>{if(!r.ok)throw new Error("http");return r.json()});
+  if(!qTr[k])qTr[k]=(ex?Promise.all([get(QTR+"en/"+su+".json"),get(TR_API+ex+"/"+su+".min.json").catch(()=>get(TR_API+ex+"/"+su+".json"))]).then(([en,x])=>{
+      const by={};(x.chapter||[]).forEach(v=>by[v.verse]=v.text);
+      return Object.assign({},en,{translation:"",verses:en.verses.map(v=>Object.assign({},v,{translation:by[v.id]||v.translation}))})})
+    :get(QTR+lang+"/"+su+".json")).catch(e=>{delete qTr[k];throw e});
   return qTr[k];
 }
 const pageHas=(d,key)=>d.lines.some(l=>l.words.some(w=>w.verse_key===key));

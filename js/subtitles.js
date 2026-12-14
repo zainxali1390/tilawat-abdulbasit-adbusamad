@@ -104,16 +104,58 @@ function subAt(p,t){
   let k=0;while(k+1<parts.length&&parts[k+1].t-SUB_LEAD<=t)k++;
   return {i,k};
 }
+/* the player screen shows the whole ayah being recited, with its translation, under the controls (same timings as the bar) */
+document.addEventListener("click",e=>{const t=e.target.closest&&e.target.closest("#plAyah .pa-tr");if(t){e.stopPropagation();t.classList.toggle("open")}},true);
+const SUB_ISTI_EN="I seek refuge in Allah from Satan, the accursed.";
+let PA_KEY="";
+function plAyah(x){
+  const boxes=["#plAyah"].map(q=>$(q)).filter(Boolean);
+  if(!x){PA_KEY="";NP_KEY="";NP_AY="";boxes.forEach(b=>b.hidden=true);const h=$("#npAyah");if(h)h.hidden=true;return}
+  const [,,s,a]=x,key=s+":"+a;if(key===PA_KEY)return;PA_KEY=key;
+  const words=subWords(x);if(!words){boxes.forEach(b=>b.hidden=true);return}
+  boxes.forEach(box=>paFill(box,x,words,key));
+}
+/* Home: only the line being recited (the same line as the subtitle bar, at most 2 lines), with the ayah's translation
+   (at most 2 lines) */
+let NP_KEY="",NP_AY="";
+function npAyah(x,part,v){
+  const box=$("#npAyah");if(!box||!part)return;
+  const key=v.i+":"+v.k;if(key===NP_KEY)return;NP_KEY=key;
+  const [,,s,a]=x,ay=s+":"+a;
+  box.querySelector(".pa-ar").innerHTML=part.text+(part.num?` <span class="pa-n">\u06DD${part.num}</span>`:"");
+  box.hidden=false;
+  if(ay===NP_AY)return;NP_AY=ay;
+  box.classList.remove("in");void box.offsetWidth;box.classList.add("in");
+  const tr=box.querySelector(".pa-tr");tr.textContent="";tr.hidden=S.lang==="ar";
+  if(S.lang==="ar")return;
+  if(s===0&&a===0){tr.textContent=S.lang==="en"?SUB_ISTI_EN:"";return}
+  if(typeof trData!=="function")return;
+  trData(s||1).then(j=>{if(NP_AY!==ay)return;const vv=j.verses&&j.verses[(s?a:1)-1];tr.textContent=vv&&vv.translation||""}).catch(()=>{});
+}
+function paFill(box,x,words,key){
+  const [,,s,a]=x;
+  const ar=box.querySelector(".pa-ar");ar.style.fontSize=words.length<=14?"":words.length<=28?"22px":words.length<=45?"19.5px":"17.5px";
+  box.querySelector(".pa-tr").classList.remove("open");
+  ar.innerHTML=words.join(" ")+(s?` <span class="pa-n">\u06DD${SUB_AR_DIG(a)}</span>`:"");
+  const tr=box.querySelector(".pa-tr");tr.textContent="";tr.hidden=S.lang==="ar";
+  box.hidden=false;box.classList.remove("in");void box.offsetWidth;box.classList.add("in");
+  if(S.lang==="ar")return;
+  if(s===0&&a===0){tr.textContent=S.lang==="en"?SUB_ISTI_EN:"";return}
+  const su=s||1,ay=s?a:1;
+  if(typeof trData!=="function")return;
+  trData(su).then(j=>{if(PA_KEY!==key)return;const v=j.verses&&j.verses[ay-1];tr.textContent=v&&v.translation||""}).catch(()=>{});
+}
 function subEls(){return {bar:$("#subBar"),a:$("#subA"),b:$("#subB")}}
 function subShow(on){const {bar}=subEls();bar.classList.toggle("on",on);bar.tabIndex=on?0:-1;document.body.classList.toggle("subs-on",on)}
 function subRender(v){
   const {bar,a,b}=subEls();if(!bar)return;
   /* no subtitles, or before the first ayah: no bar. After that it stays up through silence */
-  if(!v||!SUBS.p||!S.subs){SUBS.key="";SUBS.cur=null;subShow(false);return}
+  if(!v||!SUBS.p||!S.subs){SUBS.key="";SUBS.cur=null;subShow(false);if(!SUBS.p||!S.subs)plAyah(null);return}
   const key=v.i+":"+(v.blank?"-":v.k)+":"+subRoom();
   if(key===SUBS.key)return;
   SUBS.key=key;
   const x=SUBS.p[v.i],part=v.blank?null:subParts(v.i)[v.k];
+  if(part){plAyah(x);npAyah(x,part,v)}
   SUBS.cur=part?x:null;
   if(!part&&!bar.classList.contains("on"))return;
   /* two layers: the new line fades in over the old one, so the bar never blinks between ayahs */
@@ -153,10 +195,13 @@ au.addEventListener("play",()=>{subTrack();subLoop()});
 au.addEventListener("pause",subTick);
 au.addEventListener("seeked",subTick);
 au.addEventListener("loadedmetadata",subTrack);
-au.addEventListener("emptied",()=>{SUBS.p=null;subRender(null)});
+au.addEventListener("emptied",()=>{SUBS.p=null;subRender(null);plAyah(null)});
 $("#subBar").addEventListener("click",subOpen);
 $("#subBar").addEventListener("keydown",e=>{if(e.key==="Enter"||e.key===" "){e.preventDefault();subOpen()}});
 /* new bar width or the real font loaded: the lines are cut again */
 window.addEventListener("resize",()=>{SUBS.parts.clear();SUBS.key="";subTick()});
 if(document.fonts&&document.fonts.ready)document.fonts.ready.then(()=>{SUBS.parts.clear();SUBS.key="";subTick()});
 document.addEventListener("click",e=>{if(e.target.closest('[data-tg="subs"]'))setTimeout(()=>{SUBS.code=undefined;subTrack()},0)});
+
+/* a new app language: the ayah cards are filled again, with the translation in that language */
+if(typeof applyLang==="function"){const _alS=applyLang;applyLang=function(){_alS.apply(this,arguments);PA_KEY="";NP_KEY="";NP_AY="";SUBS.key="";try{subTick()}catch(e){}}}

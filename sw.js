@@ -12,7 +12,7 @@
  * All paths are relative to this file, so the app works from a GitHub Pages sub-folder, a custom
  * domain or a local server without changes. Change VERSION whenever the list below changes.
  */
-const VERSION = 'v127';
+const VERSION = 'v135';
 const PREFIX = 'abdulbasit-';
 const SHELL_CACHE = PREFIX + 'shell-' + VERSION;
 const QURAN_CACHE = PREFIX + 'quran-v1';   // package versions are fixed, so these never go stale
@@ -26,7 +26,7 @@ const SHELL = [
   './css/style.css', './css/components.css', './css/responsive.css', './css/pages.css',
   './js/i18n.js', './js/i18n-ur.js', './js/quran-data.js', './js/library-config.js', './data/areas.js', './data/aliases.js',
   './js/icons.js', './js/storage.js', './js/utils.js', './js/ui.js', './js/recitations.js', './js/library.js',
-  './js/player.js', './js/pins.js', './js/mushaf.js', './js/mushaf-book.js', './js/navigation.js', './js/share.js', './js/playlists.js', './js/fp.js', './js/ayah.js', './js/subtitles.js',
+  './js/lockart.js', './js/player.js', './js/pins.js', './js/mushaf.js', './js/mushaf-book.js', './js/navigation.js', './js/share.js', './js/playlists.js', './js/fp.js', './js/ayah.js', './js/subtitles.js',
   './js/engine/ingest.js', './js/engine/features.js', './js/engine/melody.js', './js/engine/archive.js', './js/engine/candidates.js', './js/engine/match.js', './js/engine/verify.js', './js/engine/voice.js', './js/engine/pipeline.js',
   './js/finder.js', './js/learn.js', './js/finder-local.js', './js/app.js', './js/pwa.js',
   './assets/images/splash-cut.webp',
@@ -142,6 +142,13 @@ self.addEventListener('fetch', event => {
   }
   if (req.method !== 'GET') return;
   const url = new URL(req.url);
+
+  // the lock-screen picture drawn by the page (js/lockart.js) is kept in its own cache and served from there, so the phone
+  // can load it like any image file
+  if (url.origin === location.origin && url.pathname.includes('/lockart/')) {
+    event.respondWith(caches.open('la-art').then(c => c.match(req, {ignoreSearch: true})).then(r => r || fetch('assets/icons/basit-512.png')));
+    return;
+  }
 
   // audio is streamed (and seeked with range requests) straight from the network
   if (req.headers.has('range') || isAudio(req, url)) return;

@@ -90,7 +90,8 @@ function renderPins(force){
   if(sig===_pinSig&&force!==true)return;_pinSig=sig;
   ["np","pl"].forEach(id=>{
     const row=$("#"+id+"Pins");if(!row)return;
-    row.hidden=!has;if(!has){$("#"+id+"Marks").innerHTML="";return}
+    if(id==="np"){const pb=$("#npPinBtn");if(pb){pb.style.visibility=has?"":"hidden";pb.setAttribute("aria-label",t("pinThis"))}}
+    row.hidden=!has||(id==="np"&&!m.length);if(!has){$("#"+id+"Marks").innerHTML="";return}
     row.innerHTML=`<button class="pinbtn" data-pinadd aria-label="${t("pinThis")}">${ic("pin")}${t("pin")}</button>`+m.map(at=>chipHTML(cur.k,at,Math.abs(c-at)<2)).join("");
     const side=document.documentElement.dir==="rtl"?"right":"left";
     $("#"+id+"Marks").innerHTML=isFinite(d)&&d>0?m.map(at=>`<i style="${side}:${Math.min(100,at/d*100)}%"></i>`).join(""):"";
@@ -101,9 +102,17 @@ function renderPinList(){
   const box=$("#pinList");if(!box)return;
   const q=norm($("#fq").value||"");
   const rows=Object.entries(S.pins).filter(([k,e])=>e&&e.tr&&validTr(e.tr)&&e.m&&e.m.length&&(!q||norm(trTitle(e.tr)+trSub(e.tr)).includes(q)));
-  box.innerHTML=rows.length?`<div class="pinsec"><h5>${t("pinsTitle")}</h5><div class="card">${rows.map(([k,e])=>
-    `<div class="pinrec${cur&&cur.k===k?" playing":""}"><div class="tx"><b>${trTitle(e.tr)}</b><small>${trSub(e.tr)}</small></div><div class="pins">${pinsOf(k).map(at=>chipHTML(k,at,false)).join("")}</div></div>`).join("")}</div></div>`:"";
+  const np=$("#svNp");if(np)np.textContent=rows.length||"";
+  box.innerHTML=rows.length?`<div class="pinsec"><div class="card">${rows.map(([k,e])=>
+    `<div class="pinrec${cur&&cur.k===k?" playing":""}"><div class="tx"><b>${trTitle(e.tr)}</b><small>${trSub(e.tr)}</small></div><div class="pins">${pinsOf(k).map(at=>chipHTML(k,at,false)).join("")}</div></div>`).join("")}</div></div>`:`<div class="empty u-pt60">${ic("pin")}<b>${t("pinsTitle")}</b>${t("pinsEnd")}</div>`;
 }
+/* Saved: two rows (pinned clips, favourite recitations); a row opens its list, Back returns to the rows */
+let svOpen=null;
+document.addEventListener("click",e=>{const b=e.target.closest("[data-sv]");if(!b)return;svOpen=b.dataset.sv;svShow();$("#favourites .body").scrollTop=0});
+$("#favourites [data-back]").addEventListener("click",e=>{if(!svOpen)return;e.stopImmediatePropagation();e.preventDefault();svOpen=null;svShow()},true);
+function svShow(){const q=!!($("#fq").value||"").trim(),o=svOpen;
+  $("#svSeg").hidden=!!o||q;$("#pinList").hidden=!(o==="pins"||(q&&!o));$("#favList").hidden=!(o==="recs"||(q&&!o));
+  const h=$("#favourites h1");h.textContent=o?t(o==="pins"?"svPins":"svRecs"):t("favourites")}
 document.addEventListener("click",e=>{
   if(e.target.closest("[data-pinadd]")){addPin();return}
   const g=e.target.closest("[data-pgo]");if(g){goPin(decodeURIComponent(g.dataset.pk),+g.dataset.pgo);return}
@@ -111,7 +120,8 @@ document.addEventListener("click",e=>{
 });
 /* keep pins in step with the player */
 const _updatePlayerP=updatePlayer;updatePlayer=function(){_updatePlayerP();renderPins(true)};
-const _renderFavsP=renderFavs;renderFavs=function(){_renderFavsP();renderPinList()};
+const _renderFavsP=renderFavs;renderFavs=function(){_renderFavsP();renderPinList();const nr=$("#svNr");if(nr)nr.textContent=S.favs.length||"";svShow()};
+$("#fq").addEventListener("input",svShow);
 au.addEventListener("loadedmetadata",renderPins);
 let _pinTick=0;au.addEventListener("timeupdate",()=>{const n=Date.now();if(n-_pinTick>1000){_pinTick=n;if(cur&&pinsOf(cur.k).length)renderPins()}});
 au.addEventListener("ended",()=>{if(cur&&pinsOf(cur.k).length)setTimeout(()=>toast(t("pinsEnd")),2400)});
