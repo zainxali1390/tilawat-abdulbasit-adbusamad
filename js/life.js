@@ -1,4 +1,4 @@
-/* His life: a timeline 1927–1988 of facts from his life (sources: Wikipedia with its cited references, quran.com) */
+/* His life: a timeline 1927–1988 of facts from his life (sources: Wikipedia with its cited references, quran.com; 1981 from Masrawy, 30 Nov 2020, citing his son Tarek) */
 P.life='<path d="M7 3h10M7 21h10M8 3c0 5 8 5 8 9s-8 4-8 9M16 3c0 5-8 5-8 9s8 4 8 9"/>';
 const LIFE=[
  {y:"1927",
@@ -92,6 +92,13 @@ const LIFE=[
   fr:"Récite au centenaire du Darul Uloom de Deoband, en Inde.",
   de:"Rezitiert bei der Hundertjahrfeier des Darul Uloom Deoband in Indien.",
   tr:"Hindistan'da Darul Ulum Deoband'ın yüzüncü yıl kutlamasında okur."},
+ {y:"1981",
+  en:"Recites at the 6 October victory celebration in Cairo and, seated in the front rows, witnesses the assassination of President Anwar Sadat. His son Tarek has said the shock brought on the diabetes he suffered from in later years.",
+  ar:"يتلو في احتفال نصر السادس من أكتوبر بالقاهرة، ويشهد من الصفوف الأولى حادثة المنصة واغتيال الرئيس أنور السادات. وقد ذكر نجله طارق أن تلك الصدمة كانت سبب إصابته بمرض السكري في سنواته الأخيرة.",
+  ur:"قاہرہ میں 6 اکتوبر کی فتح کی تقریب میں تلاوت کی، اور اگلی صفوں میں بیٹھے صدر انور سادات کے قتل کا منظر دیکھا۔ ان کے بیٹے طارق کا کہنا ہے کہ اسی صدمے سے انہیں ذیابیطس ہوئی جس میں وہ آخری برسوں میں مبتلا رہے۔",
+  fr:"Récite lors de la célébration de la victoire du 6 octobre au Caire et, assis aux premiers rangs, assiste à l'assassinat du président Anouar el-Sadate. Selon son fils Tarek, ce choc est à l'origine du diabète dont il souffrira dans ses dernières années.",
+  de:"Rezitiert bei der Siegesfeier am 6. Oktober in Kairo und wird in den vorderen Reihen Zeuge der Ermordung von Präsident Anwar as-Sadat. Sein Sohn Tarek sagte, dieser Schock habe den Diabetes ausgelöst, an dem er in seinen letzten Jahren litt.",
+  tr:"Kahire'deki 6 Ekim zafer kutlamasında okur ve ön sıralardan Cumhurbaşkanı Enver Sedat'ın suikaste kurban gidişine tanık olur. Oğlu Tarık, bu şokun son yıllarında yakalandığı şeker hastalığına yol açtığını söylemiştir."},
  {y:"1984",
   en:"Becomes the first president of the Syndicate of Qur'an Reciters in Egypt.",
   ar:"يصبح أول نقيب لنقابة قراء القرآن الكريم في مصر.",
