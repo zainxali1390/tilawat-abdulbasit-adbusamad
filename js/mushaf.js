@@ -116,6 +116,26 @@ function qLinesHTML(lines){
   }
   return h;
 }
+/* even word spacing: each line is set a touch larger or smaller (within a few percent) so the space between words
+   is about the same on every line, instead of short lines being spread out with wide gaps */
+const EV_GAP=.25;
+function evenLines(els,fs,lh){
+  els=[].concat(els);const pages=els.map(el=>[...el.querySelectorAll(".ql.qt:not(.qc)")].map(l=>{
+    l.style.removeProperty("font-size");l.style.removeProperty("line-height");
+    const W=l.clientWidth,n=l.children.length;if(!W||n<2)return null;
+    let sum=0;for(const c of l.children)sum+=c.getBoundingClientRect().width;
+    return {l,k:W/(sum+(n-1)*EV_GAP*fs),max:W/(sum+(n-1)*.12*fs)};
+  }).filter(Boolean)).filter(p=>p.length);
+  if(!pages.length)return;
+  /* each page's typical line decides its size (within a little of normal); facing pages stay within 10% of each other */
+  const med=p=>{const k=p.map(x=>x.k).sort((a,b)=>a-b);return Math.max(.95,Math.min(1.2,k[k.length>>1]))};
+  const bs=pages.map(med),avg=bs.reduce((a,b)=>a+b,0)/bs.length;
+  pages.forEach((p,i)=>{const base=Math.max(avg-.07,Math.min(avg+.07,bs[i]));p.forEach(({l,k,max})=>{
+    k=Math.min(max,Math.max(base*.94,Math.min(base*1.06,k)));
+    if(Math.abs(k-1)<.005)return;
+    l.style.fontSize=(fs*k).toFixed(2)+"px";if(lh)l.style.lineHeight=lh;
+  })});
+}
 function fitPage(el){
   const W=el.clientWidth;if(!W)return;
   el.style.setProperty("--qfs","20px");
@@ -126,6 +146,7 @@ function fitPage(el){
   else if(part&&mFs)fs=Math.min(fs,mFs);
   else if(!part&&(!mFs||Math.abs(fs-mFs)>.5))mFs=fs;
   el.style.setProperty("--qfs",fs.toFixed(2)+"px");
+  if(!short)evenLines(el,fs,(fs*1.75).toFixed(2)+"px");
   if(!short&&!part&&!mPgh){const h=el.offsetHeight;if(h>200){mPgh=h;$("#mPages").style.setProperty("--pgh",h+"px")}}
 }
 const pgTop=n=>pgMap[n].offsetTop-$("#mPages").offsetTop;
@@ -181,6 +202,7 @@ const esc2=x=>String(x).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;"
 function setMode(m){
   S.mMode=m;save();
   $("#mScroll").hidden=m==="tr";$("#mTr").hidden=m!=="tr";
+  if(typeof mView==="function")mView();   /* tablet: hide or show the open book too */
   if(m==="tr")drawTr(mSu||surahAt(mCur));
   else{const su=S.trSu||mSu||surahAt(mCur);if(su!==mSu)goPage(SURAH_PAGE[su-1],null,su);else goPage(mCur,null,su)}
   mLabels();

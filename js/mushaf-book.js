@@ -60,7 +60,7 @@ async function bookFit(){
   const ph=$("#bRight .ph"),pf=$("#bRight .pf");
   const headFoot=(ph?ph.offsetHeight:22)+(pf?pf.offsetHeight+2:28)+4;  // page header + page number rows, as drawn
   const fsW=((W-spine)/2-padX*2)*.985*20/ref;                      // text as wide as the page allows
-  const fsH=(H-padY*2-headFoot)/(15*1.75);                          // 15 lines as tall as the screen allows
+  const fsH=(H-padY*2-headFoot)/(15*1.5);                          // 15 lines as tall as the screen allows
   const fs=Math.max(12,Math.min(fsW,fsH));
   const inner=ref*fs/20/.985;
   /* a few pages have slightly wider lines than the sample page: their text is set a touch smaller, the page stays the same size */
@@ -68,12 +68,15 @@ async function bookFit(){
   const own=Math.max(...[$("#bRight"),$("#bLeft")].filter(e=>!e.classList.contains("short")).map(widest),0);
   const fsText=own?Math.min(fs,inner*.985*20/own):fs;
   sp.style.setProperty("--qfs",fsText.toFixed(2)+"px");
-  sp.style.setProperty("--bw",Math.round(inner+padX*2)+"px");
-  sp.style.setProperty("--bpx",padX+"px");
+  /* the pages always fill the width between the side buttons; any extra width becomes page margin */
+  const bw=Math.max(inner+padX*2,Math.floor((W-spine)/2));
+  sp.style.setProperty("--bw",Math.round(bw)+"px");
+  sp.style.setProperty("--bpx",((bw-inner)/2).toFixed(1)+"px");
   /* when the width is what limits the text, the lines are spaced a little more so the pages still fill the height */
-  const lh=Math.min(fs*2.2,Math.max(fs*1.75,(H-padY*2-headFoot)/15));
+  const lh=Math.min(fs*2.2,Math.max(fs*1.5,(H-padY*2-headFoot)/15));
   sp.style.setProperty("--blh",(lh*15).toFixed(1)+"px");
   sp.style.setProperty("--qlh",lh.toFixed(2)+"px");
+  evenLines([$("#bRight"),$("#bLeft")].filter(el=>!el.classList.contains("short")),fsText,null);
   /* pages 1 and 2 have 8 short lines, set a little larger in the middle of the page, as printed */
   [$("#bRight"),$("#bLeft")].forEach(el=>{
     el.style.removeProperty("--qfs");el.style.removeProperty("--qlh");

@@ -318,8 +318,8 @@ body.lang-ar .dua p{font-family:var(--ar)}
 .ytbox iframe,.ytbox #ytPlayer{position:absolute;inset:0;width:100%;height:100%}
 
 /* ===== Mushaf reader: Madinah Mushaf pages (QCF4 font, exact 15-line layout), translation view, ayah audio ===== */
-#mushaf{--mp-bg:color-mix(in srgb,var(--bg) 72%,var(--card));--mp-ink:#ece4cf;--mp-acc:#c9a560;--mp-soft:#8d7444;--mp-ban:var(--card2);--mp-hl:rgba(201,165,96,.22);--mp-hl2:rgba(201,165,96,.38);--mp-line:rgba(201,165,96,.18)}
-body.light #mushaf{--mp-bg:color-mix(in srgb,var(--bg) 62%,#fff);--mp-ink:#1b1810;--mp-acc:#B89A50;--mp-soft:#d6c391;--mp-ban:color-mix(in srgb,var(--bg2) 70%,#fff);--mp-hl:rgba(184,154,80,.2);--mp-hl2:rgba(184,154,80,.34);--mp-line:rgba(184,154,80,.22)}
+#mushaf{--mp-bg:color-mix(in srgb,var(--bg) 72%,var(--card));--mp-ink:#d9cfb6;--mp-acc:#c9a560;--mp-soft:#8d7444;--mp-ban:var(--card2);--mp-hl:rgba(201,165,96,.22);--mp-hl2:rgba(201,165,96,.38);--mp-line:rgba(201,165,96,.18)}
+body.light #mushaf{--mp-bg:color-mix(in srgb,var(--bg) 62%,#fff);--mp-ink:#2b261b;--mp-acc:#B89A50;--mp-soft:#d6c391;--mp-ban:color-mix(in srgb,var(--bg2) 70%,#fff);--mp-hl:rgba(184,154,80,.2);--mp-hl2:rgba(184,154,80,.34);--mp-line:rgba(184,154,80,.22)}
 #mushaf.on{height:100dvh;background:var(--mp-bg)}
 #mushaf .bar{background:var(--mp-bg)}
 .mbar{grid-template-columns:44px 1fr auto}
