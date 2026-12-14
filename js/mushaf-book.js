@@ -70,8 +70,10 @@ async function bookFit(){
   sp.style.setProperty("--qfs",fsText.toFixed(2)+"px");
   sp.style.setProperty("--bw",Math.round(inner+padX*2)+"px");
   sp.style.setProperty("--bpx",padX+"px");
-  sp.style.setProperty("--blh",(fs*1.75*15).toFixed(1)+"px");
-  sp.style.setProperty("--qlh",(fs*1.75).toFixed(2)+"px");
+  /* when the width is what limits the text, the lines are spaced a little more so the pages still fill the height */
+  const lh=Math.min(fs*2.2,Math.max(fs*1.75,(H-padY*2-headFoot)/15));
+  sp.style.setProperty("--blh",(lh*15).toFixed(1)+"px");
+  sp.style.setProperty("--qlh",lh.toFixed(2)+"px");
   /* pages 1 and 2 have 8 short lines, set a little larger in the middle of the page, as printed */
   [$("#bRight"),$("#bLeft")].forEach(el=>{
     el.style.removeProperty("--qfs");el.style.removeProperty("--qlh");

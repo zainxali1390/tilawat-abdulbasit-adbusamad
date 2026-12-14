@@ -131,4 +131,18 @@ body.light .tapd{box-shadow:inset 0 0 0 999px rgba(120,90,30,.13)!important}
   .bnav:disabled{opacity:.35}
   .bpos{min-width:110px;text-align:center;font-size:12.5px;color:var(--muted);font-variant-numeric:tabular-nums}
 }
+/* book view: the pages fill the screen with even gaps; the controls sit in the side margins (no bottom buttons, swipe or arrow keys turn pages) */
+.mtrb{display:none}
+@media (orientation:landscape) and (min-width:880px) and (min-height:560px) and (min-aspect-ratio:23/20){
+  #mushaf:has(.mbook:not([hidden])){position:relative}
+  #mushaf:has(.mbook:not([hidden])) .mbar{position:absolute;inset:0;height:auto;min-height:0;padding:0;display:block;pointer-events:none;z-index:3;background:none;border:0;box-shadow:none}
+  #mushaf:has(.mbook:not([hidden])) .mbar>*{pointer-events:auto}
+  #mushaf:has(.mbook:not([hidden])) .mbar [data-back]{position:absolute;top:calc(var(--bkgap) + var(--st));inset-inline-start:var(--bkgap)}
+  #mushaf:has(.mbook:not([hidden])) .mtitle,#mushaf:has(.mbook:not([hidden])) .mseg,#mushaf:has(.mbook:not([hidden])) .bfoot{display:none}
+  #mushaf:has(.mbook:not([hidden])) .mbtns{position:absolute;top:calc(var(--bkgap) + var(--st));inset-inline-end:var(--bkgap);display:flex;flex-direction:column;gap:10px;width:auto}
+  #mushaf:has(.mbook:not([hidden])) .mtrb{display:grid;place-items:center;width:40px;height:40px;border-radius:12px;border:1px solid var(--mp-line);color:var(--mp-acc);background:color-mix(in srgb,var(--mp-ban) 60%,transparent)}
+  #mushaf:has(.mbook:not([hidden])) .mtrb svg{width:19px;height:19px}
+  #mushaf{--bkgap:14px}
+  #mushaf .mbook{padding:calc(var(--bkgap) + var(--st)) calc(var(--bkgap) * 2 + 40px) calc(var(--bkgap) + var(--sb))}
+}
 @media (prefers-reduced-motion:reduce){.bspread.turn-next,.bspread.turn-prev,.bspread.bump{animation:none}}

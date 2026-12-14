@@ -186,6 +186,7 @@ function setMode(m){
   mLabels();
 }
 $$("[data-mmode]").forEach(b=>b.addEventListener("click",()=>setMode(b.dataset.mmode)));
+$("#mTrB").addEventListener("click",()=>setMode("tr"));   /* tablet book view: Translation from the side rail */
 /* selecting an ayah */
 let selKey=null;
 function markAll(root){
