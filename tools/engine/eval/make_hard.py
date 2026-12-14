@@ -95,6 +95,13 @@ V = {
                     {'k': 1.2, 'dur': 8, 'nasheed': 6, 'codec': ['-c:a', 'aac', '-b:a', '48k'], 'ext': '.m4a'}),
     'tiktok_slow': ('rubberband=tempo=0.85:pitch=%.6f,' % 2 ** (-2 / 12) + ECHO, {'k': 0.85, 'dur': 6, 'music': 6, 'codec': ['-c:a', 'aac', '-b:a', '32k'], 'ext': '.m4a'}),
     'short5': (None, {'dur': 5}),
+    # TikTok as shared (Dec 2026, from users' clips of 45-55 s): 15-30 s, sped up 10-25 % (pitch and speed together, or
+    # tempo with the pitch raised), a nasheed or pad under the voice, AAC
+    'tt_res1.15': (speed(1.15), {'k': 1.15, 'dur': 30, 'nasheed': 10, 'codec': ['-c:a', 'aac', '-b:a', '64k'], 'ext': '.m4a'}),
+    'tt_res1.25': (speed(1.25), {'k': 1.25, 'dur': 30, 'music': 10, 'codec': ['-c:a', 'aac', '-b:a', '64k'], 'ext': '.m4a'}),
+    'tt_pt1.2': ('rubberband=tempo=1.2:pitch=%.6f' % 2 ** (3 / 12), {'k': 1.2, 'dur': 30, 'nasheed': 10, 'codec': ['-c:a', 'aac', '-b:a', '64k'], 'ext': '.m4a'}),
+    'tt_tempo1.15': ('atempo=1.15', {'k': 1.15, 'dur': 25, 'nasheed': 8, 'codec': ['-c:a', 'aac', '-b:a', '64k'], 'ext': '.m4a'}),
+    'tt_pt1.1': ('rubberband=tempo=1.1:pitch=%.6f,lowpass=f=3500' % 2 ** (2 / 12), {'k': 1.1, 'dur': 15, 'music': 8, 'codec': ['-c:a', 'aac', '-b:a', '48k'], 'ext': '.m4a'}),
     'short6_pitch+4': (pitch(4), {'dur': 6}),
 }
 if ONLY:
