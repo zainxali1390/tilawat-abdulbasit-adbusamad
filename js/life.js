@@ -1,0 +1,31 @@
+/* His life: a timeline 1927–1988; each step with recordings opens them in place */
+P.life='<path d="M7 3h10M7 21h10M8 3c0 5 8 5 8 9s-8 4-8 9M16 3c0 5-8 5-8 9s8 4 8 9"/>';
+const LIFE=[
+ {y:"1927",en:"Born in Armant, Upper Egypt. He memorised the whole Qur'an by the age of ten.",ar:"وُلد في أرمنت بصعيد مصر، وأتمّ حفظ القرآن الكريم في العاشرة من عمره.",ur:"بالائی مصر کے شہر ارمنت میں پیدا ہوئے، اور دس سال کی عمر میں پورا قرآن حفظ کر لیا۔",fr:"Naît à Armant, en Haute-Égypte. Il mémorise tout le Coran à dix ans.",de:"Geboren in Armant, Oberägypten. Mit zehn Jahren kannte er den ganzen Koran auswendig.",tr:"Yukarı Mısır'da Armant'ta doğdu. On yaşında Kur'an'ın tamamını ezberledi."},
+ {y:"1950",en:"Moves to Cairo, where his recitations in the mosques draw large crowds.",ar:"ينتقل إلى القاهرة، وتجذب تلاواته في المساجد جموعًا غفيرة.",ur:"قاہرہ منتقل ہوئے، جہاں مساجد میں ان کی تلاوت سننے بڑی تعداد میں لوگ آنے لگے۔",fr:"S'installe au Caire, où ses récitations dans les mosquées attirent les foules.",de:"Zieht nach Kairo, wo seine Rezitationen in den Moscheen große Mengen anziehen.",tr:"Kahire'ye taşınır; camilerdeki tilavetleri büyük kalabalıklar toplar."},
+ {y:"1951",yr:"1951",en:"Joins Egyptian Radio, his first broadcast being Surah Fāṭir. Performs Hajj with his father.",ar:"يلتحق بالإذاعة المصرية، وكانت أول تلاوة له سورة فاطر. ويؤدي الحج مع والده.",ur:"مصری ریڈیو سے وابستہ ہوئے، پہلی نشریاتی تلاوت سورۂ فاطر تھی۔ والد کے ساتھ حج ادا کیا۔",fr:"Entre à la Radio égyptienne avec la sourate Fâtir. Accomplit le Hajj avec son père.",de:"Kommt zum Ägyptischen Rundfunk, erste Sendung: Sure Fāṭir. Pilgert mit seinem Vater zum Hadsch.",tr:"Mısır Radyosu'na katılır; ilk yayını Fâtır suresidir. Babasıyla hacca gider."},
+ {y:"1950s",d:"1950s",en:"Egyptian Radio and his first journeys: Syria, Iraq and Saudi Arabia.",ar:"الإذاعة المصرية وأولى رحلاته: سوريا والعراق والسعودية.",ur:"مصری ریڈیو اور پہلے سفر: شام، عراق اور سعودی عرب۔",fr:"La Radio égyptienne et ses premiers voyages : Syrie, Irak, Arabie saoudite.",de:"Ägyptischer Rundfunk und erste Reisen: Syrien, Irak, Saudi-Arabien.",tr:"Mısır Radyosu ve ilk yolculukları: Suriye, Irak, Suudi Arabistan."},
+ {y:"1960s",d:"1960s",en:"Tours Pakistan, Kuwait, South Africa and Al-Aqsa. The famous Mujawwad Mushaf is recorded (1964–1968).",ar:"يزور باكستان والكويت وجنوب أفريقيا والمسجد الأقصى، ويُسجَّل المصحف المجوَّد الشهير (1964–1968).",ur:"پاکستان، کویت، جنوبی افریقہ اور مسجد اقصیٰ کے دورے۔ مشہور مصحف مجوّد ریکارڈ ہوا (1964–1968)۔",fr:"Tournées au Pakistan, au Koweït, en Afrique du Sud et à Al-Aqsa. Enregistrement du célèbre Mushaf mujawwad (1964–1968).",de:"Reisen nach Pakistan, Kuwait, Südafrika und zur Al-Aqsa. Der berühmte Mujawwad-Mushaf entsteht (1964–1968).",tr:"Pakistan, Kuveyt, Güney Afrika ve Mescid-i Aksa ziyaretleri. Ünlü Mücevved Mushaf kaydedilir (1964–1968)."},
+ {y:"1970s",d:"1970s",en:"Gulf and Kuwait tours, and studio recordings.",ar:"رحلات إلى الخليج والكويت، وتسجيلات في الاستوديو.",ur:"خلیجی ممالک اور کویت کے دورے، اور اسٹوڈیو ریکارڈنگز۔",fr:"Tournées dans le Golfe et au Koweït, et enregistrements en studio.",de:"Reisen an den Golf und nach Kuwait, dazu Studioaufnahmen.",tr:"Körfez ve Kuveyt seyahatleri, stüdyo kayıtları."},
+ {y:"1980s",d:"1980s",en:"The UAE, Qatar, Darul Uloom Deoband in India, and the United States (1986).",ar:"الإمارات وقطر ودار العلوم ديوبند في الهند، والولايات المتحدة (1986).",ur:"متحدہ عرب امارات، قطر، دارالعلوم دیوبند (ہندوستان) اور امریکہ (1986)۔",fr:"Émirats, Qatar, Darul Uloom de Deoband en Inde, et États-Unis (1986).",de:"VAE, Katar, Darul Uloom Deoband in Indien und die USA (1986).",tr:"BAE, Katar, Hindistan'da Darul Ulum Deoband ve ABD (1986)."},
+ {y:"1988",en:"Passes away in Cairo on 30 November, aged 61. May Allah have mercy on him.",ar:"تُوفّي في القاهرة في 30 نوفمبر، عن 61 عامًا، رحمه الله.",ur:"30 نومبر کو 61 سال کی عمر میں قاہرہ میں وفات پائی، اللہ ان پر رحم فرمائے۔",fr:"S'éteint au Caire le 30 novembre, à 61 ans. Qu'Allah lui fasse miséricorde.",de:"Stirbt am 30. November in Kairo im Alter von 61 Jahren. Möge Allah sich seiner erbarmen.",tr:"30 Kasım'da 61 yaşında Kahire'de vefat etti. Allah rahmet eylesin."}];
+const LIFE_T={en:["His life","The Golden Throat","1927 – 1988 · Armant, Egypt","Abdul Basit Abdus Samad"],ar:["سيرته","الحنجرة الذهبية","1927 – 1988 · أرمنت، مصر","الشيخ عبد الباسط عبد الصمد"],ur:["سوانح حیات","سنہری آواز","1927 – 1988 · ارمنت، مصر","شیخ عبدالباسط عبدالصمد"],fr:["Sa vie","La Gorge d'or","1927 – 1988 · Armant, Égypte","Abdul Basit Abdus Samad"],de:["Sein Leben","Die goldene Kehle","1927 – 1988 · Armant, Ägypten","Abdul Basit Abdus Samad"],tr:["Hayatı","Altın Ses","1927 – 1988 · Armant, Mısır","Abdul Basit Abdus Samad"]};
+const lifeT=i=>(LIFE_T[S.lang]||LIFE_T.en)[i];
+let lifeRefs=null,lifeOpen=-1;
+function lifeRecs(e){
+  if(!lifeRefs){lifeRefs=[];AREAS.forEach((a,ai)=>a.secs.forEach((s,si)=>s.items.forEach((it,ii)=>{if(it[0]!=="KH"&&it[4])lifeRefs.push([ai,si,ii,it[4]])})))}
+  if(e.yr)return lifeRefs.filter(r=>r[3]===e.yr);
+  if(e.d)return lifeRefs.filter(r=>libDecade(r[3])===e.d).sort((x,y)=>x[3].localeCompare(y[3]));
+  return [];
+}
+function renderLife(){
+  const tl=$("#lifeTile");if(tl)tl.textContent=lifeT(0);
+  const b=$("#lifeBody");if(!b)return;
+  $("#lifeH").textContent=lifeT(0);
+  b.innerHTML=`<div class="lifehero"><small>${lifeT(1)}</small><b>${lifeT(3)}</b><span>${lifeT(2)}</span></div><div class="tl">${LIFE.map((e,i)=>{
+    const r=lifeRecs(e);
+    return `<div class="ev"><div class="y">${isAr()&&LIB_DEC_AR[e.y]?LIB_DEC_AR[e.y]:e.y}</div><p>${e[S.lang]||e.en}</p>${r.length?`<button class="chip${lifeOpen===i?" on":""}" data-life="${i}">${ic("play")} ${nRec(r.length)}</button>`:""}${lifeOpen===i?`<div class="card lifelist">${r.map(([ai,si,ii])=>rowHTML(egTrack(ai,si,ii),`data-play="eg:${ai}:${si}:${ii}"`)).join("")}</div>`:""}</div>`}).join("")}</div>`;
+}
+document.addEventListener("click",e=>{const c=e.target.closest("[data-life]");if(!c)return;const i=+c.dataset.life;lifeOpen=lifeOpen===i?-1:i;renderLife();if(lifeOpen>=0)$(`[data-life="${i}"]`).scrollIntoView({block:"nearest",behavior:"smooth"})});
+const _showLife=show;show=function(id,...a){const r=_showLife(id,...a);if(id==="life")renderLife();return r};
+const _applyLangLife=applyLang;applyLang=function(...a){const r=_applyLangLife(...a);renderLife();return r};

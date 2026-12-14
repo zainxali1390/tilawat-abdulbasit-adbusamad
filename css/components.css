@@ -727,3 +727,17 @@ body:has(#player.on) .subbar,body:has(#home.on #npAyah:not([hidden])) .subbar{di
 /* Saved: the two rows follow the decade list style */
 #svSeg{margin:4px 0 14px}
 html[dir=rtl] #svSeg .svar,html[lang=ar] #svSeg .svar,html[lang=ur] #svSeg .svar{display:none}
+/* His life: timeline */
+.lifehero{padding:16px;border-radius:18px;background:linear-gradient(135deg,color-mix(in srgb,var(--gold) 20%,var(--card)),var(--card));border:1px solid var(--line2);margin:4px 0 18px}
+.lifehero small{font-size:11px;letter-spacing:.14em;text-transform:uppercase;color:var(--gold)}
+.lifehero b{display:block;font-size:17px;margin:6px 0 2px}.lifehero span{font-size:13px;color:var(--muted)}
+#life .tl{position:relative;padding-inline-start:24px;padding-bottom:20px}
+#life .tl:before{content:"";position:absolute;inset-inline-start:7px;top:6px;bottom:6px;width:2px;background:linear-gradient(var(--gold),color-mix(in srgb,var(--gold) 10%,transparent))}
+#life .ev{position:relative;margin:0 0 16px}
+#life .ev:before{content:"";position:absolute;inset-inline-start:-22px;top:6px;width:10px;height:10px;border-radius:50%;background:var(--gold);box-shadow:0 0 0 4px color-mix(in srgb,var(--gold) 20%,transparent)}
+#life .y{font:600 17px var(--serif);color:var(--gold)}
+#life .ev p{margin:2px 0 8px;font-size:14px;line-height:1.5}
+#life .chip{display:inline-flex;align-items:center;gap:6px;padding:5px 12px;border-radius:14px;border:1px solid color-mix(in srgb,var(--gold) 45%,transparent);font-size:12.5px;color:var(--gold);background:color-mix(in srgb,var(--gold) 12%,transparent)}
+#life .chip svg{width:12px;height:12px}
+#life .chip.on{background:var(--gold);color:var(--on-gold,#111)}
+#life .lifelist{margin-top:10px}

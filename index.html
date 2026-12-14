@@ -110,6 +110,7 @@
     <div class="hcol hcol2">
 
     <div class="sec"><h4 data-i18n="collections"></h4></div>
+    <button class="card coll" data-go="life"><span class="cic"><svg data-ic="life"></svg></span><span class="tx"><b id="lifeTile"></b><small>1927 – 1988</small></span><svg class="chev flip" data-ic="chev"></svg></button>
     <button class="card coll" data-colmode="live"><span class="cic"><svg data-ic="live"></svg></span><span class="tx"><b data-i18n="liveTitle"></b><small id="egCountLive"></small></span><svg class="chev flip" data-ic="chev"></svg></button>
     <button class="card coll" data-colmode="radio"><span class="cic"><svg data-ic="radio"></svg></span><span class="tx"><b data-i18n="radioTitle"></b><small id="egCountRadio"></small></span><svg class="chev flip" data-ic="chev"></svg></button>
     <button class="card coll" data-go="khatam"><span class="cic"><svg data-ic="khatam"></svg></span><span class="tx"><b data-i18n="khatam"></b><small data-i18n="fullQuran"></small></span><svg class="chev flip" data-ic="chev"></svg></button>
@@ -226,6 +227,12 @@
     <div id="pinList" hidden></div>
     <div id="favList" hidden></div>
   </div>
+</section>
+
+<!-- HIS LIFE -->
+<section class="screen" id="life">
+  <div class="bar"><button class="ib" data-back aria-label="Back"><svg class="flip" data-ic="back"></svg></button><h1 id="lifeH"></h1><span></span></div>
+  <div class="body" id="lifeBody"></div>
 </section>
 
 <!-- PLAYLISTS -->
@@ -464,6 +471,7 @@
 <script src="js/finder.js"></script>
 <script src="js/learn.js"></script>
 <script src="js/finder-local.js"></script>
+<script src="js/life.js"></script>
 <script src="js/app.js"></script>
 <script src="js/pwa.js"></script>
 </body>
