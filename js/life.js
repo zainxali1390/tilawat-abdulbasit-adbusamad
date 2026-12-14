@@ -19,7 +19,7 @@ function lifeRecs(e){
   return [];
 }
 function renderLife(){
-  const tl=$("#lifeTile");if(tl)tl.textContent=lifeT(0);
+  const tl=$("#lifeTile");if(tl)tl.textContent=lifeT(0);const lm=$("#lifeMore");if(lm)lm.textContent=lifeT(0);
   const b=$("#lifeBody");if(!b)return;
   $("#lifeH").textContent=lifeT(0);
   b.innerHTML=`<div class="lifehero"><small>${lifeT(1)}</small><b>${lifeT(3)}</b><span>${lifeT(2)}</span></div><div class="tl">${LIFE.map((e,i)=>{
