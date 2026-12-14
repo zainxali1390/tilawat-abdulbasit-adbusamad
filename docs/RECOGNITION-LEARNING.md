@@ -266,3 +266,39 @@ Your clip: Surah Yusuf from the Sayyida Zaynab Mosque (1987, `e:RD:el-007.mp3`),
   debug). The new search ran in none of them, and there were 0 wrong "confirmed" cards. Two wrong "possible" cards
   appeared on the real-world set. The 10 December code shows the same 2 cards on today's library, so they come from
   library changes since then, not from this fix. They are listed for review.
+
+## 7. Reverb, crowds, a phone in a room: time neighbours (14 December 2026)
+
+- **The problem:** echo, a hall, a crowd, a phone recording a speaker across a room, or music under the voice smear the
+  second peak of a sound point by one frame (32 ms). Its exact code is then lost and the point no longer matches.
+- **The change** (`js/finder.js`, `finderVote`, `FINDER_FUZZ`): when the first search confirms nothing, one extra
+  search of the plain clip (mode `"f"`) also looks up each sound point with the time between its two peaks one frame
+  shorter and one frame longer. A clip moment still counts once per recording and offset.
+  - Only for 10 s of audio or more. On a 5 s clip, with its recording hidden, the neighbours confirmed another
+    recording (few sound points, three times the chances).
+  - One search only. In every search it made the finder a third slower (12.3 → 17.8 s a clip on the new set).
+  - The engine gets this search's candidates only when it confirmed. Unconfirmed, its extra candidates crowded the
+    engine's shortlist: 2 sped-up clips lost their "possible" card, and with the recording hidden a noisy-room clip got
+    a wrong "high" card.
+- **New test set:** 156 clips cut from 12 recordings no earlier test used (live, radio and khatma recordings), with
+  the edits people make: TikTok speed-up, social-media pitch and tempo, phone mic, room + crowd, nasheed, music, hall,
+  short 8 s, compressed audio. Each clip was run with its recording present and with it hidden.
+
+| Set (original present) | before (v127) | after |
+| --- | --- | --- |
+| New recordings, 156 clips | 108 found (101 confirmed) | 109 (102 confirmed) |
+| Hard-edit set, 195 clips * | 117 | 120 |
+| Real-world set, 144 clips | 135 | 138 |
+| Social-media set, 49 clips | 30 | 30 |
+
+\* Without the 14 clips of `e:A:509.mp3`, which was removed from the app on 13 December.
+
+- **Wrong cards:** 0 wrong "confirmed" in every run with the recording hidden (about 540 runs). The only wrong
+  "possible" card (real set, `eg60-008`) is also given by the v127 code. Cards naming `k:k-arb2:42` and
+  `k:k-arb2:214` are the same audio as the original (khatma copies, checked by melody: 0.75 at the same time).
+- **Speed:** clips found by the first search are not slower. On the hard set, 12 clips are now confirmed by the
+  neighbour search, early in the edit searches, instead of late or not at all.
+- **Clips still missed, and why:** a 20 s stretch that is mostly a pause between ayat (17 % voiced) leaves the melody
+  check nothing to compare. A rule naming a recording by 14+ sound points alone would have added 1 clip in 1,185
+  saved runs, so it was not added. TikTok edits (sped up 20 % and pitch raised 3 semitones together, with music) are
+  still missed on the new recordings (0 of 12).

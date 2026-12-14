@@ -135,8 +135,9 @@ function finderShard(s){
 }
 /* a few parts that still can't be downloaded only remove a few landmarks: the search goes on without them.
    Only when many are missing (no connection) does it stop */
-async function finderFetchAll(hashes,onProgress){
-  const need=[...new Set(hashes.map(h=>h>>4))];
+async function finderFetchAll(hashes,onProgress,fuzz){
+  /* fuzz: with the index parts of each landmark's time neighbours (finderVote, FINDER_FUZZ); most are the same part */
+  const need=[...new Set(fuzz?hashes.flatMap(h=>FINDER_FUZZ.map(d=>finderNb(h,d)).filter(v=>v>=0).map(v=>v>>4)):hashes.map(h=>h>>4))];
   /* the finder saved on this phone (js/finder-local.js): every part it has is read at once, without downloading */
   if(typeof flShards==="function"){const got=await flShards(need.filter(s=>!FINDER.shards.has(s)));for(const [s,buf] of got)FINDER.shards.set(s,Promise.resolve(finderParse(buf)))}
   let done=0,i=0;const total=need.length,m=new Map();let failed=0;const limit=Math.max(3,total*0.1);
@@ -183,10 +184,25 @@ async function finderServer(url,dec){
 /* candidates for one block of the clip. A recording scores by how many DIFFERENT moments of the clip agree on
    the same time offset (±1 frame), and over how many seconds of the clip they are spread: a real match agrees all
    along the clip, while chance agreement comes from one or two moments only. */
-function finderVote(lms,shards,tunit){
+/* TIME NEIGHBOURS (Dec 2026): reverb, a crowd, a phone in a room or music under the voice smear a landmark's second
+   peak by one frame (32 ms), so its exact hash is lost. Each landmark is also looked up with the time between its two
+   peaks one frame shorter and longer. A clip moment still counts once per recording and offset, so the vote stays a
+   count of distinct moments. Hard-edit set, one plain search, 91 clips: found 37 -> 50 (room+phone+crowd 1 -> 7, hall
+   2 s 0 -> 3, nasheed 7 -> 10); with the original hidden, 0 wrong confirmed either way. The pitch neighbours too gave
+   51, at twice the downloads, so they are not used.
+   In every search it made the finder a third slower (new-recordings set, 12.3 -> 17.8 s a clip), so it runs in ONE
+   search only: the plain clip, mode "f", when the first search confirmed nothing (finderRun) */
+const FINDER_FUZZ=[0,1,-1],FINDER_FUZZ_MIN=10;
+const finderNb=(h,d)=>{if(!d)return h;const dt=(h&63)+d;return dt<FPRINT.FP.dtmin||dt>FPRINT.FP.dtmax?-1:h+d};
+function finderVote(lms,shards,tunit,fuzz){
   const cells=new Map();   // rec*2^21 + offset → Set of clip moments
   const add=(key,tq)=>{let s=cells.get(key);if(!s){s=new Set();cells.set(key,s)}s.add(tq)};
-  for(const [h,tq] of lms){
+  /* only for 10 s of audio or more: a 5 s clip with its recording hidden was confirmed as another recording with the
+     neighbours (few landmarks, three times the chances); every clip of 20 s gave no wrong one */
+  let t0=Infinity,t1=-Infinity;if(fuzz)for(const l of lms){if(l[1]<t0)t0=l[1];if(l[1]>t1)t1=l[1]}
+  const fz=fuzz&&(t1-t0)*FPRINT.FP.hop/FPRINT.FP.sr>=FINDER_FUZZ_MIN?FINDER_FUZZ:[0];
+  for(const [h0,tq] of lms)for(const d of fz){
+    const h=finderNb(h0,d);if(h<0)continue;
     const sh=shards.get(h>>4);if(!sh)continue;
     const lo=h&15,a=sh.start[lo],b=sh.start[lo+1];
     if(b-a>4*600)continue;   /* a landmark found in hundreds of places says almost nothing */
@@ -232,10 +248,11 @@ function finderPlan(x,factor,mode,budget,dens){
 const FINDER_PLANS=new Map();
 function finderPrefetch(x,mode,factor,budget,dens){
   try{
-    const k=mode+":"+JSON.stringify(factor)+":"+budget+":"+(dens?dens.join("/"):"");
+    const k=mode+":"+JSON.stringify(factor)+":"+budget+":"+(dens?dens.join("/"):""),fuzz=mode==="f";
     if(FINDER_PLANS.has(k))return;
-    const plan=finderPlan(x,factor,mode,budget,dens);FINDER_PLANS.set(k,{x,plan});
-    const need=[...new Set(plan.blocks.flatMap(b=>b.lms.map(l=>l[0]>>4)))].filter(s=>!FINDER.shards.has(s));
+    const plan=finderPlan(x,factor,fuzz?"r":mode,budget,dens);FINDER_PLANS.set(k,{x,plan});
+    const nb=h=>fuzz?FINDER_FUZZ.map(d=>finderNb(h,d)).filter(v=>v>=0).map(v=>v>>4):[h>>4];
+    const need=[...new Set(plan.blocks.flatMap(b=>b.lms.flatMap(l=>nb(l[0]))))].filter(s=>!FINDER.shards.has(s));
     let i=0;const work=async()=>{while(i<need.length){const s=need[i++];try{await finderShard(s)}catch(e){}}};
     for(let j=0;j<Math.min(12,need.length);j++)work();
   }catch(e){}
@@ -243,9 +260,11 @@ function finderPrefetch(x,mode,factor,budget,dens){
 async function finderSearch(x,onStep,factor,mode,budget,dens){
   const man=await finderManifest();
   const k=mode+":"+JSON.stringify(factor)+":"+budget+":"+(dens?dens.join("/"):""),pre=FINDER_PLANS.get(k);
+  /* mode "f": the plain clip, with each landmark's time neighbours (FINDER_FUZZ) */
+  const fuzz=mode==="f";if(fuzz)mode="r";
   const {blocks,all,ydur,T,ps,pk,dur}=pre&&pre.x===x?pre.plan:finderPlan(x,factor,mode,budget,dens);FINDER_PLANS.delete(k);
-  const shards=await finderFetchAll(blocks.flatMap(b=>b.lms.map(l=>l[0])),onStep);
-  for(const b of blocks){b.c=finderVote(b.lms,shards,man.tunit||1)}
+  const shards=await finderFetchAll(blocks.flatMap(b=>b.lms.map(l=>l[0])),onStep,fuzz);
+  for(const b of blocks){b.c=finderVote(b.lms,shards,man.tunit||1,fuzz)}
   /* denser landmarks of the same signal, made only when a cut between two recordings has to be placed */
   const dense=()=>mode==="e"?FPRINT.fingerprintDerev(x,[20,8],ps,pk):ps?FPRINT.fingerprintShift(x,[20,8],ps,pk):mode==="t"&&factor!==1?FPRINT.fingerprintTempo(x,[20,8],factor):FPRINT.fingerprint(factor&&factor!==1?FPRINT.resample(x,factor):x,[20,8]);
   /* the signal in the search's time frame (time-stretched clips: times scaled by k), for finding cuts */
@@ -808,6 +827,9 @@ async function finderRun(blob){
       /* echo or hall reverb added (or played in a room): the same search with the echo removed, early, since it costs
          one search; with the melody's pitch and speed change when there is one */
       tries.unshift(["e",g?[g.semis,g.k]:[0,1]]);
+      /* reverb, a crowd, a phone in a room or music: the plain clip once more, each landmark also looked up with its time
+         neighbours (finderVote) */
+      tries.unshift(["f",1]);
       if(g&&g.r)tries.unshift(["r",g.r]);else if(g)tries.unshift(["pt",[g.semis,g.k]]);
       /* speed: after the echo search and after the common edits, a quick check by the recognition engine (landmark lines
          and melody on one timeline, the first 5 candidates). When it already confirms most of the clip, the remaining
@@ -825,8 +847,14 @@ async function finderRun(blob){
         const [m,f,dn]=tries[i];
         /* the next search's index parts download meanwhile */
         if(tries[i+1]){const [m1,f1,d1]=tries[i+1];finderPrefetch(dec.x,m1,f1,budOf(d1),d1?[20,8]:null)}
-        const res2=await finderSearch(dec.x,(a,b)=>finderStatus(t("fSpeed"),"",(i+a/b)/tries.length),f,m,budOf(dn),dn?[20,8]:null),r2=finderSections(res2,true);searches.push(res2);TM.tries=i+1;
-        if(r2.some(r=>r.level==="confirmed")){list=r2;res=res2;edit={mode:m,f};
+        const res2=await finderSearch(dec.x,(a,b)=>finderStatus(t("fSpeed"),"",(i+a/b)/tries.length),f,m,budOf(dn),dn?[20,8]:null),r2=finderSections(res2,true);TM.tries=i+1;
+        /* the neighbour search goes to the engine only when it confirmed: its own sound points are those of the first
+           search (the same clip and landmarks), so it gives only its candidates (no point counts twice). Unconfirmed, its
+           extra candidates only crowded the engine's shortlist (2 sped-up clips lost their "possible" card), so it then
+           keeps its place empty (searches[i+1] is tries[i]: finderEchoBest, finderFollowUp) */
+        const conf=r2.some(r=>r.level==="confirmed");
+        searches.push(m!=="f"?res2:{...res2,blocks:conf?res2.blocks.map(b=>({...b,lms:[]})):[]});
+        if(conf){list=r2;res=res2;edit=m==="f"?null:{mode:m,f};if(m==="f"){TM.fuzz=1;break}
           /* a pitch change that equals the speed change is a plain speed-up or slow-down (both changed together) */
           if(m==="e")notes.push(t("fEchoNote"));
           if((m==="pt"||m==="e")&&Math.abs(f[1]-1)>=0.04&&Math.abs(f[0]-12*Math.log2(f[1]))<0.6)notes.push(fx("fSpeedNote",{n:numFmt(Math.round(Math.abs(f[1]-1)*100))}));

@@ -102,6 +102,23 @@ ok(/finderSearch\(x,onStep,factor,mode,budget,dens\)/.test(src) && /tries\.splic
   ok(fu(tries, [S(1), S(3), S(12, 0), S(3, 3), S(2), S(2)]) === null, 'follow-up: a lead in a plain speed search is not used');
   ok(JSON.stringify(fu(tries, [S(1), S(3), S(3), S(3, 3), S(5, 1), S(2)])) === '[0,1.1]', 'follow-up: a tempo search lead -> [0, k]');
   ok(JSON.stringify(fu(tries, [S(1), S(3), S(3), S(3, 3), S(2), S(8, 2)])) === '[2,1.1]', 'follow-up: a pitch+tempo search lead -> its change'); }
+{ const m = src.match(/function finderVote\([\s\S]*?\n}\n/), c = src.match(/const FINDER_FUZZ=[^\n]*\nconst finderNb=[^\n]*\n/); ok(!!m && !!c, 'finderVote and finderNb exist');
+  const FPRINT = {FP: {dtmin: 2, dtmax: 48, hop: 256, sr: 8000}}, FINDER = {};
+  const vote = new Function('FPRINT', 'FINDER', c[0] + m[0] + 'return finderVote;')(FPRINT, FINDER);
+  /* recording 7 holds 6 landmarks whose time between peaks is one frame longer than in the clip (reverb smeared them),
+     the clip spread over 20 s (625 frames); recording 7 is at offset 100 */
+  const H = i => (i << 12) | ((3 + 32) << 6) | 10, shards = new Map();
+  for (let i = 0; i < 6; i++) { const h = H(i) + 1, dv = new DataView(new ArrayBuffer(4)); dv.setUint32(0, ((7 << 18) | (100 + i * 120)) >>> 0, true);
+    const start = new Array(17).fill(0); for (let k = (h & 15) + 1; k < 17; k++) start[k] = 4; shards.set(h >> 4, {start, dv}); }
+  const lms = Array.from({length: 6}, (_, i) => [H(i), i * 120]);
+  const ex = vote(lms, shards, 1, false), fz = vote(lms, shards, 1, true);
+  ok(ex.length === 0, 'exact landmarks: the smeared landmarks are not found');
+  ok(fz.length === 1 && fz[0].rec === 7 && fz[0].s === 6 && Math.abs(fz[0].off - 100) <= 1, 'time neighbours: all 6 found, recording 7 at offset 100 (the vote\'s ±1 frame)');
+  const short = lms.map(([h, t]) => [h, t / 10]);
+  ok(vote(short, shards, 1, true).length === 0, 'time neighbours: not used for under 10 s of audio'); }
+ok(/const FINDER_FUZZ=\[0,1,-1\],FINDER_FUZZ_MIN=10;/.test(src) && /tries\.unshift\(\["f",1\]\)/.test(src), 'time neighbours: one extra plain search (mode "f"), for clips of 10 s or more');
+ok(/function finderVote\(lms,shards,tunit,fuzz\)/.test(src) && /const fuzz=mode==="f";if\(fuzz\)mode="r";/.test(src), 'time neighbours only in the "f" search (every other search votes on exact landmarks)');
+ok(/searches\.push\(m!=="f"\?res2:\{\.\.\.res2,blocks:conf\?res2\.blocks\.map\(b=>\(\{\.\.\.b,lms:\[\]\}\)\):\[\]\}\)/.test(src), 'the "f" search keeps its place in searches, gives the engine candidates only when confirmed, never points twice');
 ok(/needVerses=!\(quick\|\|confCover>=0\.8\*dur\)/.test(src), 'the speech model is skipped only when the sound confirmed >= 80 % of the clip');
 ok(/1\.5,1\.56\]/.test(src), 'the melody guide reads tempi up to 1.56 (chipmunk clips)');
 ok(/fEchoNote:"Found after/.test(src) && /fEchoNote:"وُجد/.test(src), 'the echo note exists in English and Arabic');
