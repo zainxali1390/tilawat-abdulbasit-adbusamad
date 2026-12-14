@@ -727,3 +727,23 @@ body:has(#player.on) .subbar,body:has(#home.on #npAyah:not([hidden])) .subbar{di
 /* Saved: the two rows follow the decade list style */
 #svSeg{margin:4px 0 14px}
 html[dir=rtl] #svSeg .svar,html[lang=ar] #svSeg .svar,html[lang=ur] #svSeg .svar{display:none}
+/* His life: timeline */
+.lifehero{padding:16px;border-radius:18px;background:linear-gradient(135deg,color-mix(in srgb,var(--gold) 20%,var(--card)),var(--card));border:1px solid var(--line2);margin:4px 0 18px}
+.lifehero small{font-size:11px;letter-spacing:.14em;text-transform:uppercase;color:var(--gold)}
+.lifehero b{display:block;font-size:17px;margin:6px 0 2px}.lifehero span{font-size:13px;color:var(--muted)}
+#life .tl{position:relative;padding-inline-start:24px;padding-bottom:20px}
+#life .tl:before{content:"";position:absolute;inset-inline-start:7px;top:6px;bottom:6px;width:2px;background:linear-gradient(var(--gold),color-mix(in srgb,var(--gold) 10%,transparent))}
+#life .ev{position:relative;margin:0 0 10px}
+#life .ev:before{content:"";position:absolute;inset-inline-start:-22px;top:6px;width:10px;height:10px;border-radius:50%;background:var(--gold);box-shadow:0 0 0 4px color-mix(in srgb,var(--gold) 20%,transparent)}
+#life .y{font:600 17px var(--serif);color:var(--gold);display:flex;align-items:center;gap:6px;width:calc(100% + 26px);margin-inline-start:-26px;padding:2px 0;padding-inline-start:26px;text-align:start;position:relative}
+#life .y svg{width:15px;height:15px;opacity:.7;transition:transform .25s}
+#life .ev.open .y svg{transform:rotate(180deg)}
+#life .ev:before{cursor:pointer}
+#life .fact{display:grid;grid-template-rows:0fr;transition:grid-template-rows .3s ease}
+#life .fact>p{overflow:hidden;min-height:0}
+#life .ev.open .fact{grid-template-rows:1fr}
+#life .ev.open:before{background:var(--gold);box-shadow:0 0 0 5px color-mix(in srgb,var(--gold) 32%,transparent)}
+#life .ev:not(.open):before{background:var(--card);border:2px solid var(--gold);box-sizing:border-box}
+.lifehint{font-size:12.5px;color:var(--muted);margin:-6px 2px 14px}
+#life .ev p{margin:0;font-size:14px;line-height:1.5}
+#life .ev.open p{padding:4px 0 8px}
