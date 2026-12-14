@@ -268,12 +268,10 @@ function openNav(tab){
 function bindVin(){const vi=$("#nVin");if(!vi)return;vi.addEventListener("keydown",e=>{if(e.key==="Enter"){const n=+vi.value;if(n>=1&&n<=SURAHS[navSu-1][2])$(`#nVlist [data-vgo="${navSu}:${n}"]`).click()}});
   vi.addEventListener("input",()=>{const n=+vi.value;const b=$(`#nVlist [data-vgo="${navSu}:${n}"]`);$$("#nVlist .vbtn").forEach(x=>x.classList.toggle("on",x===b));if(b)b.scrollIntoView({block:"nearest"})})}
 $("#mNav").addEventListener("click",()=>openNav("s"));
-$("#mAa").addEventListener("click",()=>{
-  sheetMode="maa";$("#sheetTitle").textContent=t("textSize");
-  $("#sheetBody").innerHTML=`<div class="szrow"><span class="u-fs13">A</span><input id="trSizeIn" type="range" min="0.8" max="1.6" step="0.1" value="${S.trSize||1}" aria-label="${t("textSize")}"><span class="u-fs22">A</span></div><p class="mnote">${t("trSizeNote")}</p>`;
-  $("#scrim").classList.add("on");$("#sheet").classList.add("on");
-  $("#trSizeIn").addEventListener("input",e=>{S.trSize=+e.target.value;$("#mTr").style.setProperty("--trs",S.trSize);save()});
-});
+/* translation text size: in Settings → Mushaf */
+function trSizeUI(){const v=S.trSize||1,i=$("#trSizeIn");if(i)i.value=v;const l=$("#trSizeV");if(l)l.textContent=Math.round(v*100)+"%"}
+$("#trSizeIn").addEventListener("input",e=>{S.trSize=+e.target.value;$("#mTr").style.setProperty("--trs",S.trSize);trSizeUI();save()});
+trSizeUI();
 $("#sheetBody").addEventListener("click",e=>{
   const va=e.target.closest("[data-vact]");if(va){e.stopPropagation();verseAction(va.dataset.vact,va.dataset.k);return}
   const tb=e.target.closest("[data-ntab]");if(tb){e.stopPropagation();openNav(tb.dataset.ntab);return}

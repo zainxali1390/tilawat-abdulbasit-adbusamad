@@ -178,7 +178,7 @@
 <section class="screen" id="mushaf">
   <div class="bar plain mbar"><button class="ib" data-back aria-label="Back"><svg class="flip" data-ic="back"></svg></button>
     <div class="mtitle"><b id="mTitle"></b><small id="mSub"></small></div>
-    <span class="mbtns"><button class="ib" id="mAa" aria-label="Text size"><svg data-ic="aa"></svg></button><button class="ib" id="mNav" aria-label="Go to surah, juz or page"><svg data-ic="list"></svg></button></span></div>
+    <span class="mbtns"><button class="ib mgo" id="mNav" aria-label="Go to surah, juz or page"><svg data-ic="search"></svg></button></span></div>
   <div class="mseg" role="tablist"><button data-mmode="read" role="tab"></button><button data-mmode="tr" role="tab"></button></div>
   <div class="mscroll" id="mScroll"><div id="mPages"></div></div>
   <div class="mbook" id="mBook" hidden>
@@ -336,6 +336,8 @@
       <button class="li" data-go="appearance"><svg data-ic="moon"></svg><span class="tx"><span data-i18n="appearance"></span><small id="curTheme"></small></span><svg class="chev flip" data-ic="chev"></svg></button>
       <button class="li" data-go="about"><svg data-ic="info"></svg><span class="tx" data-i18n="about"></span><svg class="chev flip" data-ic="chev"></svg></button>
     </div>
+    <div class="sec u-mt18"><h4 data-i18n="mushaf"></h4></div>
+    <div class="card trsz"><div class="trszh"><b data-i18n="textSize"></b><small id="trSizeV"></small></div><div class="szrow"><span class="u-fs13">A</span><input id="trSizeIn" type="range" min="0.8" max="1.6" step="0.1" aria-label="Text size"><span class="u-fs22">A</span></div><p class="mnote" data-i18n="trSizeNote"></p></div>
   </div>
 </section>
 
