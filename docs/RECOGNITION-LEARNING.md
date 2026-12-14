@@ -302,3 +302,22 @@ Your clip: Surah Yusuf from the Sayyida Zaynab Mosque (1987, `e:RD:el-007.mp3`),
   check nothing to compare. A rule naming a recording by 14+ sound points alone would have added 1 clip in 1,185
   saved runs, so it was not added. TikTok edits (sped up 20 % and pitch raised 3 semitones together, with music) are
   still missed on the new recordings (0 of 12).
+
+## 8. A TikTok clip with its pitch changed (14 December 2026)
+
+Your clip: Ash-Shuʿarāʾ 63 from Al-Aqsa Mosque (1965, `e:LV:aq-015.mp3`), from TikTok, 53 s. The finder said "the
+verses were recognised, but no recording matched the sound".
+
+- **Why:** the clip's pitch is changed by 3 semitones and it plays 2 % faster. The fixed searches try whole pitch steps
+  at the original tempo, or pitch with a 10 % tempo change, never this pair. At the original pitch it found 5 sound points.
+  Read back at exactly 3 semitones and ×1.02, the same stretch gives 18.
+- **What already worked:** the full check ranked aq-015 first, at 29:02, with melody 0.62, and measured the change
+  (3 semitones, ×1.022). The speech model heard Ash-Shuʿarāʾ 63, and aq-015 recites it at that place.
+- **Fix** (`js/finder.js`, after the engine, next to the small-speed-up search of §6): when nothing is confirmed and an
+  engine line has the heard ayat at its place (vexact), melody 0.55 or more over 8 s or more, and a pitch change of half a
+  semitone or more that is not a plain speed-up, the sound is searched once more at exactly that pitch and tempo, with
+  all the clip's sound points. At most the 2 best such lines. Only that search's own confirmation counts.
+- **This clip now:** confirmed, aq-015 from 28:08, Ash-Shuʿarāʾ 63. The card notes the pitch and speed change.
+- **Safety:** all 5 test sets, 1,206 runs (544 with the original present, 662 hidden). The new search ran in none of
+  them, so every result is unchanged. The confirmed cards that name another recording are all the two known
+  khatma copies (`k:k-arb2:41`, `k:k-arb2:213`, renumbered from 42 and 214).

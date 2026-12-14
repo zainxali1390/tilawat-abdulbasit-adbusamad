@@ -116,6 +116,7 @@ ok(/finderSearch\(x,onStep,factor,mode,budget,dens\)/.test(src) && /tries\.splic
   ok(fz.length === 1 && fz[0].rec === 7 && fz[0].s === 6 && Math.abs(fz[0].off - 100) <= 1, 'time neighbours: all 6 found, recording 7 at offset 100 (the vote\'s ±1 frame)');
   const short = lms.map(([h, t]) => [h, t / 10]);
   ok(vote(short, shards, 1, true).length === 0, 'time neighbours: not used for under 10 s of audio'); }
+ok(/x\.vexact&&x\.verse!=="contradict"&&x\.mel>=0\.55/.test(src) && /f=\[\+\(-x\.shift\)\.toFixed\(2\),\+x\.k\.toFixed\(4\)\]/.test(src) && /TM\.pitchFix=f/.test(src), 'a pitch change the engine measured where the heard ayat are recited gets one search at exactly that pitch and tempo');
 ok(/const FINDER_FUZZ=\[0,1,-1\],FINDER_FUZZ_MIN=10;/.test(src) && /tries\.unshift\(\["f",1\]\)/.test(src), 'time neighbours: one extra plain search (mode "f"), for clips of 10 s or more');
 ok(/function finderVote\(lms,shards,tunit,fuzz\)/.test(src) && /const fuzz=mode==="f";if\(fuzz\)mode="r";/.test(src), 'time neighbours only in the "f" search (every other search votes on exact landmarks)');
 ok(/searches\.push\(m!=="f"\?res2:\{\.\.\.res2,blocks:conf\?res2\.blocks\.map\(b=>\(\{\.\.\.b,lms:\[\]\}\)\):\[\]\}\)/.test(src), 'the "f" search keeps its place in searches, gives the engine candidates only when confirmed, never points twice');

@@ -965,6 +965,17 @@ async function finderRun(blob){
       if(sp){try{const f=+(1/sp.k).toFixed(4),res2=await finderSearch(dec.x,(a,b)=>finderStatus(t("fChecking"),"",a/b),f,"r"),r2=finderSections(res2,true);
         if(r2.some(r=>r.level==="confirmed")){searches.push(res2);list=r2;res=res2;edit={mode:"r",f};TM.speedFix=+sp.k.toFixed(4);
           notes.push(fx("fSpeedNote",{n:numFmt(Math.max(1,Math.round(Math.abs(sp.k-1)*100)))}));await runEngine()}}catch(e){}}
+      /* a pitch change the full check measured (Dec 2026): the voice lowered or raised by a fraction of a semitone or more,
+         with or without a tempo change, which the fixed searches only try in whole steps. When nothing is confirmed and,
+         at the place the engine matched, the recording recites exactly the ayat the speech model heard (vexact), the sound
+         is searched once more at that pitch and tempo, with all the clip's sound points; again only that search's own
+         confirmation counts. A TikTok clip of Ash-Shu'ara 63 (Al-Aqsa 1965) lowered 3 semitones and 2 % faster: 5 sound
+         points at the original pitch, 18 at that change over the 3 minutes around it */
+      else{const pe=engLog.filter(x=>x.vexact&&x.verse!=="contradict"&&x.mel>=0.55&&x.k&&Math.abs(x.k-1)<0.3&&Math.abs(x.shift)>=0.5&&Math.abs(-x.shift-12*Math.log2(x.k))>=0.35&&(x.clipB-x.clipA)>=8).sort((a,b)=>b.mel-a.mel).slice(0,2);
+        for(const x of pe){if(list.some(r=>r.level==="confirmed"))break;
+          try{const f=[+(-x.shift).toFixed(2),+x.k.toFixed(4)],res2=await finderSearch(dec.x,(a,b)=>finderStatus(t("fChecking"),"",a/b),f,"pt"),r2=finderSections(res2,true);
+            if(r2.some(r=>r.level==="confirmed")){searches.push(res2);list=r2;res=res2;edit={mode:"pt",f};TM.pitchFix=f;
+              notes.push(fx("fPitchNote",{n:(f[0]>0?"+":"−")+numFmt(Math.abs(Math.round(f[0]*2)/2))})+(Math.abs(f[1]-1)>=0.02?" "+fx("fSpeedTempo",{n:numFmt(Math.round(Math.abs(f[1]-1)*100))}):""));await runEngine()}}catch(e){}}}
     }
     mark("engine");
     /* nothing found: the voice check (js/engine/voice.js, Step 7) may add that the voice is unlike Abdul Basit's
