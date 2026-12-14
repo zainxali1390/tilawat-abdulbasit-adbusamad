@@ -814,6 +814,12 @@ async function finderRun(blob){
       const tries=[["r",1/1.03],["t",1.03],["r",1/0.97],["t",0.97],["p",1],["p",-1],["r",1/1.06],["t",1.06],["r",1/0.94],["t",0.94],["p",2],["p",-2]];
       if(dur<=90){tries.push(["t",1.1],["t",1/1.1],["t",1.25],["t",0.8],["r",1/1.1],["r",1/0.9],["r",1/1.25],["r",1/0.8],["p",3],["p",-3],["p",4],["p",-4]);
         for(const sm of [1,-1,2,-2])for(const k of [1.1,1/1.1])tries.push(["pt",[sm,k]]);
+        /* TikTok speeds (Dec 2026): sped up 15-20 %, the pitch rising with it, kept, or raised 2-3 semitones. Between the
+           10 % and 25 % steps nothing matched: a TikTok set of 60 clips (15-30 s, music, AAC) found 2 of 12 at x1.15 and 5 of
+           12 at x1.2 with +3 semitones */
+        /* their candidates go to the engine only when the step itself confirmed: unconfirmed, the 6 extra searches' candidates
+           together gave the engine 2 wrong confirmed cards on clips whose recording was hidden (no one step alone did) */
+        for(const x of [["r",1/1.15],["r",1/1.2],["t",1.15],["t",1.2],["pt",[3,1.2]],["pt",[2,1.15]]]){x.own=1;tries.push(x)}
         /* larger edits, last: a voice raised or lowered 5-8 semitones, and "chipmunk" videos sped up 1.33-1.5 times
            (pitch and speed together) */
         tries.push(["p",5],["p",6],["p",-5],["p",-6],["p",7],["p",8],["p",-7],["p",-8],["r",1/1.33],["r",1/1.5])}
@@ -853,7 +859,7 @@ async function finderRun(blob){
            extra candidates only crowded the engine's shortlist (2 sped-up clips lost their "possible" card), so it then
            keeps its place empty (searches[i+1] is tries[i]: finderEchoBest, finderFollowUp) */
         const conf=r2.some(r=>r.level==="confirmed");
-        searches.push(m!=="f"?res2:{...res2,blocks:conf?res2.blocks.map(b=>({...b,lms:[]})):[]});
+        searches.push(m==="f"?{...res2,blocks:conf?res2.blocks.map(b=>({...b,lms:[]})):[]}:tries[i].own&&!conf?{...res2,blocks:[]}:res2);
         if(conf){list=r2;res=res2;edit=m==="f"?null:{mode:m,f};if(m==="f"){TM.fuzz=1;break}
           /* a pitch change that equals the speed change is a plain speed-up or slow-down (both changed together) */
           if(m==="e")notes.push(t("fEchoNote"));
@@ -971,11 +977,16 @@ async function finderRun(blob){
          is searched once more at that pitch and tempo, with all the clip's sound points; again only that search's own
          confirmation counts. A TikTok clip of Ash-Shu'ara 63 (Al-Aqsa 1965) lowered 3 semitones and 2 % faster: 5 sound
          points at the original pitch, 18 at that change over the 3 minutes around it */
-      else{const pe=engLog.filter(x=>x.vexact&&x.verse!=="contradict"&&x.mel>=0.55&&x.k&&Math.abs(x.k-1)<0.3&&Math.abs(x.shift)>=0.5&&Math.abs(-x.shift-12*Math.log2(x.k))>=0.35&&(x.clipB-x.clipA)>=8).sort((a,b)=>b.mel-a.mel).slice(0,2);
+      /* also any speed change it measured there (4-30 %: TikTok), pitch rising with it (search "r"), kept ("t") or not
+         matching it ("pt") */
+      else{const pe=engLog.filter(x=>x.vexact&&x.verse!=="contradict"&&x.mel>=0.55&&x.k&&Math.abs(x.k-1)<0.3&&(Math.abs(x.shift)>=0.5||Math.abs(x.k-1)>=0.04)&&(x.clipB-x.clipA)>=8).sort((a,b)=>b.mel-a.mel).slice(0,2);
         for(const x of pe){if(list.some(r=>r.level==="confirmed"))break;
-          try{const f=[+(-x.shift).toFixed(2),+x.k.toFixed(4)],res2=await finderSearch(dec.x,(a,b)=>finderStatus(t("fChecking"),"",a/b),f,"pt"),r2=finderSections(res2,true);
-            if(r2.some(r=>r.level==="confirmed")){searches.push(res2);list=r2;res=res2;edit={mode:"pt",f};TM.pitchFix=f;
-              notes.push(fx("fPitchNote",{n:(f[0]>0?"+":"−")+numFmt(Math.abs(Math.round(f[0]*2)/2))})+(Math.abs(f[1]-1)>=0.02?" "+fx("fSpeedTempo",{n:numFmt(Math.round(Math.abs(f[1]-1)*100))}):""));await runEngine()}}catch(e){}}}
+          const tape=Math.abs(-x.shift-12*Math.log2(x.k))<0.35,tempo=Math.abs(x.shift)<0.5;
+          const [m,f]=tape?["r",+(1/x.k).toFixed(4)]:tempo?["t",+x.k.toFixed(4)]:["pt",[+(-x.shift).toFixed(2),+x.k.toFixed(4)]];
+          try{const res2=await finderSearch(dec.x,(a,b)=>finderStatus(t("fChecking"),"",a/b),f,m),r2=finderSections(res2,true);
+            if(r2.some(r=>r.level==="confirmed")){searches.push(res2);list=r2;res=res2;edit={mode:m,f};TM.pitchFix=f;
+              const pct=numFmt(Math.max(1,Math.round(Math.abs(x.k-1)*100)));
+              notes.push(m==="r"?fx("fSpeedNote",{n:pct}):m==="t"?fx("fSpeedTempo",{n:pct}):fx("fPitchNote",{n:(f[0]>0?"+":"−")+numFmt(Math.abs(Math.round(f[0]*2)/2))})+(Math.abs(f[1]-1)>=0.02?" "+fx("fSpeedTempo",{n:numFmt(Math.round(Math.abs(f[1]-1)*100))}):""));await runEngine()}}catch(e){}}}
     }
     mark("engine");
     /* nothing found: the voice check (js/engine/voice.js, Step 7) may add that the voice is unlike Abdul Basit's

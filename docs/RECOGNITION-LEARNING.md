@@ -321,3 +321,29 @@ verses were recognised, but no recording matched the sound".
 - **Safety:** all 5 test sets, 1,206 runs (544 with the original present, 662 hidden). The new search ran in none of
   them, so every result is unchanged. The confirmed cards that name another recording are all the two known
   khatma copies (`k:k-arb2:41`, `k:k-arb2:213`, renumbered from 42 and 214).
+
+## 9. TikTok sped-up clips (14 December 2026)
+
+A TikTok set of 60 clips (12 recordings × 5 edits: sped up 15-25 %, the pitch rising with it, kept, or raised 2-3
+semitones; 15-30 s; music or nasheed under it; AAC) found 43 of 60.
+
+- **Why:** the fixed searches stepped from 10 % to 25 %, so ×1.15 and ×1.2 fell between the steps.
+- **Fix** (`js/finder.js`): 6 more fixed searches for clips up to 90 s: speed ×1.15 and ×1.2 with the pitch rising
+  with it ("r") or kept ("t"), and ×1.2 +3 semitones and ×1.15 +2 semitones ("pt"). Their candidates go to the engine
+  only when that search confirmed by itself. Without this rule, the 6 searches' unconfirmed candidates together gave the
+  engine 2 wrong "confirmed" cards on clips whose recording was hidden (no one search alone did).
+  The pitch search of §8 now also runs for any speed change the engine measured (4-30 %): "r", "t" or "pt", whichever
+  the measured pitch and tempo fit.
+
+| Set | Before | After |
+|---|---|---|
+| TikTok (60) | 43 | 47 |
+| Hard (195) | 118 | 122 |
+| New recordings (156) | 109 | 114 |
+| Social (49) | 32 | 37 |
+
+- **Safety:** all 686 hidden runs (5 sets) and the changed clips run again: no new wrong card. The confirmed cards that
+  name another recording are the two known khatma copies (`k:k-arb2:41`, `k:k-arb2:213`); the 2 "possible" cards
+  (`eg60-008`, `k-arb2:199`) were there before.
+- **Still missed:** a nasheed loud enough to hide the ayat (×1.15 tempo, 5 of 12) and some ×1.2 +3 semitone clips under
+  music (5 of 12).
