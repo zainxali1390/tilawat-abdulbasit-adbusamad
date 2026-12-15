@@ -755,3 +755,6 @@ html[dir=rtl] #svSeg .svar,html[lang=ar] #svSeg .svar,html[lang=ur] #svSeg .svar
 .trsz{padding:14px 16px}
 .trszh{display:flex;justify-content:space-between;align-items:center}.trszh b{font-weight:500}.trszh small{color:var(--muted)}
 .trsz .szrow{margin-top:8px}.trsz .mnote{margin:6px 0 0}
+/* player: Download on its own row under Save and Add to playlist */
+.plbtns{flex-wrap:wrap}
+.plbtns #dlBtn{flex:1 0 100%}
