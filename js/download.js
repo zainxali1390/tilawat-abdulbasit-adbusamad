@@ -110,3 +110,13 @@ Object.assign(I18N.ur,{ropPlay:"چلائیں",dlMp3:"ڈاؤن لوڈ",dlBusy:"ڈ
 Object.assign(I18N.fr,{ropPlay:"Lire",dlMp3:"Télécharger",dlBusy:"Téléchargement",dlDone:"Enregistré en fichier MP3",dlFail:"Échec du téléchargement, vérifiez votre connexion"});
 Object.assign(I18N.de,{ropPlay:"Abspielen",dlMp3:"Herunterladen",dlBusy:"Wird geladen",dlDone:"Als MP3-Datei gespeichert",dlFail:"Download fehlgeschlagen, prüfe deine Verbindung"});
 Object.assign(I18N.tr,{ropPlay:"Oynat",dlMp3:"İndir",dlBusy:"İndiriliyor",dlDone:"MP3 dosyası olarak kaydedildi",dlFail:"İndirilemedi, internet bağlantını kontrol et"});
+/* saved copies of recitations (Recently Played, Saved, playlists, last played) take the archive's current
+   details, so a corrected title, place or year shows everywhere */
+(()=>{try{
+  const map={};AREAS.forEach((a,ai)=>a.secs.forEach((s,si)=>s.items.forEach((it,ii)=>{if(it[0]!=="KH"){const tr=egTrack(ai,si,ii);map[tr.k]=tr}})));
+  const fix=x=>x&&x.eg&&map[x.k]?Object.assign({},map[x.k],x.pl?{pl:x.pl}:{}):x;
+  S.recent=(S.recent||[]).map(fix);S.favs=(S.favs||[]).map(fix);if(S.last)S.last=fix(S.last);
+  (S.pls||[]).forEach(p=>{p.items=(p.items||[]).map(fix)});
+  if(cur&&cur.eg&&map[cur.k])cur=fix(cur);
+  save();renderRecent&&renderRecent();updatePlayer();
+}catch(e){}})();
