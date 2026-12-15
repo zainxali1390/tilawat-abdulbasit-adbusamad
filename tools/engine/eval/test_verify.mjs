@@ -56,8 +56,14 @@ d = V.decide([VR('A', R.verseMel + 0.04), C('B', 4, R.verseMel + 0.04 - R.verseM
 ok(d.level === 'possible' && d.top.code === 'A', 'verse route: a chance line elsewhere (not those ayat) only needs to be ' + R.verseMarginAny + ' lower (a phone\'s decode of a user clip: 0.815 against 0.669)');
 d = V.decide([VR('A', R.verseMel + 0.04), C('B', 4, R.verseMel + 0.04 - R.verseMarginAny + 0.02, false)], []);
 ok(d.level === 'none', 'verse route: any other line within ' + R.verseMarginAny + ' (a melody that fits anywhere): not shown');
-d = V.decide([VR('A', R.verseMel - 0.02)], []);
+d = V.decide([VR('A', R.verseMelLow - 0.02)], []);
 ok(d.level === 'none', 'verse route: melody below the threshold: not shown');
+d = V.decide([VR('A', R.verseMel - 0.12), C('B', 4, R.verseMel - 0.12 - R.verseMarginLow - 0.01, false)], []);
+ok(d.level === 'possible' && d.top.code === 'A', 'verse route, weaker melody (' + R.verseMelLow + '-' + R.verseMel + '): shown as possible when every other line is ' + R.verseMarginLow + ' lower');
+d = V.decide([VR('A', R.verseMel - 0.12), C('B', 4, R.verseMel - 0.12 - R.verseMarginLow + 0.03, false)], []);
+ok(d.level === 'none', 'verse route, weaker melody: another line within ' + R.verseMarginLow + ': not shown');
+d = V.decide([VR('A', R.verseMel - 0.12), VR('B', R.verseMel - 0.12 - R.verseMargin - 0.01)], []);
+ok(d.level === 'none', 'verse route, weaker melody: the usual ' + R.verseMargin + ' lead over another recording of the ayat is not enough');
 d = V.decide([VR('A', R.verseMel + 0.1, {ts: {start: 440, end: 448, clipA: 0, clipB: R.verseSpan - 1}})], []);
 ok(d.level === 'none', 'verse route: the match covers less than ' + R.verseSpan + ' s of the clip: not shown');
 d = V.decide([VR('A', R.verseMel + 0.1, {verse: 'contradict'})], []);

@@ -381,3 +381,21 @@ A user clip of Al-Wāqiʿah 88–89 from Al-Ahmadiyya Mosque, Baghdad 1956 (iq-0
 Clips that reach the check but are not fixed by it take a few seconds longer, for the extra engine run.
 
 **Remembered answers (v151).** The app remembers each clip's answer, keyed by the index build only. A clip answered "no match" by an older, slower finder kept showing "no match" after the fix. Now an answer below Confirmed is reused only if the same finder version gave it (`FINDER_ALGO` in js/finder.js: change it with every change to the search). Confirmed answers are still reused. `tools/engine/eval/test_cache.js CLIP CODE` checks all four cases in the real app. On the Baghdad clip it passes, confirmed in 55 s, and in 94 s with the processor slowed 4 times like a mid-range phone.
+
+## 11. Verses under a loud nasheed: a weaker melody with a wider lead (15 December 2026)
+
+Under a loud nasheed bed, a TikTok clip of Az-Zukhruf 68–71 (k-sh2:24, sped up and raised ×1.2) keeps its words but loses its melody. The speech model heard the ayat, and the engine lined up the right recording at the right place (verses exact). But the melody scored only 0.62, under the verse route's 0.78. Every other line was below 0.42.
+
+**Change (js/engine/verify.js):** the verse route also accepts a melody of 0.6–0.78 (`verseMelLow`), but then the line must lead every other line, of any recording, by at least 0.2 (`verseMarginLow`). The card stays at Possible.
+
+**Checked before the change**, on the saved line logs of 12,381 runs: of 2,107 hidden runs with such a line, none in that melody range led by 0.2. The new range would have shown only right recordings.
+
+**Safety run after the change** (1,327 runs, hidden and present):
+
+| | Before | After |
+|---|---|---|
+| TikTok set found | 55 / 60 | 56 / 60 |
+| nr / hard2 / real / social | 115 / 122 / 137 / 37 | same |
+| New wrong cards | – | 0 |
+
+The 3 Āl ʿImrān TikTok clips still missed are ones where the speech model hears no ayat under the music, so this route cannot reach them.
