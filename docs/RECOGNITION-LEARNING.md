@@ -399,3 +399,27 @@ Under a loud nasheed bed, a TikTok clip of Az-Zukhruf 68–71 (k-sh2:24, sped up
 | New wrong cards | – | 0 |
 
 The 3 Āl ʿImrān TikTok clips still missed are ones where the speech model hears no ayat under the music, so this route cannot reach them.
+
+## 12. Fewer wrong "possible" cards, and tape speeds 0.92 / 1.08 (15 December 2026)
+
+Three changes, tested over every saved run (12,381) and then a full safety run on all six test sets.
+
+**Verify rules (`js/engine/verify.js`)**
+- A "possible" card that the verses contradict now needs a melody of at least the possible level. The 7 contradicted cards in the saved runs were all wrong (melody 0.61).
+- A melody-route possible must sit within 5 steps of pitch shift (`possibleShift`). Right cards had |shift| ≤ 4; the wrong ones had 7 and 8.
+- A finder "possible" with no melody at all (every line below 0.3) also needs at least 12 matching points (`bareMel`, `bareInl`). Right cards had 18–32 points; the wrong one had 7.
+- Over all saved runs these remove the 3 known wrong possibles (real h01-slow0.9, real h13-phone, tt h07-tempo1.15) and lose no right card.
+
+**Tape speeds between the steps (`js/finder.js`)**
+- A clip slowed like a tape to x0.92 under a music bed, with its top cut at 3 kHz, fell between the x0.94 and x0.90 steps. Two dense, own-only steps were added at x0.92 and x1.08.
+- On 28 such clips: 7 → 26 found, all confirmed.
+
+| Set | Before | After |
+|---|---|---|
+| social | 37 | 49 |
+| nr | 115 | 122 |
+| tt / hard2 / real | 56 / 122 / 137 | same |
+| New wrong cards | – | 0 (only the known copy k-arb2:41 = eg60-100) |
+| Total time | 100 % | 89 % |
+
+`FINDER_ALGO` is v153, so remembered answers below "confirmed" are searched again.

@@ -81,7 +81,7 @@ Object.assign(I18N.fr,{fTitle:"Retrouver une récitation"});Object.assign(I18N.d
    Yanbou Majlis bot. Empty: every search runs on the phone. When the server can't be reached the phone searches. */
 const FINDER_SERVER="";
 /* the finder's own version: change it with every change to how clips are searched (remembered weak answers are dropped) */
-const FINDER_ALGO="v152";
+const FINDER_ALGO="v153";
 const FINDER={base:"fp/",man:null,manErr:null,shards:new Map(),busy:false,cache:null,exclude:null};
 const fx=(k,o)=>t(k).replace(/\{(\w)\}/g,(_,x)=>o[x]);
 const SEC_PER_FRAME=FPRINT.FP.hop/FPRINT.FP.sr;
@@ -840,6 +840,9 @@ async function finderRun(blob){
            together gave the engine 2 wrong confirmed cards on clips whose recording was hidden (no one step alone did) */
         /* with the dense landmarks and larger index budget of the echo follow-up search (the third element): the clip's music
            leaves few sound points, and denser ones found 55 of the 60 TikTok clips instead of 47 */
+        /* tape speeds between the 6 % and 10 % steps (Dec 2026): a clip slowed down like a tape to x0.92 under a music bed with
+           its top cut at 3 kHz (social-media set) fell between x0.94 and x0.90; dense, own like the TikTok steps: 7 -> 26 of 28 */
+        for(const x of [["r",1/0.92,1],["r",1/1.08,1]]){x.own=1;tries.push(x)}
         for(const x of [["r",1/1.15,1],["r",1/1.2,1],["t",1.15,1],["t",1.2,1],["pt",[3,1.2],1],["pt",[2,1.15],1]]){x.own=1;tries.push(x)}
         /* larger edits, last: a voice raised or lowered 5-8 semitones, and "chipmunk" videos sped up 1.33-1.5 times
            (pitch and speed together) */

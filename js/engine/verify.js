@@ -7,7 +7,7 @@
    hidden): "confirmed" gave no false match in the hidden runs; "high" stays at or above 98 % precision. Pure function. */
 (function(G){
 const V=G.VERIFY||(G.VERIFY={});
-V.RULES={confirmInl:6,highInl:4,highMel:0.8,possibleMel:0.8,possibleSpan:10,copyInl:6,verseMel:0.78,verseSpan:10,verseMargin:0.15,verseMarginAny:0.08,verseMelLow:0.6,verseMarginLow:0.2,echoMin:0.06,echoSpan:8,echoInl:10,oddShift:3,oddK:0.04,oddFit:1.5};
+V.RULES={confirmInl:6,highInl:4,highMel:0.8,possibleMel:0.8,possibleSpan:10,copyInl:6,verseMel:0.78,verseSpan:10,verseMargin:0.15,verseMarginAny:0.08,verseMelLow:0.6,verseMarginLow:0.2,possibleShift:5,bareMel:0.3,bareInl:12,echoMin:0.06,echoSpan:8,echoInl:10,oddShift:3,oddK:0.04,oddFit:1.5};
 const spanOf=x=>x.ts&&x.ts.clipB!=null&&x.ts.clipA!=null?x.ts.clipB-x.ts.clipA:Infinity;
 /* an edit people don't make: the melody alignment puts the clip at a changed speed AND a changed pitch that don't belong
    together (a clip sped up like a tape changes its pitch by 12·log2(k) semitones, x.mel.shift being the opposite sign;
@@ -60,7 +60,14 @@ V.decide=function(list,finder,opt){
      the right ones covered 10 s or more). Raised from 8 to 10 s when the 924 khatma tracks were added to the indexes:
      with twice the hours to match against, the hidden runs gave 2 wrong "possible" cards of 8.2 and 9.0 s on this route;
      no right card of this route in any saved run covered less than 10 s (docs/RECOGNITION-KHATMAS.md) */
-  else if(fl==="possible"||(!odd&&top.mel.score>=R.possibleMel&&top.lm.inl>=3&&(top.agree||spanOf(top)>=R.possibleSpan))||(strong&&contra))level="possible";
+  /* Dec 2026, all saved runs (12,381): without agreement, the melody route's right cards all had a pitch change of 4
+     semitones or less, while 2 wrong ones claimed 7 and 8 (a slowed clip and a nasheed clip, originals hidden): above
+     possibleShift it needs agreement. A strong match the verses contradict stays "possible" only with a strong melody:
+     the 7 such cards in the saved runs were all wrong, melody 0.61 (a phone clip, original hidden) */
+  /* the sound search's own "possible" with no melody at all for that recording (every line under bareMel) needs bareInl
+     points: right ones of this kind in the saved runs had 18-32 (crowds, a nasheed), the one wrong one 7 (a TikTok clip,
+     tempo 1.15, shown in both the present and hidden runs) */
+  else if((fl==="possible"&&!(L.filter(x=>x.code===top.code).every(x=>x.mel.score<R.bareMel)&&Math.max(...L.filter(x=>x.code===top.code).map(x=>x.lm.inl))<R.bareInl))||(!odd&&top.mel.score>=R.possibleMel&&top.lm.inl>=3&&(top.agree||(spanOf(top)>=R.possibleSpan&&Math.abs(top.mel.shift||0)<=R.possibleShift)))||(strong&&contra&&top.mel.score>=R.possibleMel))level="possible";
   /* the verse route (Dec 2026): no sound points are needed when the speech model heard the ayat, the recording recites
      exactly those ayat at the matched place (its measured ayah times, vexact), the melody matches strongly over most of
      the clip, and no other recording comes near it. Built for clips whose sound was changed too much for sound points
