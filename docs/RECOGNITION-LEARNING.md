@@ -363,3 +363,19 @@ TikTok searches now use the dense landmarks and larger index budget of the echo 
 - **Safety:** 1,325 runs (all sets, recording present and hidden): no new wrong card; the same known khatma copies and
   old "possible" cards as before. About 2 s more on clips that reach these searches.
 - **Still missed:** 5 of 60 (a loud nasheed hiding the ayat; one clip with very few sound points).
+
+## 10. A Baghdad clip that went slow again (15 December 2026)
+
+A user clip of Al-Wāqiʿah 88–89 from Al-Ahmadiyya Mosque, Baghdad 1956 (iq-020) was raised 2 semitones and sped up ×1.066. No fixed edit search gets any sound points for it, and the melody guide ranks it 296th. Only the verse route found it. After the denser TikTok steps were added in v148, it came only after the full 50-search ladder: 113 s in tests, and longer on a phone.
+
+**Change:** an early verse check now runs right after the 12 common edit searches. It reads the verses, runs the engine on those places, and if a line matches the verse exactly with a clear pitch/speed shift, it runs that exact search straight away and stops the ladder. Its verses are reused later, so no work is repeated.
+
+| | Before (v148) | After |
+|---|---|---|
+| Baghdad clip | confirmed after 113 s | confirmed after 37 s |
+| Clips fixed early (all sets) | – | 34 |
+| Found: TikTok / nr / hard2 / real / social | 55 / 115 / 122 / 137 / 37 | same |
+| New wrong cards (1,327 runs, hidden + present) | – | 0 |
+| Median time change per set | – | about 0 s |
+
+Clips that reach the check but are not fixed by it take a few seconds longer, for the extra engine run.

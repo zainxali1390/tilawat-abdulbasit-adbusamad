@@ -803,6 +803,19 @@ async function finderRun(blob){
        first search of clean clips by about 1 s on a slow phone (Dec 2026, §5) */
     FINDER.pre=null;const ingP=window.ENGINE&&ENGINE.ingest?ENGINE.ingest(blob,{maxSecs:90}).catch(()=>null):null;
     let res=await finderSearch(dec.x,prog,1,"r"),list=finderSections(res);const notes=[dec.cut?t("fLong"):""];let edit=null,quick=false;
+    /* one search at exactly the pitch and speed change the engine measured, at a place where the recording recites the
+       ayat the speech model heard (vexact), melody 0.55+ over 8 s+: pitch rising with the speed ("r"), kept ("t") or not
+       matching it ("pt"). Only that search's own confirmation counts. Used early in the edit searches and after the engine */
+    const fixSearch=async(log)=>{
+      const pe=(log||[]).filter(x=>x.vexact&&x.verse!=="contradict"&&x.mel>=0.55&&x.k&&Math.abs(x.k-1)<0.3&&(Math.abs(x.shift)>=0.5||Math.abs(x.k-1)>=0.04)&&(x.clipB-x.clipA)>=8).sort((a,b)=>b.mel-a.mel).slice(0,2);
+      for(const x of pe){
+        const tape=Math.abs(-x.shift-12*Math.log2(x.k))<0.35,tempo=Math.abs(x.shift)<0.5;
+        const [m,f]=tape?["r",+(1/x.k).toFixed(4)]:tempo?["t",+x.k.toFixed(4)]:["pt",[+(-x.shift).toFixed(2),+x.k.toFixed(4)]];
+        try{const res2=await finderSearch(dec.x,(a,b)=>finderStatus(t("fChecking"),"",a/b),f,m),r2=finderSections(res2,true);
+          if(r2.some(r=>r.level==="confirmed")){const pct=numFmt(Math.max(1,Math.round(Math.abs(x.k-1)*100)));
+            return {res2,r2,m,f,note:m==="r"?fx("fSpeedNote",{n:pct}):m==="t"?fx("fSpeedTempo",{n:pct}):fx("fPitchNote",{n:(f[0]>0?"+":"−")+numFmt(Math.abs(Math.round(f[0]*2)/2))})+(Math.abs(f[1]-1)>=0.02?" "+fx("fSpeedTempo",{n:numFmt(Math.round(Math.abs(f[1]-1)*100))}):"")}}}catch(e){}}
+      return null};
+    let early=null;
     mark("search");TM.tries=0;
     const searches=[res];   // every search, for the recognition engine (js/engine/pipeline.js)
     /* nothing certain: the clip may have been sped up or slowed down (common on social media), with the pitch
@@ -850,7 +863,7 @@ async function finderRun(blob){
       const eAt=tries.findIndex(x=>x[0]==="e"),lad=[];
       if(echo>=0.06)for(const s of [1,-1,2,-2,3,-3,4,-4,5,-5,6,-6,7,-7,8,-8])if(!(g&&Math.abs(g.semis-s)<0.3&&Math.abs(g.k-1)<0.02))lad.push(["e",[s,1]]);
       tries.splice(eAt+1,0,...lad);
-      const checks=new Set([eAt,eAt+lad.length,eAt+lad.length+12]);let followed=false;
+      const checks=new Set([eAt,eAt+lad.length,eAt+lad.length+12]);let followed=false;const probeAt=eAt+lad.length+12;
       for(let i=0;i<tries.length;i++){
         const [m,f,dn]=tries[i];
         /* the next search's index parts download meanwhile */
@@ -870,6 +883,22 @@ async function finderRun(blob){
           else if(m!=="e"){const pct=numFmt(Math.round(Math.abs((m==="r"?1/f:f)-1)*100));notes.push(fx(m==="r"?"fSpeedNote":"fSpeedTempo",{n:pct}))}
           break}
         if(checks.has(i)&&await finderQuick(blob,searches,man,dur)){quick=true;TM.quick=i+1;break}
+        /* speed (Dec 2026): a clip the 12 common edit searches did not find and whose sound points are mostly lost (music,
+           heavy processing) is often found only by the exact search above, after the engine, which used to wait for the
+           remaining 30-40 edit searches (80 s on a laptop, minutes on a phone; a Baghdad 1956 Al-Waqi'ah clip +2
+           semitones and 7 % faster gave no sound point in any of them). So here the verses are heard once and the engine
+           checks the places that recite them; when it measures the change there, that one search runs now. The verses
+           are kept for the step below, so the speech model never runs twice */
+        if(i===probeAt&&useVerses&&!early&&i<tries.length-1&&typeof ENGINE!=="undefined"&&ENGINE.run&&S.fEngine!==false){
+          try{AYAH.onModel=f=>finderStatus(t("fModel"),Math.round(f*100)+"%",f);
+            early=await ayahRecognise(dec.ab,finderVerseWins([],dec.ab.duration),(a,n)=>{if(AYAH.ready)finderStatus(t("fVersesStep"),"",n>1?a/n:null)},1);AYAH.onModel=null;
+            const places=(early||[]).map(v=>v&&v.place).filter(Boolean).map(p=>({su:p.surah,ay:p.ayah,su2:p.surah2,ay2:p.ayah2,level:p.level}));TM.early=places.length;
+            if(places.length){const eng=await ENGINE.run({blob,pre:FINDER.pre&&FINDER.pre.blob===blob?FINDER.pre:null,searches,places,man,echo:TM.echo||0,secPerFrame:SEC_PER_FRAME,vmOf,finder:[],
+                exclude:FINDER.exclude?[...FINDER.exclude].map(i=>man.recs[i]&&man.recs[i][0]).filter(Boolean):[],onStep:(k,f)=>finderStatus(t("fChecking"),"",f)});
+              const h=await fixSearch(eng.lineLog);
+              if(h){searches.push(h.res2);list=h.r2;res=h.res2;edit={mode:h.m,f:h.f};TM.pitchFix=h.f;TM.earlyFix=i+1;notes.push(h.note);break}}
+          }catch(e){AYAH.onModel=null}
+          finderStatus(t("fSpeed"))}
         /* after the semitone echo searches: the one whose best recording led most clearly (5+ votes, 1.6 times the next)
            once more with four times the sound points; the same confirmation bar applies (hard-edit set: 6-7 votes at the
            right pitch become 9-14, wrong pitches stay at 0) */
@@ -906,7 +935,7 @@ async function finderRun(blob){
         /* undo the edit the sound match found before listening for the verses */
         /* measured (docs/RECOGNITION-TRANSFORMS.md): undoing a speed change helps a lot, and a pitch shift of 3 semitones
            or more; a shift of 1-2 semitones is left as it is (the speech model copes, and resampling costs as much as it gains) */
-        verses=await ayahRecognise(dec.ab,wins,(i,n)=>{if(AYAH.ready)finderStatus(t("fVersesStep"),"",n>1?i/n:null)},rate);
+        verses=early&&!list.length&&rate===1?early:await ayahRecognise(dec.ab,wins,(i,n)=>{if(AYAH.ready)finderStatus(t("fVersesStep"),"",n>1?i/n:null)},rate);
         AYAH.onModel=null;
         if(list.length){
           let dropped=false;
@@ -981,14 +1010,8 @@ async function finderRun(blob){
          points at the original pitch, 18 at that change over the 3 minutes around it */
       /* also any speed change it measured there (4-30 %: TikTok), pitch rising with it (search "r"), kept ("t") or not
          matching it ("pt") */
-      else{const pe=engLog.filter(x=>x.vexact&&x.verse!=="contradict"&&x.mel>=0.55&&x.k&&Math.abs(x.k-1)<0.3&&(Math.abs(x.shift)>=0.5||Math.abs(x.k-1)>=0.04)&&(x.clipB-x.clipA)>=8).sort((a,b)=>b.mel-a.mel).slice(0,2);
-        for(const x of pe){if(list.some(r=>r.level==="confirmed"))break;
-          const tape=Math.abs(-x.shift-12*Math.log2(x.k))<0.35,tempo=Math.abs(x.shift)<0.5;
-          const [m,f]=tape?["r",+(1/x.k).toFixed(4)]:tempo?["t",+x.k.toFixed(4)]:["pt",[+(-x.shift).toFixed(2),+x.k.toFixed(4)]];
-          try{const res2=await finderSearch(dec.x,(a,b)=>finderStatus(t("fChecking"),"",a/b),f,m),r2=finderSections(res2,true);
-            if(r2.some(r=>r.level==="confirmed")){searches.push(res2);list=r2;res=res2;edit={mode:m,f};TM.pitchFix=f;
-              const pct=numFmt(Math.max(1,Math.round(Math.abs(x.k-1)*100)));
-              notes.push(m==="r"?fx("fSpeedNote",{n:pct}):m==="t"?fx("fSpeedTempo",{n:pct}):fx("fPitchNote",{n:(f[0]>0?"+":"−")+numFmt(Math.abs(Math.round(f[0]*2)/2))})+(Math.abs(f[1]-1)>=0.02?" "+fx("fSpeedTempo",{n:numFmt(Math.round(Math.abs(f[1]-1)*100))}):""));await runEngine()}}catch(e){}}}
+      else{const h=await fixSearch(engLog);
+        if(h){searches.push(h.res2);list=h.r2;res=h.res2;edit={mode:h.m,f:h.f};TM.pitchFix=h.f;notes.push(h.note);await runEngine()}}
     }
     mark("engine");
     /* nothing found: the voice check (js/engine/voice.js, Step 7) may add that the voice is unlike Abdul Basit's
