@@ -1,10 +1,10 @@
 /* Lock-screen / notification picture for the recitation playing: its surahs in Thuluth calligraphy over a photo of the
    Sheikh, with the place and year underneath. The calligraphy is pre-drawn (assets/sn/: "surah", "wa" and 001–114, white
-   on transparent, drawn once from DecoType Thuluth II; the font itself is not shipped), tinted and laid out here on a
+   on transparent, 420 px tall, drawn once from DecoType Thuluth II; the font itself is not shipped), tinted and laid out here on a
    canvas, and handed to the phone as the media-session artwork. Layout: "سورة" in white, the surah names in gold, one
    surah per line (at most three). */
 const LA={img:{},key:"",url:"",idx:null};
-const LA_SIZE=1024,LA_GOLD="#e0b378",LA_WHITE="#f7f2e6",LA_STATIC="assets/icons/basit-512.png";
+const LA_SIZE=1536,LA_GOLD="#e0b378",LA_WHITE="#f7f2e6",LA_STATIC="assets/icons/basit-512.png";
 function laImg(src){
   return LA.img[src]||(LA.img[src]=new Promise((res,rej)=>{const i=new Image();i.onload=()=>res(i);i.onerror=()=>{delete LA.img[src];rej()};i.src=src}));
 }
@@ -39,22 +39,22 @@ async function lockArt(tr){
   const [bg,sw,wa,...names]=await Promise.all([laImg("assets/images/lock-bg.jpg"),laImg("assets/sn/surah.png"),laImg("assets/sn/wa.png"),
     ...sus.map(n=>laImg("assets/sn/"+String(n).padStart(3,"0")+".png"))]);
   try{await document.fonts.load("500 38px 'El Messiri'")}catch(e){}
-  const W=LA_SIZE,c=document.createElement("canvas");c.width=c.height=W;const g=c.getContext("2d");
+  const W=1024,c=document.createElement("canvas");c.width=c.height=LA_SIZE;const g=c.getContext("2d");g.scale(LA_SIZE/W,LA_SIZE/W);   /* laid out on 1024, drawn at full size */
+  const u=210/sw.height;   /* the calligraphy images are drawn at 2× (420 px tall) for sharpness */
   const gr=g.createLinearGradient(0,0,0,W);gr.addColorStop(0,b[3]||b[1]);gr.addColorStop(1,b[1]);g.fillStyle=gr;g.fillRect(0,0,W,W);
   g.globalAlpha=.26;g.drawImage(bg,0,0,W,W);g.globalAlpha=1;
   /* darker towards the bottom, where the phone writes its own title */
   const sh=g.createLinearGradient(0,W*.55,0,W);sh.addColorStop(0,"rgba(0,0,0,0)");sh.addColorStop(1,"rgba(0,0,0,.45)");g.fillStyle=sh;g.fillRect(0,0,W,W);
-  g.strokeStyle="#d9bb74";g.globalAlpha=.6;g.lineWidth=3;g.strokeRect(46,46,W-92,W-92);g.globalAlpha=.3;g.strokeRect(62,62,W-124,W-124);g.globalAlpha=1;
   /* the calligraphy: line 1 "سورة" + first name, then "و" + each further name; right to left, centred */
   const lines=names.map((im,i)=>i===0?[[laTint(sw,LA_WHITE),18],[laTint(im,LA_GOLD),0]]:[[laTint(wa,LA_GOLD),-4],[laTint(im,LA_GOLD),0]]);
   const maxW=W-200,lineH=names.length>2?150:180;
   let sc=names.length>2?.86:1.05;
-  for(const L of lines){const w=L.reduce((q,[im,gap])=>q+im.width*sc+gap,0);if(w>maxW)sc=Math.min(sc,sc*maxW/w)}
+  for(const L of lines){const w=L.reduce((q,[im,gap])=>q+im.width*u*sc+gap,0);if(w>maxW)sc=Math.min(sc,sc*maxW/w)}
   const imgH=210*sc,top=(names.length?W*.42-((lines.length-1)*lineH+imgH)/2:0);
   g.shadowColor="rgba(0,0,0,.75)";g.shadowBlur=18;
   lines.forEach((L,li)=>{
-    const w=L.reduce((q,[im,gap])=>q+im.width*sc+gap,0);let x=(W+w)/2;const y=top+li*lineH;
-    for(const [im,gap] of L){const iw=im.width*sc;x-=iw;g.drawImage(im,x,y,iw,imgH);x-=gap}
+    const w=L.reduce((q,[im,gap])=>q+im.width*u*sc+gap,0);let x=(W+w)/2;const y=top+li*lineH;
+    for(const [im,gap] of L){const iw=im.width*u*sc;x-=iw;g.drawImage(im,x,y,iw,imgH);x-=gap}
   });
   g.shadowBlur=0;
   /* the place and year */
@@ -69,15 +69,15 @@ async function lockArt(tr){
     while(fs>22&&g.measureText(tx).width>W-192){fs--;g.font=(isAr()?"500 "+fs+"px 'IBM Plex Sans Arabic'":"500 "+fs+"px 'El Messiri'");if("letterSpacing" in g&&!isAr())g.letterSpacing=Math.max(2,fs/4)+"px"}
     g.fillText(tx,W/2,fy+76);
   }
-  const data=c.toDataURL("image/jpeg",.92);
+  const data=c.toDataURL("image/jpeg",.95);
   /* handed to the phone as an ordinary same-origin image file (kept in a cache the service worker serves from); without a
      service worker, as the image data itself */
   let url=data;
   try{
     if("caches" in window&&navigator.serviceWorker&&navigator.serviceWorker.controller){
-      const blob=await new Promise(r=>c.toBlob(r,"image/jpeg",.92));
+      const blob=await new Promise(r=>c.toBlob(r,"image/jpeg",.95));
       const h=Array.from(key).reduce((q,ch)=>(q*31+ch.charCodeAt(0))>>>0,7).toString(36);
-      url=new URL("lockart/"+h+".jpg",location.href).href;
+      url=new URL("lockart/"+h+"-hq.jpg",location.href).href;   /* new name: the picture no longer has a border */
       const cache=await caches.open("la-art");
       const old=await cache.keys();if(old.length>12)await Promise.all(old.slice(0,old.length-12).map(k=>cache.delete(k)));
       await cache.put(url,new Response(blob,{headers:{"Content-Type":"image/jpeg"}}));
