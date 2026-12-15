@@ -379,3 +379,5 @@ A user clip of Al-Wāqiʿah 88–89 from Al-Ahmadiyya Mosque, Baghdad 1956 (iq-0
 | Median time change per set | – | about 0 s |
 
 Clips that reach the check but are not fixed by it take a few seconds longer, for the extra engine run.
+
+**Remembered answers (v151).** The app remembers each clip's answer, keyed by the index build only. A clip answered "no match" by an older, slower finder kept showing "no match" after the fix. Now an answer below Confirmed is reused only if the same finder version gave it (`FINDER_ALGO` in js/finder.js: change it with every change to the search). Confirmed answers are still reused. `tools/engine/eval/test_cache.js CLIP CODE` checks all four cases in the real app. On the Baghdad clip it passes, confirmed in 55 s, and in 94 s with the processor slowed 4 times like a mid-range phone.

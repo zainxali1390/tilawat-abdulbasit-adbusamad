@@ -80,6 +80,8 @@ Object.assign(I18N.fr,{fTitle:"Retrouver une récitation"});Object.assign(I18N.d
 /* the finder server (server/server.js): the same finder running on a server with the whole index loaded, like the
    Yanbou Majlis bot. Empty: every search runs on the phone. When the server can't be reached the phone searches. */
 const FINDER_SERVER="";
+/* the finder's own version: change it with every change to how clips are searched (remembered weak answers are dropped) */
+const FINDER_ALGO="v151";
 const FINDER={base:"fp/",man:null,manErr:null,shards:new Map(),busy:false,cache:null,exclude:null};
 const fx=(k,o)=>t(k).replace(/\{(\w)\}/g,(_,x)=>o[x]);
 const SEC_PER_FRAME=FPRINT.FP.hop/FPRINT.FP.sr;
@@ -776,7 +778,11 @@ async function finderRun(blob){
        were wrong because index parts of two builds were mixed; "p12": the verse route, so a clip answered "no match" before is
        searched again) */
     const vmm=await vmManifest(),key=await finderKey(blob),ck=key&&key+":"+FINDER.build+":"+((vmm&&vmm.built)||"")+":"+(useVerses?1:0)+":p12";
-    const hit=ck&&finderCacheGet(ck);
+    /* a remembered answer below "confirmed" (or none) is kept only for the finder version that gave it: after a finder
+       change the clip is searched again (Dec 2026: a Baghdad 1956 clip answered "no match" by a slow version kept
+       showing that answer after the fix, because answers were remembered per index build only) */
+    let hit=ck&&finderCacheGet(ck);
+    if(hit&&hit.algo!==FINDER_ALGO&&!(hit.list||[]).some(r=>r.level==="confirmed"))hit=null;
     if(hit){FINDER.vmFound=hit.vmFound||[];finderStatus();finderRender(finderUnpack(hit.list),hit.notes||[],hit.verses,hit.searched);return}
     if(blob.size>400e6)toast(t("fBigFile"));
     let dec;try{dec=await finderDecode(blob)}catch(e){finderStatus();$("#fResults").innerHTML=`<div class="card fres fnone"><p>${t(blob.size>150e6?"fTooLong":"fBad")}</p></div>`;return}
@@ -792,7 +798,7 @@ async function finderRun(blob){
       const srv=await finderServer(srvUrl,dec);mark("server");
       if(srv&&Array.isArray(srv.list)){TM.server=1;FINDER.vmFound=srv.vmFound||[];
         const list=finderUnpack(srv.list);finderStatus();finderRender(list,srv.notes||[],srv.verses||null,srv.searched);
-        if(ck)finderCachePut(ck,{list:srv.list,notes:srv.notes||[],verses:srv.verses||null,searched:srv.searched,vmFound:FINDER.vmFound});
+        if(ck)finderCachePut(ck,{list:srv.list,notes:srv.notes||[],verses:srv.verses||null,searched:srv.searched,vmFound:FINDER.vmFound,algo:FINDER_ALGO});
         return}
     }
     finderStatus(t("fListening"));
@@ -1024,7 +1030,7 @@ async function finderRun(blob){
     if(!list.length&&verses){const p=verses.map(v=>v.place).find(p=>p&&p.level==="confirmed");if(p){try{FINDER.vmFound=await vmFind(p.surah,p.ayah)}catch(e){}}}
     const searched=man.recs.filter(r=>r[1]>0).length;
     mark("total");finderStatus();finderRender(list,notes,verses,searched);
-    if(ck)finderCachePut(ck,{list:finderPack(list),notes,verses,searched,vmFound:FINDER.vmFound});
+    if(ck)finderCachePut(ck,{list:finderPack(list),notes,verses,searched,vmFound:FINDER.vmFound,algo:FINDER_ALGO});
     /* the speech model was skipped (the sound confirmed the clip) but a card has no verses from the library's analysis
        (some recordings are not analysed at every point): the card is shown at once, and the speech model then listens
        to that card's stretch only, in the background, and adds the verses to it. The identification is already decided.
@@ -1037,7 +1043,7 @@ async function finderRun(blob){
         if(v.text&&(!p||p.level!=="confirmed")){const w=ayahPlaceIn(v.text,trSurahs(r.tr));if(w)p=w}
         if(p&&(p.level==="confirmed"||p.within)){r.verse={...v,place:p};any=true}});
       TM.bg=Math.round(performance.now()-T0);
-      if(any&&FINDER.run===run&&!FINDER.busy){finderRender(list,notes,verses,searched);if(ck)finderCachePut(ck,{list:finderPack(list),notes,verses,searched,vmFound:FINDER.vmFound})}
+      if(any&&FINDER.run===run&&!FINDER.busy){finderRender(list,notes,verses,searched);if(ck)finderCachePut(ck,{list:finderPack(list),notes,verses,searched,vmFound:FINDER.vmFound,algo:FINDER_ALGO})}
     }catch(e){}})()}
   }catch(e){
     finderStatus();
