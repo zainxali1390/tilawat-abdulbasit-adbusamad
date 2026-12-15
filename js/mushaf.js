@@ -292,8 +292,10 @@ function bindVin(){const vi=$("#nVin");if(!vi)return;vi.addEventListener("keydow
   vi.addEventListener("input",()=>{const n=+vi.value;const b=$(`#nVlist [data-vgo="${navSu}:${n}"]`);$$("#nVlist .vbtn").forEach(x=>x.classList.toggle("on",x===b));if(b)b.scrollIntoView({block:"nearest"})})}
 $("#mNav").addEventListener("click",()=>openNav("s"));
 /* translation text size: in Settings → Mushaf */
-function trSizeUI(){const v=S.trSize||1,i=$("#trSizeIn");if(i)i.value=v;const l=$("#trSizeV");if(l)l.textContent=Math.round(v*100)+"%"}
-$("#trSizeIn").addEventListener("input",e=>{S.trSize=+e.target.value;$("#mTr").style.setProperty("--trs",S.trSize);trSizeUI();save()});
+/* shown as 10%–100% in ten steps; the text itself is scaled from 0.8× (10%) to 1.6× (100%) */
+const trStep=v=>Math.max(1,Math.min(10,Math.round(1+(v-.8)/(.8/9)))),trScale=i=>+(.8+(i-1)*.8/9).toFixed(3);
+function trSizeUI(){const i=trStep(S.trSize||1),el=$("#trSizeIn");if(el)el.value=i;const l=$("#trSizeV");if(l)l.textContent=i*10+"%"}
+$("#trSizeIn").addEventListener("input",e=>{S.trSize=trScale(+e.target.value);$("#mTr").style.setProperty("--trs",S.trSize);trSizeUI();save()});
 trSizeUI();
 $("#sheetBody").addEventListener("click",e=>{
   const va=e.target.closest("[data-vact]");if(va){e.stopPropagation();verseAction(va.dataset.vact,va.dataset.k);return}
