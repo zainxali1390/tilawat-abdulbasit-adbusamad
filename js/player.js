@@ -276,3 +276,5 @@ function openSource(tr){
 }
 $("#npSrc").addEventListener("click",()=>{if(cur)openSource(cur)});
 $("#npSrc").addEventListener("keydown",e=>{if((e.key==="Enter"||e.key===" ")&&cur){e.preventDefault();openSource(cur)}});
+/* the Save / Add to playlist buttons show only icons: keep their spoken name in step with the hidden label */
+for(const id of ["#favBtn","#plAddBtn"]){const b=$(id);if(!b)continue;const f=()=>{const n=b.textContent.trim();if(b.getAttribute("aria-label")!==n){b.setAttribute("aria-label",n);b.title=n}};f();new MutationObserver(f).observe(b,{childList:true,subtree:true,characterData:true})}

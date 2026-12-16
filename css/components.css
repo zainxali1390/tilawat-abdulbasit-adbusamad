@@ -802,3 +802,11 @@ body:not(.light) .pp{background:linear-gradient(180deg,#eed59e,#d3b06e);color:#1
 #fOut .fstatus,#fOut .fres{margin-bottom:10px}
 #fOut .fagain{margin:0 0 10px}
 #fOut .fstatus:not([hidden])+.fagain #fAgain{display:none}
+/* Now Playing: Save and Add to playlist sit as round icons in the Pin row; the Text tab is gone */
+#ptText{display:none!important}
+.prow{display:flex;align-items:center;gap:8px;margin:0 0 14px}
+.prow .pins{flex:1;margin:0!important}
+.prow .plbtns{display:flex;gap:8px;margin:0!important;margin-inline-start:auto!important}
+.prow .plbtns .favbtn{flex:none!important;width:36px!important;height:36px;min-width:0;padding:0!important;margin:0;border-radius:50%;display:inline-flex;align-items:center;justify-content:center}
+.prow .plbtns .favbtn svg{width:17px;height:17px;margin:0}
+.prow .plbtns .favbtn span{display:none}
