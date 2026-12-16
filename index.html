@@ -124,7 +124,7 @@
 <section class="screen has-nav" id="surahs">
   <div class="bar plain"><button class="ib" data-back aria-label="Back"><svg class="flip" data-ic="back"></svg></button><h1 data-i18n="surahs"></h1><span></span></div>
   <div class="body">
-    <label class="search"><svg data-ic="search"></svg><input id="sq" type="search" data-i18n-ph="search" autocomplete="off"></label>
+    <label class="search" hidden><svg data-ic="search"></svg><input id="sq" type="search" data-i18n-ph="search" autocomplete="off"></label>
     <div class="card rpick" id="rpick">
       <div class="rl"><span data-i18n="riwaya"></span><b id="rpRiw"></b></div>
       <div class="seg" id="rpRiwSeg"></div>
@@ -221,7 +221,7 @@
 <section class="screen has-nav" id="favourites">
   <div class="bar"><button class="ib" data-back aria-label="Back"><svg class="flip" data-ic="back"></svg></button><h1 data-i18n="favourites"></h1><span></span></div>
   <div class="body">
-    <label class="search"><svg data-ic="search"></svg><input id="fq" type="search" data-i18n-ph="searchFav" autocomplete="off"></label>
+    <label class="search" hidden><svg data-ic="search"></svg><input id="fq" type="search" data-i18n-ph="searchFav" autocomplete="off"></label>
     <div class="card llist" id="svSeg"><button class="lrow" data-sv="pins"><span class="tx"><b data-i18n="svPins"></b><small lang="ar" dir="rtl" class="svar">المقاطع المثبتة</small></span><span class="cnt" id="svNp"></span><svg class="chev flip" data-ic="chev"></svg></button><button class="lrow" data-sv="recs"><span class="tx"><b data-i18n="svRecs"></b><small lang="ar" dir="rtl" class="svar">التلاوات المفضلة</small></span><span class="cnt" id="svNr"></span><svg class="chev flip" data-ic="chev"></svg></button></div>
     <div id="pinList" hidden></div>
     <div id="favList" hidden></div>
@@ -244,7 +244,8 @@
 <section class="screen" id="playlist">
   <div class="bar"><button class="ib" data-back aria-label="Back"><svg class="flip" data-ic="back"></svg></button><h1 id="plName"></h1><button class="ib" id="plMenuBtn" aria-label="Playlist options"><svg data-ic="more3"></svg></button></div>
   <div class="body">
-    <div class="plhead"><span id="plMeta"></span><button class="btn-gold plplay" id="plPlayAll"><svg data-ic="play"></svg><span data-i18n="playAll"></span></button></div>
+    <div class="plhead"><span id="plMeta"></span></div>
+    <div class="lx"><button class="lxb" id="plPlayAll"><svg data-ic="play"></svg><span data-i18n="playAll"></span></button><button class="lxb" id="plShuf" data-lx="pl" data-lxm="shuf"><svg data-ic="shuffle"></svg><span data-i18n="shufBtn"></span></button></div>
     <div id="plItems"></div>
   </div>
 </section>
@@ -253,7 +254,7 @@
 <section class="screen" id="collections">
   <div class="bar"><button class="ib" data-back aria-label="Back"><svg class="flip" data-ic="back"></svg></button><h1 id="colTitle"></h1><span></span></div>
   <div class="body">
-    <label class="search"><svg data-ic="search"></svg><input id="cq" type="search" data-i18n-ph="libSearch" autocomplete="off"></label>
+    <label class="search" hidden><svg data-ic="search"></svg><input id="cq" type="search" data-i18n-ph="libSearch" autocomplete="off"></label>
     <p class="note u-note" data-i18n="egNote"></p>
     <div id="colList"></div>
   </div>
@@ -265,7 +266,7 @@
   <div class="body">
     <div class="area-head"><div class="ttl-ar" id="areaAr"></div><div class="caps" id="areaCount"></div>
       <div class="orn"><i></i><svg viewBox="0 0 16 16"><path d="M8 1l2 5 5 2-5 2-2 5-2-5-5-2 5-2z" fill="currentColor"/></svg><i></i></div></div>
-    <label class="search"><svg data-ic="search"></svg><input id="eq" type="search" data-i18n-ph="searchEg" autocomplete="off"></label>
+    <label class="search" hidden><svg data-ic="search"></svg><input id="eq" type="search" data-i18n-ph="searchEg" autocomplete="off"></label>
     <div id="eglist"></div>
   </div>
 </section>
@@ -277,7 +278,7 @@
     <div class="area-head"><div class="ttl-ar" id="locAr" lang="ar" dir="rtl"></div><div class="caps" id="locCountry"></div>
       <div class="orn"><i></i><svg viewBox="0 0 16 16"><path d="M8 1l2 5 5 2-5 2-2 5-2-5-5-2 5-2z" fill="currentColor"/></svg><i></i></div></div>
     <div id="locFilters" class="lfil"></div>
-    <label class="search"><svg data-ic="search"></svg><input id="lq" type="search" data-i18n-ph="libSearchLoc" autocomplete="off"></label>
+    <label class="search" hidden><svg data-ic="search"></svg><input id="lq" type="search" data-i18n-ph="libSearchLoc" autocomplete="off"></label>
     <div id="locList"></div>
   </div>
 </section>
@@ -470,6 +471,7 @@
 <script src="js/finder-local.js"></script>
 <script src="js/life.js"></script>
 <script src="js/download.js"></script>
+<script src="js/listplay.js"></script>
 <script src="js/app.js"></script>
 <script src="js/pwa.js"></script>
 </body>
