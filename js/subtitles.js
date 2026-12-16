@@ -54,7 +54,7 @@ function subWords(x){
 let SUB_CTX=null;
 function subW(tx){
   if(!SUB_CTX)SUB_CTX=document.createElement("canvas").getContext("2d");
-  SUB_CTX.font=SUB_PX+"px 'Amiri Quran','Amiri',serif";SUB_CTX.direction="rtl";
+  SUB_CTX.font=SUB_PX+"px 'Uthmanic Hafs','Scheherazade New',serif";SUB_CTX.direction="rtl";
   return SUB_CTX.measureText(tx).width;
 }
 function subRoom(){const l=$("#subBar .sublayers");return Math.max(120,(l&&l.clientWidth||300)-14)}
@@ -122,7 +122,7 @@ function npAyah(x,part,v){
   const box=$("#npAyah");if(!box||!part)return;
   const key=v.i+":"+v.k;if(key===NP_KEY)return;NP_KEY=key;
   const [,,s,a]=x,ay=s+":"+a;
-  box.querySelector(".pa-ar").innerHTML=part.text+(part.num?` <span class="pa-n">\u06DD${part.num}</span>`:"");
+  box.querySelector(".pa-ar").innerHTML=part.text+(part.num?` <span class="pa-n">${part.num}</span>`:"");
   box.hidden=false;
   if(ay===NP_AY)return;NP_AY=ay;
   box.classList.remove("in");void box.offsetWidth;box.classList.add("in");
@@ -136,7 +136,7 @@ function paFill(box,x,words,key){
   const [,,s,a]=x;
   const ar=box.querySelector(".pa-ar");ar.style.fontSize=words.length<=14?"":words.length<=28?"22px":words.length<=45?"19.5px":"17.5px";
   box.querySelector(".pa-tr").classList.remove("open");
-  ar.innerHTML=words.join(" ")+(s?` <span class="pa-n">\u06DD${SUB_AR_DIG(a)}</span>`:"");
+  ar.innerHTML=words.join(" ")+(s?` <span class="pa-n">${SUB_AR_DIG(a)}</span>`:"");
   const tr=box.querySelector(".pa-tr");tr.textContent="";tr.hidden=S.lang==="ar";
   box.hidden=false;box.classList.remove("in");void box.offsetWidth;box.classList.add("in");
   if(S.lang==="ar")return;

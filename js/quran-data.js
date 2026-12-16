@@ -27,6 +27,9 @@ const SURAH_PAGE=[1, 2, 50, 77, 106, 128, 151, 177, 187, 208, 221, 235, 249, 255
 const JUZ_PAGE=[1, 22, 42, 62, 82, 102, 121, 142, 162, 182, 201, 222, 242, 262, 282, 302, 322, 342, 362, 382, 402, 422, 442, 462, 482, 502, 522, 542, 562, 582];
 
 /* The Quran text (data/quran-uthmani.txt and quran-json) uses the King Fahd Complex's own codes for the
-   "open" tanween marks (U+0657, U+065E, U+0656), which only its own font draws correctly; in other fonts they
-   appear as a fatha with two dots, an upside-down damma or a small alef. These are the standard codes for them. */
-const qFix=s=>String(s||"").replace(/\u0657/g,"\u08F0").replace(/\u065E/g,"\u08F1").replace(/\u0656/g,"\u08F2");
+   "open" tanween marks (U+0657, U+065E, U+0656). The app shows it in the Complex's Uthmanic Hafs font, which
+   draws those codes correctly, so the text is shown as it is (qFix). Text copied out of the app is changed to
+   the standard codes for these marks (qStd), so other apps and fonts show them correctly too. */
+const qFix=s=>String(s||"");
+const qStd=s=>String(s||"").replace(/\u0657/g,"\u08F0").replace(/\u065E/g,"\u08F1").replace(/\u0656/g,"\u08F2");
+try{document.fonts.load("20px 'Uthmanic Hafs'")}catch(e){}

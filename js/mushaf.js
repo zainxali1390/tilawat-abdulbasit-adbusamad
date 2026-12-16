@@ -10,8 +10,8 @@ const fmtN=(k,o)=>t(k).replace(/\{(\w)\}/g,(_,x)=>numFmt(o[x]));
 const juzOf=p=>{let j=1;JUZ_PAGE.forEach((s,i)=>{if(s<=p)j=i+1});return j};
 const surahAt=p=>{let s=1;SURAH_PAGE.forEach((x,i)=>{if(x<=p)s=i+1});return s};
 const sName=n=>isAr()?SURAHS[n-1][0]:SURAHS[n-1][1];
-/* Mushaf text: Uthmani script (quran-json) in the Scheherazade New font, laid out on the Madinah page lines (QCF4 page data) */
-const QTXF="'Scheherazade New'";
+/* Mushaf text: Uthmani script (quran-json) in the King Fahd Complex's Uthmanic Hafs font, laid out on the Madinah page lines (QCF4 page data) */
+const QTXF="'Uthmanic Hafs'";
 const qUth={};
 const Q_MERGE={"15:7":0,"27:20":3,"36:22":0,"37:164":0,"41:47":24}; /* where two printed words are one word in the Uthmani text */
 function uthTokens(t){const out=[];for(const x of t.split(/\s+/)){if(!x)continue;if(out.length&&/^\p{M}/u.test(x))out[out.length-1]+=x;else out.push(x)}return out}
@@ -110,7 +110,7 @@ function qLinesHTML(lines){
     if(w0.type==="surah_header"){h+=`<div class="ql qc qh"><span style="font-family:${w0.font}">${w0.char}</span></div>`;continue}
     if(w0.type==="bismillah"){h+=`<div class="ql qc qb qt"><span>${Q_BISM}</span></div>`;continue}
     h+=`<div class="ql qt">`+l.words.map(w=>{
-      if(w.type==="end"){const a=+w.verse_key.split(":")[1];return `<span class="w qend" data-v="${w.verse_key}">\u06DD${arNum(a)}</span>`}
+      if(w.type==="end"){const a=+w.verse_key.split(":")[1];return `<span class="w qend" data-v="${w.verse_key}">${arNum(a)}</span>`}
       if(w.verse_key)return w.u?`<span class="w" data-v="${w.verse_key}">${w.u}</span>`:"";
       return `<span>${w.u||w.text||""}</span>`}).join("")+`</div>`;
   }
@@ -192,7 +192,7 @@ async function drawTr(su,key){
   box.innerHTML=`<div class="trh"><b>سُورَةُ ${SURAHS[su-1][0]}</b><small>${SURAHS[su-1][1]}${d.translation?" · "+esc2(d.translation):""} · ${numFmt(SURAHS[su-1][2])} ${t("verses")}</small></div>
     ${su!==1&&su!==9?`<div class="trbism">بِسۡمِ ٱللَّهِ ٱلرَّحۡمَٰنِ ٱلرَّحِيمِ</div>`:""}
     ${d.verses.map(v=>`<div class="tv" data-v="${su}:${v.id}"><div class="tk"><span>${numFmt(su)}:${numFmt(v.id)}</span><div><button class="ib" data-vplay="${su}:${v.id}" aria-label="${t("vPlay")}">${ic("play")}</button><button class="ib" data-vmenu="${su}:${v.id}" aria-label="More">${ic("more3")}</button></div></div>
-      <div class="ta">${esc2(qFix(v.text))} <span class="qend">﴿${arNum(v.id)}﴾</span></div><div class="te">${esc2(v.translation||"")}</div></div>`).join("")}
+      <div class="ta">${esc2(qFix(v.text))} <span class="qend">${arNum(v.id)}</span></div><div class="te">${esc2(v.translation||"")}</div></div>`).join("")}
     <div class="trnav">${su>1?`<button data-trgo="${su-1}">${t("prevS")}</button>`:"<span></span>"}${su<114?`<button data-trgo="${su+1}">${t("nextS")}</button>`:"<span></span>"}</div>`;
   box.style.setProperty("--trs",S.trSize||1);box.dataset.lang=S.lang||"en"; /* redrawn when the language changes */
   markAll(box);
@@ -244,7 +244,7 @@ async function verseAction(act,key){
   if(act==="bm"){S.bm=S.bm||[];const i=S.bm.findIndex(b=>b.k===key);if(i>=0){S.bm.splice(i,1);toast(t("bmRemoved"))}else{S.bm.unshift({k:key,p:(S.mMode==="tr"||(typeof bookActive==="function"&&bookActive()))?await versePage(key):mCur});toast(t("bmAdded"))}save();closeSheet();return}
   let d=null;try{d=await trData(s)}catch(e){}
   const v=d&&d.verses[a-1];const ref=sName(s)+" "+s+":"+a;
-  const text=(v?qFix(v.text)+" ﴿"+arNum(a)+"﴾\n"+(v.translation||"")+"\n":"")+"("+ref+")";
+  const text=(v?qStd(v.text)+" ﴿"+arNum(a)+"﴾\n"+(v.translation||"")+"\n":"")+"("+ref+")";
   if(act==="copy"){try{await navigator.clipboard.writeText(text);toast(t("copied"))}catch(e){toast(ref)}closeSheet();return}
   if(act==="share"){const url=APP_URL+"?v="+key;closeSheet();
     if(navigator.share){try{await navigator.share({title:ref,text,url});return}catch(e){if(e&&e.name==="AbortError")return}}
