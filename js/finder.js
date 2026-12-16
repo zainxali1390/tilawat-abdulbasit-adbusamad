@@ -113,13 +113,17 @@ const FINDER_EMPTY=new ArrayBuffer(32);
 async function finderShardBytes(url){
   const c=FINDER.cache;
   if(c){try{const hit=await c.match(url);if(hit)return hit.arrayBuffer()}catch(e){}}
-  let err;
+  let err,busy=0;
+  /* the site answers "busy" (503/429) when a phone asks for too many parts at once (Dec 2026: one 35 s clip asks for
+     about 6,000; on a phone so many failed that the search stopped with "Part of the index couldn't be downloaded").
+     A busy answer waits a little longer (about 1 to 4 s) before its next try */
   for(let k=0;k<4;k++){
-    if(k)await new Promise(r=>setTimeout(r,200*2**k+Math.random()*300));
+    if(k)await new Promise(r=>setTimeout(r,(busy?500:200)*2**k+Math.random()*(busy?800:300)));
     const ac=window.AbortController?new AbortController():null;const to=ac&&setTimeout(()=>ac.abort(),20000);
     try{
       const r=await fetch(url,ac?{signal:ac.signal}:{});
       if(r.status===404)return FINDER_EMPTY;
+      if(r.status===503||r.status===429)busy=1;
       if(!r.ok)throw new Error("http "+r.status);
       const buf=await r.arrayBuffer();
       if(c){try{c.put(url,new Response(buf.slice(0),{headers:{"content-type":"application/octet-stream"}}))}catch(e){}}
@@ -142,7 +146,9 @@ async function finderFetchAll(hashes,onProgress,fuzz){
   const need=[...new Set(fuzz?hashes.flatMap(h=>FINDER_FUZZ.map(d=>finderNb(h,d)).filter(v=>v>=0).map(v=>v>>4)):hashes.map(h=>h>>4))];
   /* the finder saved on this phone (js/finder-local.js): every part it has is read at once, without downloading */
   if(typeof flShards==="function"){const got=await flShards(need.filter(s=>!FINDER.shards.has(s)));for(const [s,buf] of got)FINDER.shards.set(s,Promise.resolve(finderParse(buf)))}
-  let done=0,i=0;const total=need.length,m=new Map();let failed=0;const limit=Math.max(3,total*0.1);
+  /* parts that still fail after their retries only remove their landmarks (a later search asks for them again); the
+     search stops only when most fail (no connection). It was 10 %, which a busy site reached on a phone */
+  let done=0,i=0;const total=need.length,m=new Map();let failed=0;const limit=Math.max(3,total*0.5);
   async function worker(){while(i<need.length&&failed<=limit){const s=need[i++];try{m.set(s,await finderShard(s))}catch(e){failed++}done++;if(onProgress&&failed<=limit&&(done%20===0||done===total))onProgress(done,total)}}
   /* 64 at a time: the site serves over HTTP/2, so many small parts share one connection and the wait for each (the
      round trip) overlaps; 8 at a time left a phone waiting on round trips (each search needs about 500 parts).
