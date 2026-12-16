@@ -447,3 +447,30 @@ Long-clip test set (64 clips of 75–100 s from 16 recordings: plain, tape x1.06
 | The user's clip | not found | confirmed |
 
 Most of the set's source recordings have since been removed from the library or re-imported under new codes. Each new code was checked against surah, place and decade before scoring. Clips under 60 s take exactly the same path as before.
+
+## 14. Verse-first search (16 December 2026)
+
+Order of the search when the first plain search does not confirm a clip:
+
+1. The speech model hears the verses (surah and ayah).
+2. The engine checks every recording that recites those verses, by his melody (key- and tempo-free, so it survives pitch, speed and echo edits), and measures the edit at that place.
+3. One sound search at exactly that edit must confirm the recording. A pitch change is also tried 0.04 and 0.08 semitone either side: the sound points confirm only within about 0.02 semitone of the true change (a 100 s Johannesburg 1966 clip measured +1.07; +1.08 to +1.12 confirmed, +1.05 and +1.14 found nothing).
+4. Only when that fails do the 40–60 fixed edit searches run (thousands of index downloads, minutes on a phone).
+
+A long clip (over 60 s, often cut and joined by its editor) has its edit measured, and is searched, over its first 35 s: over the whole cut clip the melody blurred the edit (×1.032 against ×1.037).
+
+The exact search may also follow a line where sound points and melody agree (4+ points), and a line whose ayat are recited exactly there with melody 0.50 or more.
+
+Measured with the old code (v163) on the same index (1,788 recordings), each clip with its recording present and hidden:
+
+| Set | Found (old → new) | Wrong confirmed | Edit searches | Median time |
+|---|---|---|---|---|
+| User's South Africa 1966 clips (4) | 4 → 4 | 0 → 0 | 56 → 0 | 100 s → 57 s |
+| Social media (49) | 48 → 48 | 4 → 4 (known copies in the Arbaʿ khatma) | 947 → 799 | 20 s → 11 s |
+| TikTok (60) | 55 → 55 | 0 → 0 | 2,136 → 1,954 | 20 s → 20 s |
+| Hard edits (195) | 116 → 116 | 0 → 0 | 5,665 → 5,661 | 7 s → 10 s |
+
+## 15. Index downloads and the index build (16 December 2026)
+
+- One search asks the site for up to about 6,000 small index parts. GitHub Pages answers some with 503 (busy), and on a phone so many failed that the search stopped with "Part of the index couldn't be downloaded". A busy answer now waits longer before its next try, and a search stops only when most parts fail (no connection), not 10 %.
+- The index build of 16 December lost 2 of its 24 parts at setup and committed an index without their 149 recordings. That index also gave wrong confirmed cards in tests (an Al-Isrāʾ clip confirmed as Adh-Dhāriyāt). The full index was restored, and the build now commits only when every part succeeded. A fresh full build has since been committed (1,788 recordings, none missing).

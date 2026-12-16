@@ -81,7 +81,7 @@ Object.assign(I18N.fr,{fTitle:"Retrouver une récitation"});Object.assign(I18N.d
    Yanbou Majlis bot. Empty: every search runs on the phone. When the server can't be reached the phone searches. */
 const FINDER_SERVER="";
 /* the finder's own version: change it with every change to how clips are searched (remembered weak answers are dropped) */
-const FINDER_ALGO="v154";
+const FINDER_ALGO="v155";
 const FINDER={base:"fp/",man:null,manErr:null,shards:new Map(),busy:false,cache:null,exclude:null};
 const fx=(k,o)=>t(k).replace(/\{(\w)\}/g,(_,x)=>o[x]);
 const SEC_PER_FRAME=FPRINT.FP.hop/FPRINT.FP.sr;
@@ -825,19 +825,49 @@ async function finderRun(blob,part){
        ayat the speech model heard (vexact), melody 0.55+ over 8 s+: pitch rising with the speed ("r"), kept ("t") or not
        matching it ("pt"). Only that search's own confirmation counts. Used early in the edit searches and after the engine */
     const fixSearch=async(log)=>{
-      const pe=(log||[]).filter(x=>x.vexact&&x.verse!=="contradict"&&x.mel>=0.55&&x.k&&Math.abs(x.k-1)<0.3&&(Math.abs(x.shift)>=0.5||Math.abs(x.k-1)>=0.04)&&(x.clipB-x.clipA)>=8).sort((a,b)=>b.mel-a.mel).slice(0,2);
+      const pe=(log||[]).filter(x=>(x.vexact||(x.agree&&x.inl>=4))&&x.verse!=="contradict"&&(x.mel>=0.55||(x.vexact&&x.verse==="agree"&&x.mel>=0.5))&&x.k&&Math.abs(x.k-1)<0.3&&(Math.abs(x.shift)>=0.5||Math.abs(x.k-1)>=0.04)&&(x.clipB-x.clipA)>=8).sort((a,b)=>b.mel-a.mel).slice(0,2);
       for(const x of pe){
         const tape=Math.abs(-x.shift-12*Math.log2(x.k))<0.35,tempo=Math.abs(x.shift)<0.5;
         const [m,f]=tape?["r",+(1/x.k).toFixed(4)]:tempo?["t",+x.k.toFixed(4)]:["pt",[+(-x.shift).toFixed(2),+x.k.toFixed(4)]];
-        try{const res2=await finderSearch(dec.x,(a,b)=>finderStatus(t("fChecking"),"",a/b),f,m),r2=finderSections(res2,true);
+        /* the search at the measured change, then (pitch and tempo changed apart) 0.04 and 0.08 semitone either side: the
+           sound points confirm only within about 0.02 semitone of the true change, closer than the melody measures it
+           (Dec 2026: a 100 s Johannesburg 1966 clip measured +1.07; +1.08 to +1.12 confirmed, +1.05 and +1.14 found nothing). A long clip (over 60 s, often cut and
+           joined by its editor) is also searched over its first 35 s, as the second chance below */
+        const fs=m==="pt"?[0,0.04,-0.04,0.08,-0.08].map(d=>d?[+(f[0]+d).toFixed(2),f[1]]:f):[f];
+        const xs=dur>60?[dec.x,dec.x.subarray(0,35*FPRINT.FP.sr)]:[dec.x];
+        for(let vi=0;vi<fs.length;vi++)for(const xx of vi?xs.slice(-1):xs){const fv=fs[vi];
+        try{const res2=await finderSearch(xx,(a,b)=>finderStatus(t("fChecking"),"",a/b),fv,m),r2=finderSections(res2,true);
           if(r2.some(r=>r.level==="confirmed")){const pct=numFmt(Math.max(1,Math.round(Math.abs(x.k-1)*100)));
-            return {res2,r2,m,f,note:m==="r"?fx("fSpeedNote",{n:pct}):m==="t"?fx("fSpeedTempo",{n:pct}):fx("fPitchNote",{n:(f[0]>0?"+":"−")+numFmt(Math.abs(Math.round(f[0]*2)/2))})+(Math.abs(f[1]-1)>=0.02?" "+fx("fSpeedTempo",{n:numFmt(Math.round(Math.abs(f[1]-1)*100))}):"")}}}catch(e){}}
+            return {res2,r2,m,f:fv,note:m==="r"?fx("fSpeedNote",{n:pct}):m==="t"?fx("fSpeedTempo",{n:pct}):fx("fPitchNote",{n:(fv[0]>0?"+":"−")+numFmt(Math.abs(Math.round(fv[0]*2)/2))})+(Math.abs(fv[1]-1)>=0.02?" "+fx("fSpeedTempo",{n:numFmt(Math.round(Math.abs(fv[1]-1)*100))}):"")}}}catch(e){}}}
       return null};
-    let early=null;
+    let early=null,probed=false;
+    /* the verses heard, then only the recordings that recite them (the user's design, Dec 2026): the speech model hears
+       the ayat once, the engine checks every recording holding them by his melody (which survives pitch, speed and echo
+       edits) and measures the edit there; one search at exactly that edit must then confirm it (fixSearch). Used first,
+       before the 40-60 fixed edit searches (thousands of index downloads, minutes on a phone), and again in the middle of
+       them if not yet tried. The verses are kept, so the speech model never runs twice */
+    const verseProbe=async()=>{
+      if(typeof ENGINE==="undefined"||!ENGINE.run||S.fEngine===false)return null;
+      /* a long clip (over 60 s, often cut and joined by its editor): only its first 35 s, as the second chance below; the
+         melody measured over a cut clip blurs the edit (Dec 2026: a 100 s Johannesburg 1966 clip measured x1.032 over the
+         whole clip, x1.037 over its start, and only the second confirmed). Its verses are then not kept for the whole clip */
+      const long=dur>60;
+      try{AYAH.onModel=f=>finderStatus(t("fModel"),Math.round(f*100)+"%",f);
+        const vb=long?new Blob([await finderWav(dec.ab,35)],{type:"audio/wav"}):blob;probed=true;
+        const heard=await ayahRecognise(dec.ab,finderVerseWins([],dec.ab.duration),(a,n)=>{if(AYAH.ready)finderStatus(t("fVersesStep"),"",n>1?a/n:null)},1);AYAH.onModel=null;early=heard;
+        const places=(heard||[]).map(v=>v&&v.place).filter(Boolean).map(p=>({su:p.surah,ay:p.ayah,su2:p.surah2,ay2:p.ayah2,level:p.level}));TM.early=places.length;
+        if(!places.length)return null;
+        const eng=await ENGINE.run({blob:vb,pre:!long&&FINDER.pre&&FINDER.pre.blob===blob?FINDER.pre:null,searches:long?[]:searches,places,man,echo:TM.echo||0,secPerFrame:SEC_PER_FRAME,vmOf,finder:[],
+          exclude:FINDER.exclude?[...FINDER.exclude].map(i=>man.recs[i]&&man.recs[i][0]).filter(Boolean):[],onStep:(k,f)=>finderStatus(t("fChecking"),"",f)});
+        return await fixSearch(eng.lineLog);
+      }catch(e){AYAH.onModel=null;return null}finally{finderStatus(t("fSpeed"))}};
     mark("search");TM.tries=0;
     const searches=[res];   // every search, for the recognition engine (js/engine/pipeline.js)
     /* nothing certain: the clip may have been sped up or slowed down (common on social media), with the pitch
        changed too (resampled) or kept (time-stretched) */
+    /* verse-first (above): when it confirms, the fixed edit searches below are skipped */
+    if(!list.some(r=>r.level==="confirmed")&&!part&&useVerses){const h=await verseProbe();mark("vfirst");
+      if(h){TM.vfirst=1;searches.push(h.res2);list=h.r2;res=h.res2;edit={mode:h.m,f:h.f};TM.pitchFix=h.f;notes.push(h.note)}}
     if(!list.some(r=>r.level==="confirmed")){
       /* edits seen on social media, most common first: small speed changes; tempo changes (pitch kept); pitch
          shifts (tempo kept), detected by reading the spectrum back at the original frequencies; larger speed changes
@@ -910,16 +940,8 @@ async function finderRun(blob,part){
            semitones and 7 % faster gave no sound point in any of them). So here the verses are heard once and the engine
            checks the places that recite them; when it measures the change there, that one search runs now. The verses
            are kept for the step below, so the speech model never runs twice */
-        if(i===probeAt&&useVerses&&!early&&i<tries.length-1&&typeof ENGINE!=="undefined"&&ENGINE.run&&S.fEngine!==false){
-          try{AYAH.onModel=f=>finderStatus(t("fModel"),Math.round(f*100)+"%",f);
-            early=await ayahRecognise(dec.ab,finderVerseWins([],dec.ab.duration),(a,n)=>{if(AYAH.ready)finderStatus(t("fVersesStep"),"",n>1?a/n:null)},1);AYAH.onModel=null;
-            const places=(early||[]).map(v=>v&&v.place).filter(Boolean).map(p=>({su:p.surah,ay:p.ayah,su2:p.surah2,ay2:p.ayah2,level:p.level}));TM.early=places.length;
-            if(places.length){const eng=await ENGINE.run({blob,pre:FINDER.pre&&FINDER.pre.blob===blob?FINDER.pre:null,searches,places,man,echo:TM.echo||0,secPerFrame:SEC_PER_FRAME,vmOf,finder:[],
-                exclude:FINDER.exclude?[...FINDER.exclude].map(i=>man.recs[i]&&man.recs[i][0]).filter(Boolean):[],onStep:(k,f)=>finderStatus(t("fChecking"),"",f)});
-              const h=await fixSearch(eng.lineLog);
-              if(h){searches.push(h.res2);list=h.r2;res=h.res2;edit={mode:h.m,f:h.f};TM.pitchFix=h.f;TM.earlyFix=i+1;notes.push(h.note);break}}
-          }catch(e){AYAH.onModel=null}
-          finderStatus(t("fSpeed"))}
+        if(i===probeAt&&useVerses&&!early&&!probed&&i<tries.length-1){const h=await verseProbe();
+          if(h){searches.push(h.res2);list=h.r2;res=h.res2;edit={mode:h.m,f:h.f};TM.pitchFix=h.f;TM.earlyFix=i+1;notes.push(h.note);break}}
         /* after the semitone echo searches: the one whose best recording led most clearly (5+ votes, 1.6 times the next)
            once more with four times the sound points; the same confirmation bar applies (hard-edit set: 6-7 votes at the
            right pitch become 9-14, wrong pitches stay at 0) */
