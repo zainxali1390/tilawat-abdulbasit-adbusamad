@@ -19,10 +19,14 @@ fPop.addEventListener("click",e=>{const b=e.target.closest("[data-fp]");if(!b)re
   else{fPopClose();go("finder");setTimeout(()=>$("#fRec").click(),50)}});
 /* a chosen clip: close the pop-up and show the finder page, where the search runs */
 for(const id of ["#fFile","#fFileA"])$(id).addEventListener("change",e=>{if(e.target.files&&e.target.files[0]){fPopClose();go("finder")}},true);
+/* the finder page shows only the search and its results: the big choose/record card is replaced by the pop-up */
+$("#fAgain").addEventListener("click",fPopOpen);
+$("#fStop").addEventListener("click",()=>$("#fRec").click());
+const _recLabelP=finderRecLabel;finderRecLabel=function(){_recLabelP();const r=!!finderRec;$("#fStop").hidden=!r;$("#fAgain").hidden=r};
 document.addEventListener("keydown",e=>{if(e.key==="Escape"&&!fPop.hidden)fPopClose()});
-Object.assign(I18N.en,{fpSub:"Pick or record a clip to find its recording",fpGal:"Gallery",fpAud:"Audio",fpRec:"Record",fpVerse:"Also find the verses (77 MB once)"});
-Object.assign(I18N.ar,{fpSub:"اختر مقطعًا أو سجّله لمعرفة تسجيله",fpGal:"المعرض",fpAud:"صوت",fpRec:"تسجيل",fpVerse:"تعرّف على الآيات أيضًا (77 ميغابايت مرة واحدة)"});
-Object.assign(I18N.ur,{fpSub:"کلپ چنیں یا ریکارڈ کریں تاکہ اس کی ریکارڈنگ ملے",fpGal:"گیلری",fpAud:"آڈیو",fpRec:"ریکارڈ",fpVerse:"آیات بھی پہچانیں (77 MB ایک بار)"});
-Object.assign(I18N.fr,{fpSub:"Choisissez ou enregistrez un extrait pour trouver son enregistrement",fpGal:"Galerie",fpAud:"Audio",fpRec:"Enregistrer",fpVerse:"Trouver aussi les versets (77 Mo, une fois)"});
-Object.assign(I18N.de,{fpSub:"Wähle oder nimm einen Ausschnitt auf, um die Aufnahme zu finden",fpGal:"Galerie",fpAud:"Audio",fpRec:"Aufnehmen",fpVerse:"Auch die Verse finden (77 MB, einmalig)"});
-Object.assign(I18N.tr,{fpSub:"Kaydını bulmak için bir klip seç veya kaydet",fpGal:"Galeri",fpAud:"Ses",fpRec:"Kaydet",fpVerse:"Ayetleri de bul (77 MB, bir kez)"});
+Object.assign(I18N.en,{fpAgain:"Find another clip",fpStop:"Stop recording",fpSub:"Pick or record a clip to find its recording",fpGal:"Gallery",fpAud:"Audio",fpRec:"Record",fpVerse:"Also find the verses (77 MB once)"});
+Object.assign(I18N.ar,{fpAgain:"ابحث عن مقطع آخر",fpStop:"إيقاف التسجيل",fpSub:"اختر مقطعًا أو سجّله لمعرفة تسجيله",fpGal:"المعرض",fpAud:"صوت",fpRec:"تسجيل",fpVerse:"تعرّف على الآيات أيضًا (77 ميغابايت مرة واحدة)"});
+Object.assign(I18N.ur,{fpAgain:"ایک اور کلپ تلاش کریں",fpStop:"ریکارڈنگ روکیں",fpSub:"کلپ چنیں یا ریکارڈ کریں تاکہ اس کی ریکارڈنگ ملے",fpGal:"گیلری",fpAud:"آڈیو",fpRec:"ریکارڈ",fpVerse:"آیات بھی پہچانیں (77 MB ایک بار)"});
+Object.assign(I18N.fr,{fpAgain:"Chercher un autre extrait",fpStop:"Arrêter l'enregistrement",fpSub:"Choisissez ou enregistrez un extrait pour trouver son enregistrement",fpGal:"Galerie",fpAud:"Audio",fpRec:"Enregistrer",fpVerse:"Trouver aussi les versets (77 Mo, une fois)"});
+Object.assign(I18N.de,{fpAgain:"Anderen Ausschnitt suchen",fpStop:"Aufnahme stoppen",fpSub:"Wähle oder nimm einen Ausschnitt auf, um die Aufnahme zu finden",fpGal:"Galerie",fpAud:"Audio",fpRec:"Aufnehmen",fpVerse:"Auch die Verse finden (77 MB, einmalig)"});
+Object.assign(I18N.tr,{fpAgain:"Başka bir klip bul",fpStop:"Kaydı durdur",fpSub:"Kaydını bulmak için bir klip seç veya kaydet",fpGal:"Galeri",fpAud:"Ses",fpRec:"Kaydet",fpVerse:"Ayetleri de bul (77 MB, bir kez)"});
