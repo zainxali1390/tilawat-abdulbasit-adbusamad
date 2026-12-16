@@ -592,7 +592,7 @@ async function finderAyahTexts(box){
   try{await loadQuran()}catch(e){return}
   for(const el of els){const su=+el.dataset.su,ay=+el.dataset.ay;if(!su||!ay||ay>SURAHS[su-1][2])continue;
     let off=0;for(let k=0;k<su-1;k++)off+=SURAHS[k][2];const tx=QLINES[off+ay-1];if(!tx)continue;
-    el.textContent="﴿"+tx.trim()+"﴾ "+numFmt(ay);el.hidden=false}
+    el.textContent="﴿"+qFix(tx).trim()+"﴾ "+numFmt(ay);el.hidden=false}
 }
 /* "this ayah in other recordings" and "other recitations of this surah", listed inside the result's card */
 async function finderMore(r,i,kind,su,box){

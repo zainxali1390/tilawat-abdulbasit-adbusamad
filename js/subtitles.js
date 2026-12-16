@@ -25,8 +25,8 @@ function subManifest(){
 }
 function subQuran(){
   if(SUBS.lines)return Promise.resolve(SUBS.lines);
-  if(typeof QLINES!=="undefined"&&QLINES)return Promise.resolve(SUBS.lines=QLINES);
-  return SUBS.linesP||(SUBS.linesP=fetch("data/quran-uthmani.txt").then(r=>r.ok?r.text():Promise.reject()).then(tx=>SUBS.lines=tx.trim().split("\n")).catch(()=>{SUBS.linesP=null;return null}));
+  if(typeof QLINES!=="undefined"&&QLINES)return Promise.resolve(SUBS.lines=QLINES.map(qFix));
+  return SUBS.linesP||(SUBS.linesP=fetch("data/quran-uthmani.txt").then(r=>r.ok?r.text():Promise.reject()).then(tx=>SUBS.lines=qFix(tx).trim().split("\n")).catch(()=>{SUBS.linesP=null;return null}));
 }
 async function subLoad(code){
   if(SUBS.files.has(code))return SUBS.files.get(code);
