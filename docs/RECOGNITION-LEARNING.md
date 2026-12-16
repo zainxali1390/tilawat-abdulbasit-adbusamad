@@ -423,3 +423,27 @@ Three changes, tested over every saved run (12,381) and then a full safety run o
 | Total time | 100 % | 89 % |
 
 `FINDER_ALGO` is v153, so remembered answers below "confirmed" are searched again.
+
+## 13. Long edited clips: a second search of the first 35 seconds (16 December 2026)
+
+A user's 100 s TikTok of the Johannesburg 1966 recording (Al-Qaṣaṣ from 12:25) was not found. Lined up by pitch, it was about 6 % faster with the pitch up about 1 semitone, and the reciter's pauses were cut, so 100 s of clip spanned about 2½ minutes of the recording. Its first 35 s alone was confirmed in 20 s.
+
+Why the whole clip failed:
+- Over a long clip each 15 s block keeps only about 90 sound points (the budget is shared across the clip).
+- The quick check needs 80 % of the clip to match, and with the pauses cut no single alignment spans it.
+
+The fix (`finderRun(blob, part)` in `js/finder.js`):
+- A clip over 60 s is searched as before.
+- If nothing is confirmed, its first 35 s is searched again as a clip of its own. That answer is used only when it is **confirmed**, with the note "Your clip is long and edited, so its first 35 seconds were searched."
+- A first try that searched only the 35 s, instead of the whole clip, lost 5 long clips the whole clip finds and gave one wrong "high" card, so it was dropped.
+
+Long-clip test set (64 clips of 75–100 s from 16 recordings: plain, tape x1.06 with pauses cut, tempo x1.1 +2 semitones under music, phone in a noisy room; each also with its recording hidden):
+
+| | Before | After |
+|---|---|---|
+| Found (runs both versions finished) | 16 / 25 | 18 / 25 |
+| Lost | – | 0 |
+| Wrong cards (128 runs) | 0 | 0 |
+| The user's clip | not found | confirmed |
+
+Most of the set's source recordings have since been removed from the library or re-imported under new codes. Each new code was checked against surah, place and decade before scoring. Clips under 60 s take exactly the same path as before.

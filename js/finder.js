@@ -23,7 +23,7 @@ Object.assign(I18N.en,{fTitle:"Find a recitation",fIntro:"Choose or record a cli
   fPlayFrom:"Play from here",fPlaySec:"Play this section",fFull:"Full recitation",fVerses:"Read the surah",fSave:"Save",fSaved:"Saved to Favourites, with a pin at the match",
   fAlso:"Also in another copy:",fSpeedNote:"Your clip plays about {n}% faster or slower than the original.",fPitchNote:"Your clip's pitch was changed ({n} semitones).",
   fNoIndex:"The recording index isn't available yet. Please try again later.",fOffline:"Searching needs an internet connection.",fBad:"This file couldn't be read as audio. Try another file, or record the clip instead.",
-  fTooShort:"The clip is too short. At least 4 seconds are needed.",fMicNo:"Recording isn't available on this device or was not allowed.",fLong:"Only the first 10 minutes of the clip are searched.",
+  fTooShort:"The clip is too short. At least 4 seconds are needed.",fMicNo:"Recording isn't available on this device or was not allowed.",fLong:"Only the first 10 minutes of the clip are searched.",fPart:"Your clip is long and edited, so its first 35 seconds were searched.",
   
   fHigh:"High confidence",fChecking:"Checking the matches…",fVoiceCheck:"Listening to the voice…",
   fVoiceUnlike:"The voice doesn't sound like Abdul Basit.",
@@ -39,7 +39,7 @@ Object.assign(I18N.ar,{fTitle:"ابحث عن تلاوة بمقطع",fIntro:"اخ
   fPlayFrom:"شغّل من هنا",fPlaySec:"شغّل هذا الجزء",fFull:"التلاوة كاملة",fVerses:"اقرأ السورة",fSave:"حفظ",fSaved:"حُفظت في المفضلة مع تثبيت عند الموضع",
   fAlso:"موجود أيضًا في نسخة أخرى:",fSpeedNote:"مقطعك أسرع أو أبطأ من الأصل بنحو {n}٪.",fPitchNote:"طبقة صوت مقطعك غُيِّرت ({n} نصف درجة).",
   fNoIndex:"فهرس التسجيلات غير متاح بعد. حاول لاحقًا.",fOffline:"البحث يحتاج إلى اتصال بالإنترنت.",fBad:"تعذّرت قراءة هذا الملف كصوت. جرّب ملفًا آخر أو سجّل المقطع.",
-  fTooShort:"المقطع قصير جدًا. يلزم ٤ ثوانٍ على الأقل.",fMicNo:"التسجيل غير متاح على هذا الجهاز أو لم يُسمح به.",fLong:"يُبحث في أول ١٠ دقائق فقط من المقطع.",
+  fTooShort:"المقطع قصير جدًا. يلزم ٤ ثوانٍ على الأقل.",fMicNo:"التسجيل غير متاح على هذا الجهاز أو لم يُسمح به.",fLong:"يُبحث في أول ١٠ دقائق فقط من المقطع.",fPart:"مقطعك طويل ومعدَّل، لذلك بُحث في أول ٣٥ ثانية منه.",
   
   fHigh:"ثقة عالية",fChecking:"جارٍ التحقق من التطابقات…",fVoiceCheck:"جارٍ الاستماع إلى الصوت…",
   fVoiceUnlike:"الصوت لا يشبه صوت الشيخ عبد الباسط.",
@@ -81,7 +81,7 @@ Object.assign(I18N.fr,{fTitle:"Retrouver une récitation"});Object.assign(I18N.d
    Yanbou Majlis bot. Empty: every search runs on the phone. When the server can't be reached the phone searches. */
 const FINDER_SERVER="";
 /* the finder's own version: change it with every change to how clips are searched (remembered weak answers are dropped) */
-const FINDER_ALGO="v153";
+const FINDER_ALGO="v154";
 const FINDER={base:"fp/",man:null,manErr:null,shards:new Map(),busy:false,cache:null,exclude:null};
 const fx=(k,o)=>t(k).replace(/\{(\w)\}/g,(_,x)=>o[x]);
 const SEC_PER_FRAME=FPRINT.FP.hop/FPRINT.FP.sr;
@@ -166,18 +166,23 @@ async function finderDecode(blob){
   return {x:out.getChannelData(0).slice(0),ab,cut:ab.duration>maxS};
 }
 
+/* the first secs seconds of a decoded clip as 16 kHz mono WAV */
+async function finderWav(ab,secs){
+  const sr=16000,dur=Math.min(ab.duration,secs),n=Math.max(1,Math.ceil(dur*sr));
+  const OAC=window.OfflineAudioContext||window.webkitOfflineAudioContext;const oc=new OAC(1,n,sr);
+  const src=oc.createBufferSource();src.buffer=ab;src.connect(oc.destination);src.start(0,0,dur);
+  const x=(await oc.startRendering()).getChannelData(0),b=new ArrayBuffer(44+n*2),v=new DataView(b);
+  const w=(o,str)=>{for(let i=0;i<str.length;i++)v.setUint8(o+i,str.charCodeAt(i))};
+  w(0,"RIFF");v.setUint32(4,36+n*2,true);w(8,"WAVEfmt ");v.setUint32(16,16,true);v.setUint16(20,1,true);v.setUint16(22,1,true);
+  v.setUint32(24,sr,true);v.setUint32(28,sr*2,true);v.setUint16(32,2,true);v.setUint16(34,16,true);w(36,"data");v.setUint32(40,n*2,true);
+  for(let i=0;i<n;i++)v.setInt16(44+i*2,Math.max(-32768,Math.min(32767,Math.round(x[i]*32767))),true);
+  return b;
+}
 /* send the clip to the finder server as 16 kHz mono WAV (at most 5 minutes: about 9 MB); null when it can't answer */
 async function finderServer(url,dec){
   try{
     finderStatus(t("fServer"));
-    const sr=16000,dur=Math.min(dec.ab.duration,300),n=Math.max(1,Math.ceil(dur*sr));
-    const OAC=window.OfflineAudioContext||window.webkitOfflineAudioContext;const oc=new OAC(1,n,sr);
-    const src=oc.createBufferSource();src.buffer=dec.ab;src.connect(oc.destination);src.start(0,0,dur);
-    const x=(await oc.startRendering()).getChannelData(0),b=new ArrayBuffer(44+n*2),v=new DataView(b);
-    const w=(o,str)=>{for(let i=0;i<str.length;i++)v.setUint8(o+i,str.charCodeAt(i))};
-    w(0,"RIFF");v.setUint32(4,36+n*2,true);w(8,"WAVEfmt ");v.setUint32(16,16,true);v.setUint16(20,1,true);v.setUint16(22,1,true);
-    v.setUint32(24,sr,true);v.setUint32(28,sr*2,true);v.setUint16(32,2,true);v.setUint16(34,16,true);w(36,"data");v.setUint32(40,n*2,true);
-    for(let i=0;i<n;i++)v.setInt16(44+i*2,Math.max(-32768,Math.min(32767,Math.round(x[i]*32767))),true);
+    const b=await finderWav(dec.ab,300);
     const ctl=new AbortController(),tm=setTimeout(()=>ctl.abort(),90000);
     try{const r=await fetch(url.replace(/\/$/,"")+"/find",{method:"POST",body:new Blob([b],{type:"audio/wav"}),signal:ctl.signal});
       if(!r.ok)return null;return await r.json()}finally{clearTimeout(tm)}
@@ -764,12 +769,13 @@ async function finderGuide(blob,ingP){
   }catch(e){return null}
 }
 /* ---------- the search ---------- */
-async function finderRun(blob){
-  if(FINDER.busy)return;FINDER.busy=true;FINDER.last=blob;FINDER.run=(FINDER.run||0)+1;FINDER.bg=null;
-  finderHold("run",true);
+/* part: a second search of a long clip's first 35 s (below); it neither shows nor remembers anything, and returns its answer */
+async function finderRun(blob,part){
+  if(!part){if(FINDER.busy)return;FINDER.busy=true;FINDER.last=blob;FINDER.run=(FINDER.run||0)+1;FINDER.bg=null;
+  finderHold("run",true)}
   /* how long each stage took (ms), for measurement only (tools/engine/eval/run_finder.js) */
-  const T0=performance.now(),TM=FINDER.times={},mark=k=>{TM[k]=Math.round(performance.now()-T0)};FINDER_PLANS.clear();
-  $("#fResults").innerHTML="";
+  const T0=performance.now(),TM=part?{}:(FINDER.times={}),mark=k=>{TM[k]=Math.round(performance.now()-T0)};FINDER_PLANS.clear();
+  if(!part)$("#fResults").innerHTML="";
   const useVerses=S.fVerses!==false;
   try{
     finderStatus(t("fReading"));
@@ -777,7 +783,7 @@ async function finderRun(blob){
     /* results are remembered per index build ("p4": none remembered by earlier versions is reused, some of which
        were wrong because index parts of two builds were mixed; "p12": the verse route, so a clip answered "no match" before is
        searched again) */
-    const vmm=await vmManifest(),key=await finderKey(blob),ck=key&&key+":"+FINDER.build+":"+((vmm&&vmm.built)||"")+":"+(useVerses?1:0)+":p12";
+    const vmm=await vmManifest(),key=part?null:await finderKey(blob),ck=key&&key+":"+FINDER.build+":"+((vmm&&vmm.built)||"")+":"+(useVerses?1:0)+":p12";
     /* a remembered answer below "confirmed" (or none) is kept only for the finder version that gave it: after a finder
        change the clip is searched again (Dec 2026: a Baghdad 1956 clip answered "no match" by a slow version kept
        showing that answer after the fix, because answers were remembered per index build only) */
@@ -787,14 +793,14 @@ async function finderRun(blob){
     if(blob.size>400e6)toast(t("fBigFile"));
     let dec;try{dec=await finderDecode(blob)}catch(e){finderStatus();$("#fResults").innerHTML=`<div class="card fres fnone"><p>${t(blob.size>150e6?"fTooLong":"fBad")}</p></div>`;return}
     if(dec.x.length<4*FPRINT.FP.sr){finderStatus();$("#fResults").innerHTML=`<div class="card fres fnone"><p>${t("fTooShort")}</p></div>`;return}
-    const dur=dec.x.length/FPRINT.FP.sr;mark("decode");FINDER.lastX={blob,x:dec.x};
+    const dur=dec.x.length/FPRINT.FP.sr;mark("decode");if(!part)FINDER.lastX={blob,x:dec.x};
     /* the same audio as a clip marked ✓ on this phone (js/learn.js): its card again at once, at the level it had */
-    if(typeof learnLookup==="function"&&!FINDER.exclude&&S.fLearn!==false){
+    if(!part&&typeof learnLookup==="function"&&!FINDER.exclude&&S.fLearn!==false){
       let lh=null;try{lh=await learnLookup(dec.x,dur,blob)}catch(e){}
       if(lh&&lh.length){TM.learned=1;mark("total");FINDER.vmFound=[];finderStatus();finderRender(lh,[],null,0);return}}
     /* the finder server first: one upload, the search runs there with everything loaded; its answer is the app's own */
     const srvUrl=S.fServerUrl||FINDER_SERVER;
-    if(srvUrl&&!window.__FINDER_SERVER_OFF&&S.fServer!==false&&navigator.onLine!==false){
+    if(!part&&srvUrl&&!window.__FINDER_SERVER_OFF&&S.fServer!==false&&navigator.onLine!==false){
       const srv=await finderServer(srvUrl,dec);mark("server");
       if(srv&&Array.isArray(srv.list)){TM.server=1;FINDER.vmFound=srv.vmFound||[];
         const list=finderUnpack(srv.list);finderStatus();finderRender(list,srv.notes||[],srv.verses||null,srv.searched);
@@ -926,7 +932,7 @@ async function finderRun(blob){
        checks them (about 2 s on a mid-range phone); the engine's answer then replaces them. Nothing is decided earlier:
        the final cards are the same as before (Dec 2026, docs/RECOGNITION-LEARNING.md §5) */
     {const cc=list.filter(r=>r.level==="confirmed"&&r.clipA!=null).reduce((a,r)=>a+Math.max(0,r.clipB-r.clipA),0);
-     if(cc>=0.8*dur&&list.length){TM.first=Math.round(performance.now()-T0);finderRender(list.map(r=>Object.assign({},r)),notes,null,0);finderStatus(t("fChecking"))}}
+     if(!part&&cc>=0.8*dur&&list.length){TM.first=Math.round(performance.now()-T0);finderRender(list.map(r=>Object.assign({},r)),notes,null,0);finderStatus(t("fChecking"))}}
     /* the verses: what the clip recites, checked against each recording's label */
     let verses=null;
     const sm=!edit?0:edit.mode==="p"?edit.f:edit.mode==="pt"||edit.mode==="e"?edit.f[0]:0;
@@ -1023,12 +1029,23 @@ async function finderRun(blob){
         if(h){searches.push(h.res2);list=h.r2;res=h.res2;edit={mode:h.m,f:h.f};TM.pitchFix=h.f;notes.push(h.note);await runEngine()}}
     }
     mark("engine");
+    /* a long clip (over 60 s) with nothing confirmed: its first 35 s searched again as a clip of its own, and that answer
+       used only when it is confirmed. Over a long clip each 15 s block keeps only about 90 sound points (the budget is
+       shared) and the quick check needs 80 % of the whole clip, while an edited TikTok also cuts the reciter's pauses, so no
+       single alignment spans it. A 100 s TikTok of a Johannesburg 1966 recording, 6 % faster with the pauses cut, was not
+       found; its first 35 s was confirmed in 20 s (Dec 2026). Searching only the 35 s instead of the whole clip lost 5 of 25
+       long clips the whole clip finds, so it runs after, and only when nothing was confirmed */
+    if(!part&&dur>60&&!list.some(r=>r.level==="confirmed")){
+      try{finderStatus(t("fSpeed"));const p=await finderRun(new Blob([await finderWav(dec.ab,35)],{type:"audio/wav"}),true);TM.part=p?1:0;
+        if(p&&p.list.some(r=>r.level==="confirmed")){TM.part=2;list=p.list;verses=p.verses;notes.length=0;notes.push(...p.notes,t("fPart"))}}catch(e){}
+      mark("partEnd")}
     /* nothing found: the voice check (js/engine/voice.js, Step 7) may add that the voice is unlike Abdul Basit's
        recordings. It downloads its model (8.6 MB) only now, and is skipped offline */
-    if(!list.length&&engPcm&&typeof VOICE!=="undefined"&&VOICE.check&&navigator.onLine!==false){
+    if(!part&&!list.length&&engPcm&&typeof VOICE!=="undefined"&&VOICE.check&&navigator.onLine!==false){
       try{finderStatus(t("fVoiceCheck"));const v=await VOICE.check(engPcm.subarray(0,16000*60));if(v&&v.verdict==="unlike")notes.push(t("fVoiceUnlike"))}catch(e){}
     }
     /* no recording found but the verses are clear: which recordings the analysis heard reciting them */
+    if(part)return {list,notes,verses};
     FINDER.vmFound=[];
     if(!list.length&&verses){const p=verses.map(v=>v.place).find(p=>p&&p.level==="confirmed");if(p){try{FINDER.vmFound=await vmFind(p.surah,p.ayah)}catch(e){}}}
     const searched=man.recs.filter(r=>r[1]>0).length;
@@ -1049,12 +1066,13 @@ async function finderRun(blob){
       if(any&&FINDER.run===run&&!FINDER.busy){finderRender(list,notes,verses,searched);if(ck)finderCachePut(ck,{list:finderPack(list),notes,verses,searched,vmFound:FINDER.vmFound,algo:FINDER_ALGO})}
     }catch(e){}})()}
   }catch(e){
+    if(part)return null;
     finderStatus();
     const k=e&&e.code==="noindex"?"fNoIndex":(e&&e.code==="net"?"fNet":"fOffline");
     $("#fResults").innerHTML=`<div class="card fres fnone"><p>${t(k)}</p>${k!=="fNoIndex"?`<div class="facts"><button class="btn-gold" data-fretry>${ic("repeat")}${t("fRetry")}</button></div>`:""}</div>`;
-  }finally{FINDER.busy=false;
+  }finally{if(!part){FINDER.busy=false;
     /* the screen may turn off again once the verses have been added (or a newer search has taken over) */
-    const me=FINDER.run;Promise.resolve(FINDER.bg).catch(()=>{}).then(()=>{if(!FINDER.busy&&FINDER.run===me)finderHold("run",false)})}
+    const me=FINDER.run;Promise.resolve(FINDER.bg).catch(()=>{}).then(()=>{if(!FINDER.busy&&FINDER.run===me)finderHold("run",false)})}}
 }
 for(const id of ["#fFile","#fFileA"])$(id).addEventListener("change",e=>{const f=e.target.files&&e.target.files[0];e.target.value="";if(f)finderRun(f)});
 $("#fResults").addEventListener("click",e=>{if(e.target.closest("[data-fretry]")&&FINDER.last)finderRun(FINDER.last)});
