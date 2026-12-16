@@ -171,3 +171,10 @@ body.mbook-one .bspread.bump{animation:bkBump1 .3s ease}
 @keyframes bkBump1{30%{transform:translateX(6px)}60%{transform:translateX(-4px)}}
 @media (prefers-reduced-motion:reduce){body.mbook-one .bspread{animation:none!important}}
 body.mbook-one .bpage.bleft{display:none}
+/* dragging a page on a phone: it sits on top of the next page and moves with the finger */
+.bunder{display:none}
+body.mbook-one .bstage{position:relative}
+body.mbook-one .bunder:not([hidden]){display:flex;justify-content:center;position:absolute;inset:0 0 auto 0;z-index:0;color:var(--mp-ink);pointer-events:none}
+body.mbook-one .bspread{z-index:1}
+body.mbook-one .bspread.bdrag,body.mbook-one .bunder:not([hidden]){will-change:transform}
+body.mbook-one .bspread.bsettle,body.mbook-one .bunder.bsettle{transition:transform .22s cubic-bezier(.2,.7,.3,1)}

@@ -11,7 +11,7 @@ const bkOne=()=>!BOOK_MQ.matches;
 const bookFits=()=>true;
 const bookActive=()=>bookFits()&&S.mMode!=="tr";
 const spreadOf=n=>{n=Math.min(604,Math.max(1,n|0||1));return bkOne()||n%2?n:n-1};   // right-hand (odd) page of the spread
-let bkRight=0,bkShown=0,bkRef=0,bkSu=1,bkGen=0,bkLastView="",bkLang="";
+let bkFsText=0,bkRight=0,bkShown=0,bkRef=0,bkSu=1,bkGen=0,bkLastView="",bkLang="";
 
 Object.assign(I18N.en,{bPages:"Pages {a}–{b}",bNext:"Next",bPrev:"Previous",bNextL:"Next pages",bPrevL:"Previous pages"});
 Object.assign(I18N.ar,{bPages:"الصفحتان {a}–{b}",bNext:"التالي",bPrev:"السابق",bNextL:"الصفحتان التاليتان",bPrevL:"الصفحتان السابقتان"});
@@ -79,6 +79,7 @@ async function bookFit(){
   const lh=Math.min(fs*2.2,Math.max(fs*1.5,(H-padY*2-headFoot)/15));
   sp.style.setProperty("--blh",(lh*15).toFixed(1)+"px");
   sp.style.setProperty("--qlh",lh.toFixed(2)+"px");
+  bkFsText=fsText;
   evenLines([$("#bRight"),$("#bLeft")].filter(el=>!el.classList.contains("short")),fsText,null);
   /* pages 1 and 2 have 8 short lines, set a little larger in the middle of the page, as printed */
   [$("#bRight"),$("#bLeft")].forEach(el=>{
@@ -182,19 +183,64 @@ window.addEventListener("resize",()=>{clearTimeout(bookFit._t);bookFit._t=setTim
 /* controls: buttons, swipes, keyboard, tapping a verse */
 $("#bNext").addEventListener("click",()=>bookStep(1));
 $("#bPrev").addEventListener("click",()=>bookStep(-1));
+/* phones: the pages sit side by side like a strip; the page follows the finger and the next (or previous) page slides in beside it,
+   at whatever speed you drag; let go past a third of the way (or with a quick flick) and it turns, otherwise it settles back */
+const bkUnder=document.createElement("div");bkUnder.className="bunder";bkUnder.hidden=true;$("#bStage").appendChild(bkUnder);
+let bkUnderP=0;
+function bkEndUnder(){bkUnder.hidden=true;bkUnder.classList.remove("bsettle");bkUnder.style.transform="";bkUnder.style.transitionDuration=""}
+async function bkPrepUnder(n){
+  if(bkUnderP===n&&bkUnder.firstChild)return;
+  bkUnderP=n;bkUnder.innerHTML="";
+  if(n<1||n>604)return;
+  let d;try{d=await bookLoad(n)}catch(e){return}
+  if(bkUnderP!==n)return;
+  const sp=$("#bSpread"),cs=getComputedStyle(sp);
+  for(const v of ["--bw","--bpx","--blh","--qlh","--qfs"])bkUnder.style.setProperty(v,cs.getPropertyValue(v));
+  const pg=document.createElement("div");pg.className="bpage"+(d.lines.length<15?" short":"");pg.innerHTML=bookPageHTML(n,d);
+  bkUnder.appendChild(pg);
+  if(!pg.classList.contains("short")&&bkFsText)evenLines(pg,bkFsText,null);
+  markAll(bkUnder);
+}
 (function(){
-  const st=$("#bStage");let x0=0,y0=0,t0=0,on=false,swiped=0;
-  st.addEventListener("pointerdown",e=>{if(e.pointerType==="mouse"&&e.button!==0)return;on=true;x0=e.clientX;y0=e.clientY;t0=Date.now()},{passive:true});
-  st.addEventListener("pointerup",e=>{
+  const st=$("#bStage");let x0=0,y0=0,t0=0,on=false,swiped=0,drag=0,lastX=0,lastT=0,vx=0,busy=false;
+  const sp=()=>$("#bSpread");
+  st.addEventListener("pointerdown",e=>{if(busy||(e.pointerType==="mouse"&&e.button!==0))return;on=true;drag=0;x0=lastX=e.clientX;y0=e.clientY;t0=lastT=Date.now();vx=0},{passive:true});
+  st.addEventListener("pointermove",e=>{
+    if(!on||!bkOne())return;
+    const dx=e.clientX-x0,dy=e.clientY-y0;
+    if(!drag){if(Math.abs(dx)<8||Math.abs(dx)<Math.abs(dy)*1.2){if(Math.abs(dy)>14)on=false;return}
+      drag=dx>0?1:-1;const target=(bkRight||1)+drag;            // swipe right = next page, as in a printed Mushaf
+      bkUnder.style.transform=`translateX(${-drag*(st.clientWidth+16)}px)`;bkUnder.hidden=false;bkPrepUnder(target);try{st.setPointerCapture(e.pointerId)}catch(_){}
+      sp().classList.add("bdrag")}
+    const now=Date.now();vx=(e.clientX-lastX)/Math.max(1,now-lastT);lastX=e.clientX;lastT=now;
+    const target=(bkRight||1)+drag,edge=target<1||target>604;
+    let x=dx;if(drag>0?x<0:x>0)x=0;if(edge)x=x*.25;                 // past the first or last page it only gives a little
+    const G=st.clientWidth+16;sp().style.transform=`translateX(${x}px)`;bkUnder.style.transform=`translateX(${x-drag*G}px)`;
+  },{passive:true});
+  const end=e=>{
     if(!on)return;on=false;
     const dx=e.clientX-x0,dy=e.clientY-y0;
-    if(Math.abs(dx)>48&&Math.abs(dx)>Math.abs(dy)*1.4&&Date.now()-t0<900){
-      swiped=Date.now();
-      /* as in a printed Mushaf, the next page comes from the left: swipe to the right for the next pages */
-      bookStep(dx>0?1:-1);
+    if(!bkOne()){
+      if(Math.abs(dx)>48&&Math.abs(dx)>Math.abs(dy)*1.4&&Date.now()-t0<900){swiped=Date.now();bookStep(dx>0?1:-1)}
+      return;
     }
-  },{passive:true});
-  st.addEventListener("pointercancel",()=>{on=false},{passive:true});
+    if(!drag)return;
+    swiped=Date.now();
+    const W=st.clientWidth,target=(bkRight||1)+drag,s=sp();
+    const go=target>=1&&target<=604&&(Math.abs(dx)>W/3||(Math.abs(vx)>.45&&Math.sign(vx)===drag));
+    const G=W+16;busy=true;s.classList.remove("bdrag");s.classList.add("bsettle");bkUnder.classList.add("bsettle");
+    if(go){
+      /* the page carries on off the screen, as fast as it was moving */
+      const left=Math.max(0,W+20-Math.abs(dx)),ms=Math.max(140,Math.min(320,left/Math.max(.9,Math.abs(vx))));
+      s.style.transitionDuration=bkUnder.style.transitionDuration=ms+"ms";s.style.transform=`translateX(${drag*G}px)`;bkUnder.style.transform="translateX(0)";
+      setTimeout(async()=>{await bookGo(target);s.classList.remove("bsettle");s.style.transform="";s.style.transitionDuration="";bkEndUnder();busy=false},ms);
+    }else{
+      s.style.transitionDuration=bkUnder.style.transitionDuration="220ms";s.style.transform="translateX(0)";bkUnder.style.transform=`translateX(${-drag*G}px)`;
+      setTimeout(()=>{s.classList.remove("bsettle");s.style.transform="";s.style.transitionDuration="";bkEndUnder();busy=false},230);
+    }
+  };
+  st.addEventListener("pointerup",end,{passive:true});
+  st.addEventListener("pointercancel",e=>{if(drag){end(e)}else on=false},{passive:true});
   st.addEventListener("click",e=>{
     if(Date.now()-swiped<400)return;                         // the end of a swipe is not a tap
     const w=e.target.closest(".w[data-v]");if(w)openVerse(w.dataset.v);
