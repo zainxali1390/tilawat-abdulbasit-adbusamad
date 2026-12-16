@@ -1,5 +1,5 @@
 /* Find a recitation opens as a small pop-up over the screen you are on: Gallery, Audio or Record.
-   Once a clip is chosen (or recording starts) the pop-up closes and the results show on the finder page. */
+   The search and its results show inside the pop-up. */
 P.close='<path d="M6 6l12 12M18 6L6 18"/>';
 document.body.insertAdjacentHTML("beforeend",`<div class="fpop" id="fPop" hidden><div class="fbox" role="dialog" aria-modal="true">
 <button class="fx" id="fPopX" aria-label="Close">${ic("close")}</button>
@@ -14,15 +14,21 @@ document.addEventListener("click",e=>{const b=e.target.closest('[data-go="finder
 fPop.addEventListener("click",e=>{if(e.target===fPop)fPopClose()});
 $("#fPopX").addEventListener("click",fPopClose);
 $("#fPopV").addEventListener("change",e=>{const o=$("#fVerseOpt");o.checked=e.target.checked;o.dispatchEvent(new Event("change"))});
+/* everything happens inside the floating pop-up: the search progress and results show in it too */
+const fBox=fPop.querySelector(".fbox"),fOut=document.createElement("div");fOut.id="fOut";
+fOut.append($("#fStatus"),$(".fagain"),$("#fResults"));fBox.append(fOut);
+function fBusy(on){fBox.classList.toggle("busy",on);if(!on){$("#fResults").innerHTML="";finderStatus()}}
 fPop.addEventListener("click",e=>{const b=e.target.closest("[data-fp]");if(!b)return;const k=b.dataset.fp;
   if(k==="gal")$("#fFile").click();else if(k==="aud")$("#fFileA").click();
-  else{fPopClose();go("finder");setTimeout(()=>$("#fRec").click(),50)}});
-/* a chosen clip: close the pop-up and show the finder page, where the search runs */
-for(const id of ["#fFile","#fFileA"])$(id).addEventListener("change",e=>{if(e.target.files&&e.target.files[0]){fPopClose();go("finder")}},true);
-/* the finder page shows only the search and its results: the big choose/record card is replaced by the pop-up */
-$("#fAgain").addEventListener("click",fPopOpen);
+  else{fBusy(true);$("#fRec").click()}});
+for(const id of ["#fFile","#fFileA"])$(id).addEventListener("change",e=>{if(e.target.files&&e.target.files[0]){fPop.hidden=false;fBusy(true)}},true);
+$("#fAgain").addEventListener("click",()=>fBusy(false));
 $("#fStop").addEventListener("click",()=>$("#fRec").click());
 const _recLabelP=finderRecLabel;finderRecLabel=function(){_recLabelP();const r=!!finderRec;$("#fStop").hidden=!r;$("#fAgain").hidden=r};
+/* closing while recording stops the recording */
+const _fPopClose=fPopClose;fPopClose=function(){if(finderRec)$("#fRec").click();_fPopClose()};
+/* opening the finder (shared clip, links) shows the pop-up; leaving for the player or Mushaf closes it */
+const _goP=go;go=function(n,...a){if(n==="finder"){fPopOpen();if(!$("#fResults").innerHTML)fBusy(true);return}if(!fPop.hidden)_fPopClose();return _goP(n,...a)};
 document.addEventListener("keydown",e=>{if(e.key==="Escape"&&!fPop.hidden)fPopClose()});
 Object.assign(I18N.en,{fpAgain:"Find another clip",fpStop:"Stop recording",fpSub:"Pick or record a clip to find its recording",fpGal:"Gallery",fpAud:"Audio",fpRec:"Record",fpVerse:"Also find the verses (77 MB once)"});
 Object.assign(I18N.ar,{fpAgain:"ابحث عن مقطع آخر",fpStop:"إيقاف التسجيل",fpSub:"اختر مقطعًا أو سجّله لمعرفة تسجيله",fpGal:"المعرض",fpAud:"صوت",fpRec:"تسجيل",fpVerse:"تعرّف على الآيات أيضًا (77 ميغابايت مرة واحدة)"});

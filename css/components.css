@@ -795,3 +795,10 @@ body:not(.light) .pp{background:linear-gradient(180deg,#eed59e,#d3b06e);color:#1
 .fo input{accent-color:var(--gold);margin:0}
 #finder .fhero{display:none}
 .fagain{margin:4px 0 12px}
+.fbox{max-height:86vh;overflow-y:auto}
+#fOut{display:none;text-align:start;margin-top:12px}
+.fbox.busy #fOut{display:block}
+.fbox.busy>p,.fbox.busy>.ft,.fbox.busy>.fo{display:none}
+#fOut .fstatus,#fOut .fres{margin-bottom:10px}
+#fOut .fagain{margin:0 0 10px}
+#fOut .fstatus:not([hidden])+.fagain #fAgain{display:none}
