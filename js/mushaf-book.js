@@ -6,9 +6,11 @@
 
 /* chosen by the shape of the screen only — never by device name or operating system */
 const BOOK_MQ=matchMedia("(orientation: landscape) and (min-width: 880px) and (min-height: 560px) and (min-aspect-ratio: 23/20)");
-const bookFits=()=>BOOK_MQ.matches;
+/* phones and portrait screens: the same book reader, one page at a time (swipe to turn) */
+const bkOne=()=>!BOOK_MQ.matches;
+const bookFits=()=>true;
 const bookActive=()=>bookFits()&&S.mMode!=="tr";
-const spreadOf=n=>{n=Math.min(604,Math.max(1,n|0||1));return n%2?n:n-1};   // right-hand (odd) page of the spread
+const spreadOf=n=>{n=Math.min(604,Math.max(1,n|0||1));return bkOne()||n%2?n:n-1};   // right-hand (odd) page of the spread
 let bkRight=0,bkShown=0,bkRef=0,bkSu=1,bkGen=0,bkLastView="",bkLang="";
 
 Object.assign(I18N.en,{bPages:"Pages {a}–{b}",bNext:"Next",bPrev:"Previous",bNextL:"Next pages",bPrevL:"Previous pages"});
@@ -21,7 +23,7 @@ Object.assign(I18N.tr,{bPages:"Sayfa {a}–{b}",bNext:"Sonraki",bPrev:"Önceki",
 function mView(){
   const tr=S.mMode==="tr",bk=bookFits()&&!tr;
   $("#mScroll").hidden=tr||bk;$("#mBook").hidden=!bk;$("#mTr").hidden=!tr;
-  document.body.classList.toggle("mbook-on",bookFits());
+  document.body.classList.toggle("mbook-on",!bkOne());document.body.classList.toggle("mbook-one",bkOne());
 }
 
 /* page data + fonts for one page */
@@ -55,21 +57,22 @@ async function bookFit(){
   const st=$("#bStage"),sp=$("#bSpread");if(!st||$("#mBook").hidden)return;
   const ref=await bookMeasureRef();if(!ref)return;
   const W=st.clientWidth,H=st.clientHeight;if(!W||!H)return;
-  const cs=getComputedStyle(sp);const spine=parseFloat(cs.getPropertyValue("--spine"))||28;
-  const padX=Math.max(14,Math.round(W*.018)),padY=10;              // page margins
+  const one=bkOne(),cs=getComputedStyle(sp);const spine=one?0:(parseFloat(cs.getPropertyValue("--spine"))||28);
+  const padX=one?12:Math.max(14,Math.round(W*.018)),padY=10;              // page margins
   const ph=$("#bRight .ph"),pf=$("#bRight .pf");
   const headFoot=(ph?ph.offsetHeight:22)+(pf?pf.offsetHeight+2:28)+4;  // page header + page number rows, as drawn
-  const fsW=((W-spine)/2-padX*2)*.985*20/ref;                      // text as wide as the page allows
+  const half=one?W:(W-spine)/2;
+  const fsW=(half-padX*2)*.985*20/ref;                      // text as wide as the page allows
   const fsH=(H-padY*2-headFoot)/(15*1.5);                          // 15 lines as tall as the screen allows
   const fs=Math.max(12,Math.min(fsW,fsH));
   const inner=ref*fs/20/.985;
   /* a few pages have slightly wider lines than the sample page: their text is set a touch smaller, the page stays the same size */
   sp.style.setProperty("--qfs","20px");
-  const own=Math.max(...[$("#bRight"),$("#bLeft")].filter(e=>!e.classList.contains("short")).map(widest),0);
+  const own=Math.max(...[$("#bRight"),$("#bLeft")].filter(e=>!e.classList.contains("short")&&!e.classList.contains("blank")).map(widest),0);
   const fsText=own?Math.min(fs,inner*.985*20/own):fs;
   sp.style.setProperty("--qfs",fsText.toFixed(2)+"px");
   /* the pages always fill the width between the side buttons; any extra width becomes page margin */
-  const bw=Math.max(inner+padX*2,Math.floor((W-spine)/2));
+  const bw=Math.max(inner+padX*2,Math.floor(half));
   sp.style.setProperty("--bw",Math.round(bw)+"px");
   sp.style.setProperty("--bpx",((bw-inner)/2).toFixed(1)+"px");
   /* when the width is what limits the text, the lines are spaced a little more so the pages still fill the height */
@@ -93,7 +96,8 @@ async function bookGo(n,key,dir){
   bkRight=r;mCur=r;S.mPage=r;save();
   mView();
   let dr,dl;
-  try{[dr,dl]=await Promise.all([bookLoad(r),bookLoad(r+1)])}
+  const one=bkOne();
+  try{[dr,dl]=await Promise.all([bookLoad(r),one?null:bookLoad(r+1)])}
   catch(e){if(gen!==bkGen)return;$("#bRight").innerHTML=`<div class="pl">${t("mOffline")}</div>`;$("#bLeft").innerHTML="";$("#bRight").dataset.p="";bkShown=0;bookLabels();return}
   if(gen!==bkGen)return;
   /* both pages change in the same frame, so they never show different spreads */
@@ -111,10 +115,10 @@ async function bookGo(n,key,dir){
   bookLabels();
   if(key){selectVerse(key)}
   /* the next and previous spreads load quietly in the background, so turning is instant */
-  [r+2,r+3,r-2,r-1].forEach(p=>{if(p>=1&&p<=604)bookLoad(p).catch(()=>{})});
+  (one?[r+1,r-1,r+2]:[r+2,r+3,r-2,r-1]).forEach(p=>{if(p>=1&&p<=604)bookLoad(p).catch(()=>{})});
 }
 function bookStep(d){
-  const r=(bkRight||spreadOf(S.mPage))+d*2;
+  const r=(bkRight||spreadOf(S.mPage))+d*(bkOne()?1:2);
   if(r<1||r>604){const s=$("#bSpread");s.classList.remove("bump");void s.offsetWidth;s.classList.add("bump");return}
   bookGo(r,null,d);
 }
@@ -125,11 +129,11 @@ function bookLabels(){
   $$("[data-mmode]").forEach(b=>{b.textContent=t(b.dataset.mmode==="read"?"mRead":"mTrans");b.classList.toggle("on",b.dataset.mmode==="read")});
   const r=bkRight||1,l=Math.min(604,r+1);
   $("#mTitle").textContent=(isAr()?"سورة ":"")+sName(bkSu);
-  $("#mSub").textContent=fmtN("juzN",{n:juzOf(r)})+" · "+fmtN("bPages",{a:r,b:l});
+  $("#mSub").textContent=fmtN("juzN",{n:juzOf(r)})+" · "+(bkOne()?fmtN("pageN",{n:r}):fmtN("bPages",{a:r,b:l}));
   $("#bPos").textContent=numFmt(r)+" – "+numFmt(l)+" / "+numFmt(604);
   $("#bNextTx").textContent=t("bNext");$("#bPrevTx").textContent=t("bPrev");
   $("#bNext").setAttribute("aria-label",t("bNextL"));$("#bPrev").setAttribute("aria-label",t("bPrevL"));
-  $("#bNext").disabled=r>=603;$("#bPrev").disabled=r<=1;
+  $("#bNext").disabled=r>=(bkOne()?604:603);$("#bPrev").disabled=r<=1;
 }
 
 /* ---- the existing reader functions learn about the book; on phones they behave exactly as before ---- */

@@ -146,3 +146,28 @@ body.light .tapd{box-shadow:inset 0 0 0 999px rgba(120,90,30,.13)!important}
   #mushaf .mbook{padding:calc(var(--bkgap) + var(--st)) calc(var(--bkgap) * 2 + 40px) calc(var(--bkgap) + var(--sb))}
 }
 @media (prefers-reduced-motion:reduce){.bspread.turn-next,.bspread.turn-prev,.bspread.bump{animation:none}}
+/* ===== phones and portrait screens: the book reader with one page at a time (swipe sideways to turn) ===== */
+body.mbook-one .mbook{flex:1;min-height:0;display:flex;flex-direction:column;padding:0 max(6px,env(safe-area-inset-right,0px)) calc(84px + var(--sb)) max(6px,env(safe-area-inset-left,0px))}
+body.mbook-one .bstage{flex:1;min-height:0;display:flex;align-items:flex-start;justify-content:center;overflow:hidden;touch-action:pan-y pinch-zoom;user-select:none;-webkit-user-select:none}
+body.mbook-one .bspread{position:relative;display:flex;color:var(--mp-ink)}
+body.mbook-one .bspine,body.mbook-one .bleft,body.mbook-one .bfoot{display:none}
+body.mbook-one .bpage{position:relative;width:var(--bw,360px);padding:6px var(--bpx,12px) 0;display:flex;flex-direction:column;box-sizing:border-box}
+body.mbook-one .bpage.bmeasure{position:absolute;visibility:hidden;pointer-events:none;left:0;top:0}
+body.mbook-one .bpage .ph{display:flex;justify-content:space-between;align-items:center;font-size:12px;color:var(--mp-acc);padding:0 4px 6px;font-family:'Amiri',var(--ar)}
+body.mbook-one .bpage .pf{text-align:center;font-size:12.5px;color:var(--muted);padding:6px 0 4px;font-variant-numeric:tabular-nums}
+body.mbook-one .blines{height:var(--blh,600px);display:flex;flex-direction:column;justify-content:space-between}
+body.mbook-one .bpage.short .blines{justify-content:center;gap:calc(var(--qfs,24px) * .35)}
+body.mbook-one .bpage .ql{font-size:var(--qfs,24px);height:var(--qlh,calc(var(--qfs,24px) * 1.75));line-height:1;flex:none}
+body.mbook-one .bpage.short .ql{justify-content:center;gap:.18em}
+body.mbook-one .bpage .ql.qh{font-size:calc(var(--qfs,24px) * 1.06);margin:0}
+body.mbook-one .bpage .ql.qh span{line-height:1.5}
+body.mbook-one .bpage .pl{display:grid;place-items:center;min-height:300px;color:var(--muted);font-size:14px}
+body.mbook-one .bpage .w{cursor:pointer}
+body.mbook-one .bspread.turn-next{animation:bkTurnNext1 .28s cubic-bezier(.2,.7,.2,1)}
+body.mbook-one .bspread.turn-prev{animation:bkTurnPrev1 .28s cubic-bezier(.2,.7,.2,1)}
+body.mbook-one .bspread.bump{animation:bkBump1 .3s ease}
+@keyframes bkTurnNext1{from{opacity:.2;transform:translateX(-40px)}to{opacity:1;transform:none}}
+@keyframes bkTurnPrev1{from{opacity:.2;transform:translateX(40px)}to{opacity:1;transform:none}}
+@keyframes bkBump1{30%{transform:translateX(6px)}60%{transform:translateX(-4px)}}
+@media (prefers-reduced-motion:reduce){body.mbook-one .bspread{animation:none!important}}
+body.mbook-one .bpage.bleft{display:none}
