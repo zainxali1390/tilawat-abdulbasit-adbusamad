@@ -7,6 +7,14 @@ function deepOf(hex){let[r,g,b]=[1,3,5].map(i=>parseInt(hex.slice(i,i+2),16)/255
   const s=d?Math.min(.5,d/(1-Math.abs(mx+mn-1))):0,l=.27,c=(1-Math.abs(2*l-1))*s,x=c*(1-Math.abs((h/60)%2-1)),m=l-c/2;
   const[a,b2,e]=h<60?[c,x,0]:h<120?[x,c,0]:h<180?[0,c,x]:h<240?[0,x,c]:h<300?[x,0,c]:[c,0,x];
   return "#"+[a,b2,e].map(v=>Math.round((v+m)*255).toString(16).padStart(2,"0")).join("")}
+/* a pale shade (82% light) of a colour's hue; greys stay grey */
+function paleOf(hex){
+  const [R,G,B]=[1,3,5].map(i=>parseInt(hex.slice(i,i+2),16)/255),mx=Math.max(R,G,B),mn=Math.min(R,G,B),d=mx-mn,L=(mx+mn)/2;
+  const sat=d?d/(1-Math.abs(2*L-1)):0;let h=0;
+  if(d){h=mx===R?((G-B)/d)%6:mx===G?(B-R)/d+2:(R-G)/d+4;h=Math.round(h*60+360)%360}
+  const S=sat<.12?Math.round(sat*100):62;
+  return {c:`hsl(${h} ${S}% 82%)`,c2:`hsl(${h} ${S}% 90%)`,l:`hsl(${h} ${S}% 82% / .24)`,l2:`hsl(${h} ${S}% 82% / .12)`};
+}
 function applyTheme(){
   const sysLight=window.matchMedia&&matchMedia("(prefers-color-scheme: light)").matches;
   const light=S.theme==="light"||(S.theme==="system"&&sysLight);
@@ -19,7 +27,11 @@ function applyTheme(){
   /* opening screen follows the theme too (light or dark); clear values older versions set on it */
   const sp=$("#splash").style;["--bg","--bg2","--card","--card2","--gold","--gold2","--text","--muted","--line","--line2"].forEach(k=>sp.removeProperty(k));
   /* light theme: a soft deep bronze for gold text and icons (readable on pale backgrounds), a brighter gold for gradients */
-  r.setProperty("--gold",light?deepOf(b[6]):"#d3b06e");r.setProperty("--gold-ic",light?deepOf(b[6]):"#d3b06e");r.setProperty("--gold2",light?"#cdb373":"#eed59e");
+  /* dark theme: the opposite of light — a pale shade of the chosen colour for text, icons and borders
+     (the main play button stays gold in both) */
+  const pale=paleOf(deepOf(b[6]));
+  r.setProperty("--gold",light?deepOf(b[6]):pale.c);r.setProperty("--gold-ic",light?deepOf(b[6]):pale.c);r.setProperty("--gold2",light?"#cdb373":pale.c2);
+  if(light){r.removeProperty("--line");r.removeProperty("--line2")}else{r.setProperty("--line",pale.l);r.setProperty("--line2",pale.l2)}
   $('meta[name="theme-color"]').content=b[o];
   $$("#themeChips .chip").forEach(c=>c.classList.toggle("on",c.dataset.theme===S.theme));
   renderSwatches();
