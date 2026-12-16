@@ -45,7 +45,9 @@ jobs:
         with: {name: 'part-${{ matrix.part }}', path: parts/, retention-days: 3}
   merge:
     needs: [list, part]
-    if: ${{ !cancelled() && needs.list.result == 'success' }}
+    # only when every part succeeded: on 16 Dec 2026 two parts failed at setup and the merge committed an index missing
+    # their 149 recordings (they could no longer be found by sound)
+    if: ${{ !cancelled() && needs.list.result == 'success' && needs.part.result == 'success' }}
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
