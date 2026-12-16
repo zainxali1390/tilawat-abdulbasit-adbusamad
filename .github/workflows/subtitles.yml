@@ -46,7 +46,7 @@ jobs:
     steps:
       - uses: actions/checkout@v4
         with: {sparse-checkout: "tools\njs\ndata\naudio"}
-      - run: sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg && pip install -q numpy onnxruntime==1.29.0
+      - run: (sudo rm -f /etc/apt/sources.list.d/microsoft-prod.list*; for i in 1 2 3; do sudo apt-get update -qq || true; sudo apt-get install -y -qq ffmpeg && break; sleep 15; done; command -v ffmpeg) && pip install -q numpy onnxruntime==1.29.0
       - name: model (pinned revision, checked)
         run: |
           mkdir -p model/onnx

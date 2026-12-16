@@ -36,7 +36,7 @@ jobs:
     steps:
       - uses: actions/checkout@v4
         with: {sparse-checkout: "tools\njs\naudio\nmf"}
-      - run: sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg
+      - run: (sudo rm -f /etc/apt/sources.list.d/microsoft-prod.list*; for i in 1 2 3; do sudo apt-get update -qq || true; sudo apt-get install -y -qq ffmpeg && break; sleep 15; done; command -v ffmpeg)
       - uses: actions/download-artifact@v4
         with: {name: irecs}
       - run: node tools/engine/build_index.mjs part recs.json parts --part ${{ matrix.part }} --of $PARTS
@@ -71,7 +71,7 @@ jobs:
         with: {ref: '${{ github.ref_name }}', fetch-depth: 1, sparse-checkout: "tools\njs\nmf\nmh\nvi"}
       - uses: actions/download-artifact@v4
         with: {name: testset, path: set, run-id: '${{ env.SET_RUN }}', github-token: '${{ github.token }}'}
-      - run: sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg
+      - run: (sudo rm -f /etc/apt/sources.list.d/microsoft-prod.list*; for i in 1 2 3; do sudo apt-get update -qq || true; sudo apt-get install -y -qq ffmpeg && break; sleep 15; done; command -v ffmpeg)
       - run: |
           (python3 -m http.server 8765 --bind 127.0.0.1 >/dev/null 2>&1 &) ; sleep 2
           D=tools/engine/eval/results/index-$(date -u +%Y%m%d-%H%M)-$(git rev-parse --short HEAD)
