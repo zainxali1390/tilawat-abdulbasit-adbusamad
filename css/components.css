@@ -758,3 +758,22 @@ html[dir=rtl] #svSeg .svar,html[lang=ar] #svSeg .svar,html[lang=ur] #svSeg .svar
 /* hold-down options: no text selection or phone menu on the rows */
 .row,.s,#npCard{-webkit-touch-callout:none;-webkit-user-select:none;user-select:none}
 .ropt-sub{margin:-6px 4px 12px;text-align:center;font-size:13px;color:var(--muted)}
+/* One look for every secondary button: soft gold tint, gold text, thin gold border.
+   Only the main play button (Now Playing card and player) stays solid gold. */
+:root{--act-bg:color-mix(in srgb,var(--gold) 13%,transparent);--act-bd:color-mix(in srgb,var(--gold) 32%,transparent)}
+label.search[hidden]{display:none!important}
+.pinbtn,body.light .pinbtn{background:var(--act-bg);color:var(--gold);border:1px solid var(--act-bd)}
+.mbar .mgo,body.light .mbar .mgo,#mushaf .mtrb{background:var(--act-bg)!important;color:var(--gold)!important;border:1px solid var(--act-bd)!important}
+.mseg{border:1px solid var(--line2);background:color-mix(in srgb,var(--bg) 45%,transparent);padding:4px;border-radius:14px;gap:6px;box-shadow:inset 0 1px 4px rgba(0,0,0,.25)}
+.mseg button{padding:9px 0;border-radius:10px;font-size:13.5px;font-weight:400}
+.mseg button.on{background:linear-gradient(180deg,color-mix(in srgb,var(--gold) 24%,transparent),color-mix(in srgb,var(--gold) 12%,transparent));color:var(--gold);font-weight:400;box-shadow:0 0 0 1px var(--line) inset}
+.playc,.s .playc{width:36px;height:36px}
+.plbtns{gap:10px}
+.plbtns .favbtn{background:var(--act-bg);border:1px solid var(--act-bd);border-radius:14px;padding:11px}
+.btn-gold,body.light .btn-gold,.facts .btn-gold{background:var(--act-bg);color:var(--gold);border:1px solid var(--act-bd)}
+.facts .btn-gold svg,.btn-gold svg{color:var(--gold)}
+.lx{display:flex;gap:10px;margin:2px 0 12px}
+.lxb{flex:1;display:flex;align-items:center;justify-content:center;gap:8px;height:44px;border-radius:14px;background:var(--act-bg);border:1px solid var(--act-bd);color:var(--gold);font-weight:600;font-size:14.5px}
+.lxb svg{width:16px;height:16px}
+.lxb[hidden]{display:none}
+#locList>.lx,#favList>.lx{margin-top:0}
