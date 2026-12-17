@@ -524,15 +524,15 @@ speaker in a room, recorded quietly with room noise, and played about 3 % fast o
 - Uploads unchanged: the 126-clip set again 93 % found, 0 wrong; not in the app 0 of 30 wrong.
 - Test: `tools/engine/eval/test_record.js WAV CODE`.
 
-### Stop searching (17 December 2026)
+### Deeper edit searches removed (17 December 2026)
 
-- A rule to stop the edit searches early was measured and not used: in the saved runs of the earlier test sets, 87 edited
-  clips (TikTok and social-media speeds, pitch up to 7 semitones, music) were found only by the later edit searches, and
-  neither the sound votes, the repetition of one recording across searches nor the melody told them apart from clips not
-  in the app.
-- Instead, once the common edit searches found nothing, the status says "No match yet. Still checking for edited
-  versions…" with a **Stop searching** button (`#fDeepStop`). A tap ends the search after the current step and shows
-  "No reliable match" with a note that a heavily edited clip may not have been found; the stopped answer is not
-  remembered. Without a tap nothing changes.
-- 126-clip phone set: no change (93 % found, 0 wrong; every clip found before the button would show). Test:
-  `tools/engine/eval/test_stop.js CLIP CODE`.
+- First a **Stop searching** button was added for the time after the common edit searches. At the user's request
+  ("it wastes time") that whole later phase was then removed: once the common edit searches (`probeAt`) found nothing,
+  the ladder ends (`TM.cut`) and the verses, melody, engine and voice checks give the answer as before. The button,
+  its strings and `test_stop.js` are gone.
+- Known cost: in the saved runs of the earlier test sets, 87 edited clips (TikTok and social-media speeds, pitch up to
+  7 semitones, music) were found only by those later searches; nothing (sound votes, repetition, melody) told them apart
+  from clips not in the app.
+- Measured: 126-clip phone set unchanged (93 % found, 0 wrong); not-in-app answer median 33 s → 24 s; slow-phone cold
+  "not found" 97 s → 29 s and 60 → 22 MB downloaded. Of the 87 late-found edited clips, 12 are still found (4 more as
+  "possible"), 0 wrong; the other 71 are now "no match".

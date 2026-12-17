@@ -81,7 +81,7 @@ Object.assign(I18N.fr,{fTitle:"Retrouver une récitation"});Object.assign(I18N.d
    Yanbou Majlis bot. Empty: every search runs on the phone. When the server can't be reached the phone searches. */
 const FINDER_SERVER="";
 /* the finder's own version: change it with every change to how clips are searched (remembered weak answers are dropped) */
-const FINDER_ALGO="v156";
+const FINDER_ALGO="v157";
 const FINDER={base:"fp/",man:null,manErr:null,shards:new Map(),busy:false,cache:null,exclude:null};
 const fx=(k,o)=>t(k).replace(/\{(\w)\}/g,(_,x)=>o[x]);
 const SEC_PER_FRAME=FPRINT.FP.hop/FPRINT.FP.sr;
@@ -840,7 +840,7 @@ async function finderRun(blob,part){
           if(r2.some(r=>r.level==="confirmed")){const pct=numFmt(Math.max(1,Math.round(Math.abs(x.k-1)*100)));
             return {res2,r2,m,f:fv,note:m==="r"?fx("fSpeedNote",{n:pct}):m==="t"?fx("fSpeedTempo",{n:pct}):fx("fPitchNote",{n:(fv[0]>0?"+":"−")+numFmt(Math.abs(Math.round(fv[0]*2)/2))})+(Math.abs(fv[1]-1)>=0.02?" "+fx("fSpeedTempo",{n:numFmt(Math.round(Math.abs(fv[1]-1)*100))}):"")}}}catch(e){}}}
       return null};
-    let early=null,probed=false,stopped=false;
+    let early=null,probed=false;
     /* the verses heard, then only the recordings that recite them (the user's design, Dec 2026): the speech model hears
        the ayat once, the engine checks every recording holding them by his melody (which survives pitch, speed and echo
        edits) and measures the edit there; one search at exactly that edit must then confirm it (fixSearch). Used first,
@@ -916,15 +916,15 @@ async function finderRun(blob,part){
       tries.splice(eAt+1,0,...lad);
       const checks=new Set([eAt,eAt+lad.length,eAt+lad.length+12]);let followed=false;const probeAt=eAt+lad.length+12;
       for(let i=0;i<tries.length;i++){
-        /* "Stop searching" (Dec 2026): after the common edits (probeAt) nothing found means the clip is either not in the
-           app or heavily edited, and the remaining edit searches take most of the time and data on a phone (a minute or
-           more, up to 60 MB). They keep running unless the person stops them; in a 126-clip phone test every clip was found
-           before this point, while 87 edited social-media clips of the earlier test sets were found only after it */
-        if(!part&&i>probeAt){if(FINDER.deepStop===FINDER.run){stopped=true;TM.stopped=i;break}$("#fDeepStop").hidden=false}
+        /* Dec 2026, at the user's request: the deeper edit searches after the common ones (probeAt) are not run. They took
+           most of the time and data of a search that finds nothing (a minute or more and up to 60 MB on a phone); in a
+           126-clip phone test every clip was found before this point. Heavily edited social-media clips that only these
+           searches found are now left to the verse and melody checks below (docs/RECOGNITION-LEARNING.md §17) */
+        if(!part&&i>probeAt){TM.cut=i;break}
         const [m,f,dn]=tries[i];
         /* the next search's index parts download meanwhile */
         if(tries[i+1]){const [m1,f1,d1]=tries[i+1];finderPrefetch(dec.x,m1,f1,budOf(d1),d1?[20,8]:null)}
-        const deep=!part&&i>probeAt,res2=await finderSearch(dec.x,(a,b)=>deep?finderStatus(t("fDeep"),t("fDeepSub"),(i+a/b)/tries.length):finderStatus(t("fSpeed"),"",(i+a/b)/tries.length),f,m,budOf(dn),dn?[20,8]:null),r2=finderSections(res2,true);TM.tries=i+1;
+        const res2=await finderSearch(dec.x,(a,b)=>finderStatus(t("fSpeed"),"",(i+a/b)/tries.length),f,m,budOf(dn),dn?[20,8]:null),r2=finderSections(res2,true);TM.tries=i+1;
         /* the neighbour search goes to the engine only when it confirmed: its own sound points are those of the first
            search (the same clip and landmarks), so it gives only its candidates (no point counts twice). Unconfirmed, its
            extra candidates only crowded the engine's shortlist (2 sped-up clips lost their "possible" card), so it then
@@ -958,11 +958,6 @@ async function finderRun(blob,part){
       }
     }
     mark("edits");
-    /* stopped by the person: what was found so far is shown at once (nothing, as a rule), without the speech model, the
-       engine or the follow-up searches, and is not remembered, so the same clip is searched in full next time */
-    if(stopped){$("#fDeepStop").hidden=true;list=finderGroup(list);notes.push(t("fStoppedNote"));FINDER.vmFound=[];
-      mark("total");finderStatus();finderRender(list,notes,null,man.recs.filter(r=>r[1]>0).length);return}
-    $("#fDeepStop").hidden=true;
     await finderRefine(res,list);mark("refine");
     list=finderGroup(list);
     if(edit)list.forEach(r=>{r.edit=edit.mode+":"+(Array.isArray(edit.f)?edit.f.join("/"):edit.f)});
@@ -1108,7 +1103,7 @@ async function finderRun(blob,part){
     finderStatus();
     const k=e&&e.code==="noindex"?"fNoIndex":(e&&e.code==="net"?"fNet":"fOffline");
     $("#fResults").innerHTML=`<div class="card fres fnone"><p>${t(k)}</p>${k!=="fNoIndex"?`<div class="facts"><button class="btn-gold" data-fretry>${ic("repeat")}${t("fRetry")}</button></div>`:""}</div>`;
-  }finally{if(!part){FINDER.busy=false;try{$("#fDeepStop").hidden=true}catch(e){}
+  }finally{if(!part){FINDER.busy=false;
     /* the screen may turn off again once the verses have been added (or a newer search has taken over) */
     const me=FINDER.run;Promise.resolve(FINDER.bg).catch(()=>{}).then(()=>{if(!FINDER.busy&&FINDER.run===me){finderHold("run",false);finderRelease()}})}}
 }
