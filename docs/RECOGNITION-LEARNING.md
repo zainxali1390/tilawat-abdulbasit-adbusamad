@@ -511,3 +511,15 @@ speaker in a room, recorded quietly with room noise, and played about 3 % fast o
   "High" (verify.js `highShortSpan`, `highShortShift`); it can still be "possible". The case: a 10 s speaker clip of the
   opening "aʿūdhu billāh" was given High for another recording's opening, 10 semitones apart. In every saved run, the
   High cards this rule touches were 4, all wrong.
+
+### Search while recording (17 December 2026)
+
+- From 8 s of recording, every 4 s up to 45 s, the recording so far is searched by sound (finder.js `finderLive`, one
+  search at a time). A confirmed match stops the recording; the full search of the whole clip then confirms it at once
+  from the index parts already read, and the card says it was found while recording. The status line shows
+  "Checking as you record".
+- Simulated microphone (Chrome fake audio capture), 10 recordings, clean and through a speaker with room noise: 20 of 20
+  stopped by themselves with the right confirmed card, results at 9–26 s. With the recording hidden (2 cases) it did not
+  stop early and gave no answer.
+- Uploads unchanged: the 126-clip set again 93 % found, 0 wrong; not in the app 0 of 30 wrong.
+- Test: `tools/engine/eval/test_record.js WAV CODE`.
