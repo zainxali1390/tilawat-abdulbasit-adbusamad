@@ -1,0 +1,62 @@
+# Index watchdog: makes sure every recording in the app is known to "Find a recitation" and the player.
+# tools/watch/index_check.py compares the app's recording list with the sound (fp/), melody (mf/, mh/), verse map (vm/)
+# and subtitles (at/) indexes. For any index that is missing a recording, its build is started again (with failed
+# recordings retried), unless that build is already queued or running. At most 3 watchdog restarts per build per day,
+# so a recording that cannot be downloaded does not cause endless rebuilds. See docs/RECOGNITION-LEARNING.md §16.
+name: Index watchdog
+on:
+  workflow_dispatch:
+  schedule:
+    - cron: '17 */3 * * *'
+  workflow_run:
+    workflows: ['Build recording index', 'Engine archive index', 'Build verse map', 'Ayah subtitles']
+    types: [completed]
+permissions:
+  contents: read
+  actions: write
+concurrency:
+  group: index-watch
+  cancel-in-progress: false
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with: {ref: claude/new-session-lhlpar, sparse-checkout: "tools\njs\ndata\nfp/manifest.json\nmf/manifest.json\nmh/manifest.json\nvm/manifest.json\nat/manifest.json", sparse-checkout-cone-mode: false}
+      - run: pip install -q numpy
+      - name: Compare the app's recordings with every index
+        run: python3 tools/watch/index_check.py --out check.json > /dev/null
+      - name: Restart builds that are missing recordings
+        env:
+          GH_TOKEN: ${{ github.token }}
+          REPO: ${{ github.repository }}
+          REF: claude/new-session-lhlpar
+        run: |
+          python3 - <<'PY'
+          import json, os, subprocess, datetime
+          R = json.load(open('check.json')); repo = os.environ['REPO']; ref = os.environ['REF']
+          inputs = {'verse-map.yml': {'retry_failed': 'true'}, 'subtitles.yml': {'retry_failed': 'true'}}
+          def api(*a):
+              r = subprocess.run(['gh', 'api', *a], capture_output=True, text=True)
+              if r.returncode: print(r.stderr.strip())
+              return json.loads(r.stdout) if r.stdout.strip().startswith(('{', '[')) else {}
+          since = (datetime.datetime.utcnow() - datetime.timedelta(hours=24)).strftime('%Y-%m-%dT%H:%M:%SZ')
+          out = ['## Index watchdog', f"{R['library']} recordings in the app", '']
+          for name, miss in R['missing'].items():
+              out.append(f"- **{name}**: " + ('complete' if not miss else f"missing {len(miss)}: " + ', '.join(miss[:10]) + (' …' if len(miss) > 10 else '')))
+          out.append('')
+          for wf, names in R['workflows'].items():
+              runs = api(f'repos/{repo}/actions/workflows/{wf}/runs?per_page=30&created=>={since}').get('workflow_runs', [])
+              busy = [r for r in runs if r['status'] in ('queued', 'in_progress', 'waiting', 'pending', 'requested')]
+              mine = [r for r in runs if r['event'] == 'workflow_dispatch' and r.get('triggering_actor', {}).get('login') == 'github-actions[bot]']
+              if busy: msg = f"already running (run {busy[0]['id']}), not restarted"
+              elif len(mine) >= 3: msg = 'restarted 3 times in the last 24 h already; needs a look by hand'
+              else:
+                  body = ['-f', f'ref={ref}'] + sum((['-f', f'inputs[{k}]={v}'] for k, v in inputs.get(wf, {}).items()), [])
+                  r = subprocess.run(['gh', 'api', '-X', 'POST', f'repos/{repo}/actions/workflows/{wf}/dispatches', *body], capture_output=True, text=True)
+                  msg = 'restarted' if r.returncode == 0 else 'could not restart: ' + r.stderr.strip()
+              out.append(f"- `{wf}` ({', '.join(names)}): {msg}")
+              print(wf, msg)
+          if not R['workflows']: out.append('Every index knows every recording; nothing to do.')
+          open(os.environ['GITHUB_STEP_SUMMARY'], 'a').write('\n'.join(out) + '\n')
+          PY

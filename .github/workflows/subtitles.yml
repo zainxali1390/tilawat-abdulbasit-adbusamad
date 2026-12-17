@@ -6,6 +6,7 @@ on:
   workflow_dispatch:
     inputs:
       all: {description: 'Rebuild every recording', type: boolean, default: false}
+      retry_failed: {description: 'Also retry recordings that failed before', type: boolean, default: false}
   push:
     paths: ['tools/subs/RUN', 'js/library-config.js', 'data/areas.js', 'data/khatma-tracks.json', 'audio/**']
 permissions:
@@ -30,6 +31,7 @@ jobs:
           pip install -q numpy
           ALL=""
           if [ "${{ inputs.all }}" = "true" ]; then ALL=--all; fi
+          if [ "${{ inputs.retry_failed }}" = "true" ]; then ALL="$ALL --retry-failed"; fi
           python3 tools/subs/build.py list --out todo.json $ALL
           echo "n=$(python3 -c 'import json;print(len(json.load(open("todo.json"))))')" >> "$GITHUB_OUTPUT"
       - uses: actions/upload-artifact@v4

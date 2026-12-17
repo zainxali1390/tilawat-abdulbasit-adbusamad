@@ -474,3 +474,18 @@ Measured with the old code (v163) on the same index (1,788 recordings), each cli
 
 - One search asks the site for up to about 6,000 small index parts. GitHub Pages answers some with 503 (busy), and on a phone so many failed that the search stopped with "Part of the index couldn't be downloaded". A busy answer now waits longer before its next try, and a search stops only when most parts fail (no connection), not 10 %.
 - The index build of 16 December lost 2 of its 24 parts at setup and committed an index without their 149 recordings. That index also gave wrong confirmed cards in tests (an Al-Isrāʾ clip confirmed as Adh-Dhāriyāt). The full index was restored, and the build now commits only when every part succeeded. A fresh full build has since been committed (1,788 recordings, none missing).
+
+## 16. Index watchdog: every new recording is learnt automatically
+
+Adding a recording (data/areas.js, data/khatma-tracks.json, audio/) starts four builds: sound (fp/), melody (mf/, mh/),
+verse map (vm/) and subtitles (at/). A build can fail (a busy download host, a broken runner), and the finder then does
+not know the new recording. `.github/workflows/index-watch.yml` closes that gap:
+
+- **When:** after each of the four builds finishes, every 3 hours, and by hand (Actions → Index watchdog).
+- **Check:** `tools/watch/index_check.py` lists the app's recordings and prints what each index is missing
+  (sound counts a recording only with a length above 0).
+- **Fix:** a build missing a recording is started again, with failed recordings retried (verse map and subtitles get
+  `retry_failed`), unless it is already queued or running.
+- **Limit:** at most 3 watchdog restarts per build in 24 hours; after that the run summary says it needs a look by hand.
+- The app reads every manifest with `cache: "no-cache"`, so once an index is committed and Pages has deployed, phones
+  find the new recording on the next search.
