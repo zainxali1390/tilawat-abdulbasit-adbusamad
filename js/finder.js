@@ -544,7 +544,9 @@ function finderNotFoundHTML(verses,searched){
      that were recognised agree with each other (one surah, verses in order) */
   const places=[];for(const v of verses){const p=v.place;if(p&&p.level==="confirmed"&&!places.some(q=>q.surah===p.surah&&Math.abs(q.ayah-p.ayah)<=2))places.push(p)}
   if(places.length>1&&new Set(places.map(p=>p.surah)).size>1&&!places.every((p,i)=>!i||p.surah>=places[i-1].surah))places.length=0;
-  let h=`<div class="card fres fnone"><b>${t("fNotFound")}</b><p>${t("fNotFoundTx")}</p></div>`;
+  /* Dec 2026: says plainly that the recording may not be in the app yet (the most common reason when the verses are
+     clear), and the other reasons (a noisy or heavily edited clip) */
+  let h=`<div class="card fres fnone"><b>${t("fNotIn")}</b><p>${fx("fNotInTx",{n:numFmt(searched||0)})}</p></div>`;
   if(!places.length)return h;
   h+=`<div class="card fres verses">${places.map(p=>finderVerseHTML(p)).join("")}
     <div class="facts"><button data-fact="mushaf" data-su="${places[0].surah}" data-ay="${places[0].ayah}">${ic("mushaf")}${t("fVerses")}</button></div></div>`;
@@ -592,7 +594,7 @@ function finderRender(list,notes,verses,searched){
   const box=$("#fResults");
   const nt=(notes||[]).filter(Boolean).map(n=>`<p class="fnote">${n}</p>`).join("");
   if(!list.length){
-    box.innerHTML=nt+(verses&&verses.some(v=>v.place)?finderNotFoundHTML(verses,searched):`<div class="card fres fnone"><b>${t("fNone")}</b><p>${t("fNoneTx")}</p></div>`);
+    box.innerHTML=nt+(verses&&verses.some(v=>v.place)?finderNotFoundHTML(verses,searched):`<div class="card fres fnone"><b>${t("fNone")}</b><p>${searched?fx("fNoneIn",{n:numFmt(searched)}):t("fNoneTx")}</p></div>`);
     return;
   }
   box.innerHTML=nt+list.map((r,i)=>finderCardHTML(r,i,list.length)).join("");
