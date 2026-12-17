@@ -58,4 +58,6 @@ A.melodyAround=async function(code,t0,t1){
 A.viManifest=()=>getJSON("vi/manifest.json").catch(()=>null);
 A.verses=async su=>{const m=await A.viManifest();return getJSON("vi/"+String(su).padStart(3,"0")+".json"+(m&&m.build?"?b="+m.build:"")).catch(()=>null)};
 A.clear=()=>{cache.clear();shardCache.clear();win.clear()};
+/* the melody parts and windows of the last search (the manifests and verse indexes stay): js/finder.js finderRelease */
+A.release=()=>{shardCache.clear();win.clear()};
 })(typeof window!=="undefined"?window:globalThis);

@@ -81,7 +81,7 @@ Object.assign(I18N.fr,{fTitle:"Retrouver une récitation"});Object.assign(I18N.d
    Yanbou Majlis bot. Empty: every search runs on the phone. When the server can't be reached the phone searches. */
 const FINDER_SERVER="";
 /* the finder's own version: change it with every change to how clips are searched (remembered weak answers are dropped) */
-const FINDER_ALGO="v155";
+const FINDER_ALGO="v156";
 const FINDER={base:"fp/",man:null,manErr:null,shards:new Map(),busy:false,cache:null,exclude:null};
 const fx=(k,o)=>t(k).replace(/\{(\w)\}/g,(_,x)=>o[x]);
 const SEC_PER_FRAME=FPRINT.FP.hop/FPRINT.FP.sr;
@@ -1100,8 +1100,16 @@ async function finderRun(blob,part){
     $("#fResults").innerHTML=`<div class="card fres fnone"><p>${t(k)}</p>${k!=="fNoIndex"?`<div class="facts"><button class="btn-gold" data-fretry>${ic("repeat")}${t("fRetry")}</button></div>`:""}</div>`;
   }finally{if(!part){FINDER.busy=false;
     /* the screen may turn off again once the verses have been added (or a newer search has taken over) */
-    const me=FINDER.run;Promise.resolve(FINDER.bg).catch(()=>{}).then(()=>{if(!FINDER.busy&&FINDER.run===me)finderHold("run",false)})}}
+    const me=FINDER.run;Promise.resolve(FINDER.bg).catch(()=>{}).then(()=>{if(!FINDER.busy&&FINDER.run===me){finderHold("run",false);finderRelease()}})}}
 }
+/* memory (Dec 2026, phone test): every index part a search reads stayed in memory for the rest of the visit, up to about
+   125 MB after one search that found nothing, which an older phone may not have. Once a search and its background work
+   are done, all but the last 3,000 parts read (about 15 MB, which the next search often needs again) are let go; they
+   stay saved on the phone (FINDER.cache), so a later search reads them from there instead of downloading them again.
+   Nothing saved is deleted. */
+const FINDER_KEEP=3000;
+function finderRelease(){try{const m=FINDER.shards;for(const k of m.keys()){if(m.size<=FINDER_KEEP)break;m.delete(k)}
+  FINDER_PLANS.clear();if(window.ARCHIVE&&ARCHIVE.release)ARCHIVE.release()}catch(e){}}
 for(const id of ["#fFile","#fFileA"])$(id).addEventListener("change",e=>{const f=e.target.files&&e.target.files[0];e.target.value="";if(f)finderRun(f)});
 $("#fResults").addEventListener("click",e=>{if(e.target.closest("[data-fretry]")&&FINDER.last)finderRun(FINDER.last)});
 /* a video or audio shared to the app from the gallery or another app (Android: Share → Abdul Basit).

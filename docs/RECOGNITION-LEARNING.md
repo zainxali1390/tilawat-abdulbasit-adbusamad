@@ -489,3 +489,25 @@ not know the new recording. `.github/workflows/index-watch.yml` closes that gap:
 - **Limit:** at most 3 watchdog restarts per build in 24 hours; after that the run summary says it needs a look by hand.
 - The app reads every manifest with `cache: "no-cache"`, so once an index is committed and Pages has deployed, phones
   find the new recording on the next search.
+
+## 17. Phone test set, memory and short "High" matches (17 December 2026)
+
+Test set: 10 recordings of the app, 3 clips each (10, 20, 45 s; start, middle, end), each also played through a phone
+speaker in a room, recorded quietly with room noise, and played about 3 % fast or slow; 6 clips crossing two recordings
+(126 searches); the 30 plain clips again with their recording hidden ("not in the app yet").
+
+| | Before | After |
+|---|---|---|
+| Found (all 126) | 93 % | 93 % |
+| Wrong "High"/"Confirmed" | 1 | 0 |
+| Not in the app: wrong answer | 0 of 30 | 0 of 30 |
+| Median time (found / not in app) | 3.1 s / 28 s | 2.6 s / 30 s |
+| Memory kept after a search | 95–105 MB | 38–43 MB |
+
+- **Memory:** index parts read by a search stayed in memory for the whole visit. Now, once a search and its background
+  work are done, all but the last 3,000 parts (about 15 MB) are let go (finder.js `finderRelease`, archive.js
+  `ARCHIVE.release`). The parts saved on the phone are kept, so nothing is downloaded again.
+- **Short "High" matches:** a match under 12 s that only fits with a pitch change of more than 4 semitones is no longer
+  "High" (verify.js `highShortSpan`, `highShortShift`); it can still be "possible". The case: a 10 s speaker clip of the
+  opening "aʿūdhu billāh" was given High for another recording's opening, 10 semitones apart. In every saved run, the
+  High cards this rule touches were 4, all wrong.

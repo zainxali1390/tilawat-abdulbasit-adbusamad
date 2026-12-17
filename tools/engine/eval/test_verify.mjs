@@ -11,6 +11,13 @@ d = V.decide([C('A', 5, 0.9, true)], []);
 ok(d.level === 'high', 'high: agreement with 4-5 points');
 d = V.decide([C('A', 3, 0.9, true, 'agree')], []);
 ok(d.level === 'high', 'high: agreement with 3 points and the verses agree');
+{const st = (shift, clipB) => ({...C('A', 4, 0.85, true, 'none', {start: 72, end: 82, clipA: 0, clipB}), mel: {score: 0.85, k: 1, at: 72, shift}});
+d = V.decide([st(10.25, 9.85)], []);
+ok(d.level === 'possible', 'no high for a 10 s match that needs a 10-semitone pitch change (the common opening, phone test): possible');
+d = V.decide([st(-3, 9.85)], []);
+ok(d.level === 'high', 'a 10 s match with a 3-semitone change stays high');
+d = V.decide([st(-7, 20)], []);
+ok(d.level === 'high', 'a 20 s match with a 7-semitone change (a real pitch edit) stays high');}
 d = V.decide([C('A', 5, 0.75, true)], [{code: 'A', level: 'possible', start: 50}]);
 ok(d.level === 'possible', 'high needs melody >= 0.8: agreement with 5 points but melody 0.75 stays possible (Step 15)');
 d = V.decide([C('A', 3, 0.7, true)], []);
