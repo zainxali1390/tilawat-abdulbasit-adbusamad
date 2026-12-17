@@ -30,7 +30,7 @@ Object.assign(I18N.en,{fTitle:"Find a recitation",fIntro:"Choose or record a cli
   
   
   
-  fEngFaster:"Your clip plays about {n}% faster than the original.",fEngSlower:"Your clip plays about {n}% slower than the original.",fEngPitch:"Your clip's pitch differs from the original by about {n} semitones.",fEchoNote:"Found after removing echo from the clip."});
+  fEngFaster:"Your clip plays about {n}% faster than the original.",fEngSlower:"Your clip plays about {n}% slower than the original.",fEngPitch:"Your clip's pitch differs from the original by about {n} semitones.",fEchoNote:"Found after removing echo from the clip.",fLiveCheck:"Checking as you record",fLiveFound:"Found while you were recording, so the recording stopped by itself."});
 Object.assign(I18N.ar,{fTitle:"ابحث عن تلاوة بمقطع",fIntro:"اختر أو سجّل مقطعًا للشيخ عبد الباسط لتعرف التسجيل الذي جاء منه، وموضعه، والآيات المتلوّة.",
   fChoose:"اختر من معرض الصور",fChooseA:"ملف صوتي",fRecord:"تسجيل",fStop:"إيقاف التسجيل",fTip:"الأفضل من ١٠ إلى ٣٠ ثانية من تلاوة واضحة. يبقى مقطعك على هاتفك.",
   fReading:"جارٍ قراءة الصوت…",fServer:"جارٍ البحث على الخادم…",fListening:"جارٍ الاستماع…",fSearching:"جارٍ البحث في المكتبة…",fSpeed:"لا يزال البحث جاريًا…",
@@ -46,7 +46,7 @@ Object.assign(I18N.ar,{fTitle:"ابحث عن تلاوة بمقطع",fIntro:"اخ
   
   
   
-  fEngFaster:"مقطعك أسرع من الأصل بنحو {n}٪.",fEngSlower:"مقطعك أبطأ من الأصل بنحو {n}٪.",fEngPitch:"طبقة صوت مقطعك تختلف عن الأصل بنحو {n} نصف درجة.",fEchoNote:"وُجد بعد إزالة الصدى من المقطع."});
+  fEngFaster:"مقطعك أسرع من الأصل بنحو {n}٪.",fEngSlower:"مقطعك أبطأ من الأصل بنحو {n}٪.",fEngPitch:"طبقة صوت مقطعك تختلف عن الأصل بنحو {n} نصف درجة.",fEchoNote:"وُجد بعد إزالة الصدى من المقطع.",fLiveCheck:"يجري البحث أثناء التسجيل",fLiveFound:"وُجد أثناء التسجيل، فتوقف التسجيل تلقائيًا."});
 Object.assign(I18N.en,{
   fVerseOpt:"Also recognise the verses (77 MB, downloaded once)",fModel:"Preparing verse recognition…",
   fVersesStep:"Recognising the verses…",fVerseErr:"The verses couldn't be recognised this time.",
@@ -820,7 +820,7 @@ async function finderRun(blob,part){
        search waits for its index parts; the guide's melody step itself waits, since running it alongside slowed the
        first search of clean clips by about 1 s on a slow phone (Dec 2026, §5) */
     FINDER.pre=null;const ingP=window.ENGINE&&ENGINE.ingest?ENGINE.ingest(blob,{maxSecs:90}).catch(()=>null):null;
-    let res=await finderSearch(dec.x,prog,1,"r"),list=finderSections(res);const notes=[dec.cut?t("fLong"):""];let edit=null,quick=false;
+    let res=await finderSearch(dec.x,prog,1,"r"),list=finderSections(res);const notes=[dec.cut?t("fLong"):""];if(!part&&FINDER.liveStop===blob)notes.push(t("fLiveFound"));let edit=null,quick=false;
     /* one search at exactly the pitch and speed change the engine measured, at a place where the recording recites the
        ayat the speech model heard (vexact), melody 0.55+ over 8 s+: pitch rising with the speed ("r"), kept ("t") or not
        matching it ("pt"). Only that search's own confirmation counts. Used early in the edit searches and after the engine */
@@ -1136,15 +1136,28 @@ async function finderWakeSet(){
 function finderHold(k,on){if(on)finderWake.why.add(k);else finderWake.why.delete(k);finderWakeSet()}
 document.addEventListener("visibilitychange",()=>{if(!document.hidden)finderWakeSet()});
 let finderRec=null;
+/* search while recording (Dec 2026): from 8 s, every 4 s, up to 45 s of recording */
+const FINDER_LIVE={from:8,every:4,until:45};
+async function finderLive(blob){
+  try{if(FINDER.busy)return false;await finderManifest();const dec=await finderDecode(blob);if(dec.x.length<6*FPRINT.FP.sr)return false;
+    const res=await finderSearch(dec.x,null,1,"r");return finderSections(res).some(r=>r.level==="confirmed")}catch(e){return false}}
 function finderRecLabel(){$("#fRecTx").textContent=t(finderRec?"fStop":"fRecord");$("#fRec").classList.toggle("on",!!finderRec)}
 $("#fRec").addEventListener("click",async()=>{
   if(finderRec){finderRec.stop();return}
   if(!navigator.mediaDevices||!window.MediaRecorder){toast(t("fMicNo"));return}
   let stream;try{stream=await navigator.mediaDevices.getUserMedia({audio:{echoCancellation:false,noiseSuppression:false,autoGainControl:false}})}catch(e){toast(t("fMicNo"));return}
   const chunks=[];const mr=new MediaRecorder(stream);finderRec=mr;finderRecLabel();finderHold("rec",true);
-  const t0=Date.now();const tick=setInterval(()=>finderStatus(t("fListening"),fmtT((Date.now()-t0)/1000)),500);
-  mr.ondataavailable=e=>{if(e.data&&e.data.size)chunks.push(e.data)};
-  mr.onstop=()=>{clearInterval(tick);finderHold("rec",false);stream.getTracks().forEach(x=>x.stop());finderRec=null;finderRecLabel();finderRun(new Blob(chunks,{type:mr.mimeType||"audio/webm"}))};
+  const t0=Date.now();let live=false,found=false;
+  const tick=setInterval(()=>{const s=(Date.now()-t0)/1000;finderStatus(t("fListening"),fmtT(s)+(s>=FINDER_LIVE.from?" · "+t("fLiveCheck"):""))},500);
+  mr.ondataavailable=e=>{if(e.data&&e.data.size)chunks.push(e.data);
+    /* search while recording: once 8 s are in, the recording so far is searched by sound every few seconds (one search at
+       a time); a confirmed match stops the recording, and the full search of the whole clip then finds it again at once
+       from the index parts already read */
+    const s=(Date.now()-t0)/1000;
+    if(!live&&!found&&finderRec===mr&&s>=FINDER_LIVE.from&&s<=FINDER_LIVE.until&&(!mr._next||s>=mr._next)){live=true;mr._next=s+FINDER_LIVE.every;
+      finderLive(new Blob(chunks,{type:mr.mimeType||"audio/webm"})).then(ok=>{live=false;if(ok&&finderRec===mr){found=true;mr.stop()}})}};
+  mr.onstop=()=>{clearInterval(tick);finderHold("rec",false);stream.getTracks().forEach(x=>x.stop());finderRec=null;finderRecLabel();
+    const b=new Blob(chunks,{type:mr.mimeType||"audio/webm"});if(found)FINDER.liveStop=b;finderRun(b)};
   mr.start(1000);setTimeout(()=>{if(finderRec===mr)mr.stop()},60000);
 });
 /* the finder screen is opened */
