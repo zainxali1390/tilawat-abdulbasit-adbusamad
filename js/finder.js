@@ -81,7 +81,8 @@ Object.assign(I18N.fr,{fTitle:"Retrouver une récitation"});Object.assign(I18N.d
    Yanbou Majlis bot. Empty: every search runs on the phone. When the server can't be reached the phone searches. */
 const FINDER_SERVER="";
 /* the finder's own version: change it with every change to how clips are searched (remembered weak answers are dropped) */
-const FINDER_ALGO="v157";
+const FINDER_ALGO="v158";
+const FINDER_EDIT_SECS=25;
 const FINDER={base:"fp/",man:null,manErr:null,shards:new Map(),busy:false,cache:null,exclude:null};
 const fx=(k,o)=>t(k).replace(/\{(\w)\}/g,(_,x)=>o[x]);
 const SEC_PER_FRAME=FPRINT.FP.hop/FPRINT.FP.sr;
@@ -889,6 +890,16 @@ async function finderRun(blob,part){
         /* larger edits, last: a voice raised or lowered 5-8 semitones, and "chipmunk" videos sped up 1.33-1.5 times
            (pitch and speed together) */
         tries.push(["p",5],["p",6],["p",-5],["p",-6],["p",7],["p",8],["p",-7],["p",-8],["r",1/1.33],["r",1/1.5])}
+      /* the edits that found the most heavily edited social-media clips run first after the 12 common ones (Dec 2026). In
+         the saved runs of the earlier edited sets, 76 of 87 clips found only by the later searches were found by one of the
+         first 8 (sped up 15 % or 25 %, slowed to 92 %, +3 semitones and 20 % faster, +2 and 10 % faster, +4 or +7
+         semitones, 15 % faster with the pitch kept); on a fresh set of 60 edited clips the next 4 (25 % faster with the
+         pitch kept, slowed to 90 %, -3 or +5 semitones) found the rest. Like the TikTok steps, their candidates go to the
+         engine only when the step itself confirmed: unconfirmed, they gave the engine 2 wrong confirmed cards on 30 clips
+         whose recording was hidden */
+      const PRIO=[["r",1/1.15],["r",1/0.92],["pt",[3,1.2]],["pt",[2,1.1]],["r",1/1.25],["p",4],["t",1.25],["r",1/0.9],["p",-3],["p",7],["t",1.15],["p",5]],
+        same=(x,y)=>x[0]===y[0]&&JSON.stringify(x[1])===JSON.stringify(y[1]);
+      if(dur<=90){const pr=[];for(const q of PRIO){const j=tries.findIndex((x,k)=>k>=12&&same(x,q));if(j>=0){const x=tries.splice(j,1)[0];x.own=1;pr.push(x)}}tries.splice(12,0,...pr)}
       /* a melody-guided search first: the clip's melody (key- and tempo-free) finds the recording and measures how far
          the pitch and speed were changed, even beyond the fixed steps below (a voice raised 5-8 semitones, a "chipmunk"
          video); one search at exactly that change can then confirm it */
@@ -914,17 +925,17 @@ async function finderRun(blob,part){
       const eAt=tries.findIndex(x=>x[0]==="e"),lad=[];
       if(echo>=0.06)for(const s of [1,-1,2,-2,3,-3,4,-4,5,-5,6,-6,7,-7,8,-8])if(!(g&&Math.abs(g.semis-s)<0.3&&Math.abs(g.k-1)<0.02))lad.push(["e",[s,1]]);
       tries.splice(eAt+1,0,...lad);
-      const checks=new Set([eAt,eAt+lad.length,eAt+lad.length+12]);let followed=false;const probeAt=eAt+lad.length+12;
+      const checks=new Set([eAt,eAt+lad.length,eAt+lad.length+12]);let followed=false;const probeAt=eAt+lad.length+12;let tB=0;
       for(let i=0;i<tries.length;i++){
-        /* Dec 2026, at the user's request: the deeper edit searches after the common ones (probeAt) are not run. They took
-           most of the time and data of a search that finds nothing (a minute or more and up to 60 MB on a phone); in a
-           126-clip phone test every clip was found before this point. Heavily edited social-media clips that only these
-           searches found are now left to the verse and melody checks below (docs/RECOGNITION-LEARNING.md §17) */
-        if(!part&&i>probeAt){TM.cut=i;break}
+        /* a time limit for the searches after the 12 common ones (Dec 2026, at the user's request): first all of them ran
+           (a minute or more and up to 60 MB on a phone for a clip that is not in the app), then none (71 of 87 heavily
+           edited test clips lost). Now they run, most useful first, for at most FINDER_EDIT_SECS seconds after the verse
+           check below; a laptop gets through nearly all of them, a slow phone through the first ones */
+        if(!part&&i>probeAt){if(!tB)tB=performance.now();else if(performance.now()-tB>FINDER_EDIT_SECS*1000){TM.cut=i;break}}
         const [m,f,dn]=tries[i];
         /* the next search's index parts download meanwhile */
         if(tries[i+1]){const [m1,f1,d1]=tries[i+1];finderPrefetch(dec.x,m1,f1,budOf(d1),d1?[20,8]:null)}
-        const res2=await finderSearch(dec.x,(a,b)=>finderStatus(t("fSpeed"),"",(i+a/b)/tries.length),f,m,budOf(dn),dn?[20,8]:null),r2=finderSections(res2,true);TM.tries=i+1;
+        const res2=await finderSearch(dec.x,(a,b)=>finderStatus(t("fSpeed"),"",Math.min(1,Math.max((i+a/b)/tries.length,tB?(probeAt+1)/tries.length+(1-(probeAt+1)/tries.length)*(performance.now()-tB)/(FINDER_EDIT_SECS*1000):0))),f,m,budOf(dn),dn?[20,8]:null),r2=finderSections(res2,true);TM.tries=i+1;
         /* the neighbour search goes to the engine only when it confirmed: its own sound points are those of the first
            search (the same clip and landmarks), so it gives only its candidates (no point counts twice). Unconfirmed, its
            extra candidates only crowded the engine's shortlist (2 sped-up clips lost their "possible" card), so it then

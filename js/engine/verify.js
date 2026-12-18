@@ -7,7 +7,7 @@
    hidden): "confirmed" gave no false match in the hidden runs; "high" stays at or above 98 % precision. Pure function. */
 (function(G){
 const V=G.VERIFY||(G.VERIFY={});
-V.RULES={confirmInl:6,highInl:4,highMel:0.8,possibleMel:0.8,possibleSpan:10,copyInl:6,verseMel:0.78,verseSpan:10,verseMargin:0.15,verseMarginAny:0.08,verseMelLow:0.6,verseMarginLow:0.2,possibleShift:5,bareMel:0.3,bareInl:12,echoMin:0.06,echoSpan:8,echoInl:10,oddShift:3,oddK:0.04,oddFit:1.5,highShortSpan:12,highShortShift:4};
+V.RULES={confirmInl:6,highInl:4,highMel:0.8,possibleMel:0.8,possibleSpan:10,copyInl:6,verseMel:0.78,verseSpan:10,verseMargin:0.15,verseMarginAny:0.08,verseMelLow:0.6,verseMarginLow:0.2,possibleShift:5,bareMel:0.3,bareInl:12,echoMin:0.06,echoSpan:8,echoInl:10,oddShift:3,oddK:0.04,oddFit:1.5,highShortSpan:12,highShortShift:4,bigK:0.15,bigShift:3,bigMel:0.5,bigInl:14};
 const spanOf=x=>x.ts&&x.ts.clipB!=null&&x.ts.clipA!=null?x.ts.clipB-x.ts.clipA:Infinity;
 /* an edit people don't make: the melody alignment puts the clip at a changed speed AND a changed pitch that don't belong
    together (a clip sped up like a tape changes its pitch by 12·log2(k) semitones, x.mel.shift being the opposite sign;
@@ -15,6 +15,12 @@ const spanOf=x=>x.ts&&x.ts.clipB!=null&&x.ts.clipA!=null?x.ts.clipB-x.ts.clipA:I
    reverb, k 0.79 with pitch -12.25 over 7 s) and the only wrong "possible" one (a nasheed bed, k 0.88 with pitch +8.25)
    were such lines; of the 307 cards in the saved runs no right one decided by the engine's own evidence was */
 const oddEdit=(x,R)=>{const k=x.mel&&x.mel.k,s=(x.mel&&x.mel.shift)||0;return !!k&&Math.abs(s)>R.oddShift&&Math.abs(k-1)>R.oddK&&Math.abs(s+12*Math.log2(k))>R.oddFit};
+/* a big change of both speed and pitch with weak evidence (Dec 2026): with the deeper edit searches cut, a +5-semitone
+   clip whose recording was hidden got a confirmed card for another recording at x1.31 and -5.75 semitones, 10 points and
+   melody 0.31. In every saved run the right cards decided by the engine with such a change (over 15 % and 3 semitones)
+   had 16+ points and melody 0.61+, so such a line needs 14 points or melody 0.5 to confirm on its own */
+const bigWeak=(x,R)=>{const k=x.mel&&x.mel.k,s=(x.mel&&x.mel.shift)||0;return !!k&&Math.abs(k-1)>R.bigK&&Math.abs(s)>R.bigShift&&(x.mel.score||0)<R.bigMel&&x.lm.inl<R.bigInl};
+V.bigWeak=bigWeak;
 /* a line with an odd edit ranks after every agreeing line without one */
 const strength=x=>[x.agree&&!oddEdit(x,V.RULES)?1:0,x.lm.inl,x.mel.score];
 const cmp=(a,b)=>{const A=strength(a),B=strength(b);for(let i=0;i<3;i++)if(A[i]!==B[i])return B[i]-A[i];return 0};
@@ -41,7 +47,7 @@ V.decide=function(list,finder,opt){
   const copySet=new Set(copies.map(c=>c.code));
   const rival=L.find(x=>x!==top&&!copySet.has(x.code))||null;
   /* reasons as codes with values (shown in the user's language by V.describe) */
-  const odd=oddEdit(top,R),reasons=[],strong=top.agree&&top.lm.inl>=R.confirmInl&&!odd,contra=top.verse==="contradict";
+  const odd=oddEdit(top,R),reasons=[],strong=top.agree&&top.lm.inl>=R.confirmInl&&!odd&&!bigWeak(top,R),contra=top.verse==="contradict";
   const fl=fin.get(top.code);
   if(top.agree)reasons.push({k:"agree",inl:top.lm.inl,span:top.lm.span,mel:Math.round(top.mel.score*100)});
   else{if(top.lm.inl>=3)reasons.push({k:"points",inl:top.lm.inl});if(top.mel.score>0)reasons.push({k:"melody",mel:Math.round(top.mel.score*100)})}

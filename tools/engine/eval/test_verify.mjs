@@ -118,4 +118,14 @@ d = V.decide([W('A', 6, 0.775, true, 0.788, -12.25, 7), W('B', 7, 0.85, true, 1.
 ok(d.level === 'confirmed' && d.top.code === 'B', 'an agreeing line without an odd edit ranks first');
 d = V.decide([W('A', 6, 0.775, true, 0.788, -12.25, 7)], [{code: 'A', level: 'confirmed', start: 677}]);
 ok(d.level === 'confirmed', 'odd edit: the sound search\'s own confirmation is kept');}
+/* a big change of both speed and pitch needs 14 points or melody 0.5 (Dec 2026, fresh edited set) */
+{const W = (code, inl, mel, agree, k, shift, span) => Object.assign(C(code, inl, mel, agree), {mel: {score: mel, k, shift}, ts: {start: 752, end: 752 + span, clipA: 0, clipB: span}});
+d = V.decide([W('A', 10, 0.308, true, 1.31, -5.75, 16)], []);
+ok(d.level !== 'confirmed', 'big edit with weak evidence (x1.31, -5.75, 10 points, melody 0.31): not confirmed');
+d = V.decide([W('A', 16, 0.643, true, 1.251, -3.86, 24)], []);
+ok(d.level === 'confirmed', 'TikTok x1.25 with 16 points and melody 0.64: still confirms');
+d = V.decide([W('A', 14, 0.3, true, 1.31, -5.75, 24)], []);
+ok(d.level === 'confirmed', 'big edit with 14 points: still confirms');
+d = V.decide([W('A', 10, 0.308, true, 1.31, -5.75, 16)], [{code: 'A', level: 'confirmed', start: 752}]);
+ok(d.level === 'confirmed', 'big edit: the sound search\'s own confirmation is kept');}
 console.log(fails ? fails + ' FAILED' : 'all passed'); process.exit(fails ? 1 : 0);

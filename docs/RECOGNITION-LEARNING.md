@@ -536,3 +536,29 @@ speaker in a room, recorded quietly with room noise, and played about 3 % fast o
 - Measured: 126-clip phone set unchanged (93 % found, 0 wrong); not-in-app answer median 33 s → 24 s; slow-phone cold
   "not found" 97 s → 29 s and 60 → 22 MB downloaded. Of the 87 late-found edited clips, 12 are still found (4 more as
   "possible"), 0 wrong; the other 71 are now "no match".
+
+### Time limit for the deeper edit searches (18 December 2026)
+
+- The user then asked for the lost edited clips back ("the MAIN issue"). The fixed cut was replaced by a time limit:
+  after the 12 common edit searches and the verse check, the remaining searches run, most useful first, for at most
+  `FINDER_EDIT_SECS` (25) seconds. A laptop gets through nearly all of them, a slow phone through the first ones.
+- New order (`PRIO` in js/finder.js): sped up 15 % or 25 %, slowed to 92 %, +3 semitones and 20 % faster, +2 and 10 %
+  faster, +4 semitones, 25 % faster with the pitch kept, slowed to 90 %, -3, +7 semitones, 15 % faster with the pitch
+  kept, +5. Chosen from which search found each clip in the saved runs (87 late-found edited clips) and a fresh set of
+  60 edited clips made for this (`$S/fresh`: 10 recordings x x1.18, +3 and x1.12, +5, -3, tempo x1.25, x0.9 with music).
+- These searches pass their candidates to the engine only when they confirm (`own`): without that, 2 of 30 hidden-
+  recording clips got a wrong confirmed card.
+- verify.js `bigWeak`: a line with both a big speed change (over 15 %) and a big pitch change (over 3 semitones) needs 14
+  points or melody 0.5 to confirm by itself. A +5-semitone fresh clip with its recording hidden got a confirmed card
+  for another recording at x1.31 and -5.75 semitones (10 points, melody 0.31); the right cards in that range had 16+
+  points and melody 0.61+.
+- Measured (slow phone = Chrome CPU x4 slower, 70 ms per index request):
+
+  | | full search (v182) | fixed cut (v183) | time limit |
+  |---|---|---|---|
+  | 87 late-found edited clips, found | 87 | 12 | 81 (slow phone) |
+  | fresh 60 edited clips, found | 58 | 52 | 57 (slow phone) |
+  | 126-clip phone set | 93 %, 0 wrong | 93 %, 0 wrong | 93 %, 0 wrong |
+  | hidden recordings (30 + 60), wrong cards | 0 | 1 (fresh) | 0 |
+  | slow phone, clip not in the app | 97 s | 29 s | 59 s |
+
