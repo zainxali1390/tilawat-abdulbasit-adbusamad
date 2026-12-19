@@ -576,6 +576,10 @@ The user's design: recognise the surah and ayat first, then search only the reco
   2-minute pieces (uint32 `(hash << 11) | time in the piece`), straight from `fp/s` (no audio): 33.0 M points, 23,501
   files, 132 MB. Its manifest carries the index's build id (FINDER.build); the finder uses the files only when it
   matches.
+  The site is near GitHub Pages' 1 GB limit, so the files live on their own branch, `finder-recs`, and the app reads them
+  from raw.githubusercontent.com (CORS open, like the audio branches); a local test server serves `recfp/`. The
+  "Build recording index" workflow rebuilds the branch (one commit, no history) each time it rebuilds fp/. Until the
+  two builds match again the finder simply skips the narrowing.
 - **finderNarrow (js/finder.js).** With the heard ayat, CAND.verses gives the recordings and the times they recite them
   (up to 40). Their pieces around those times are downloaded (typically 25-55 small files), put in the index parts'
   format, and every fixed edit search (finderEditList) runs on the phone against only them. An edit that confirms there

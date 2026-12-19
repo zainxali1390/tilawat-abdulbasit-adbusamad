@@ -61,9 +61,19 @@ jobs:
           rm -rf fp
           python3 tools/fingerprint/build_index.py merge --recs recs.json --parts parts --out fp
           python3 tools/fingerprint/make_packs.py fp   # bundles for "Download the finder" (js/finder-local.js)
+          # each recording's points in 2-minute pieces, for the verse-narrowed search (js/finder.js finderNarrow); kept on
+          # the finder-recs branch because the site is near GitHub Pages' size limit. Its manifest carries the index's build
+          # id, so the app only uses it once it matches the fp/ it was made from
+          python3 tools/fingerprint/invert_index.py fp "$RUNNER_TEMP/recfp"
       - run: |
           git config user.name "recording-index bot"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          # (a commit of its own with no history, made with a separate index so the branch's files never mix with the site's)
+          export GIT_INDEX_FILE="$RUNNER_TEMP/recfp.idx"
+          git -C "$RUNNER_TEMP/recfp" --git-dir="$GITHUB_WORKSPACE/.git" --work-tree=. add -A
+          rc=$(git commit-tree "$(git write-tree)" -m "Finder data: each recording's sound points in 2-minute pieces (from fp/)")
+          unset GIT_INDEX_FILE
+          for i in 1 2 3 4; do git push -q -f origin "$rc:refs/heads/finder-recs" && break; sleep $((i*10)); done
           git add -A fp
           git commit -q -m "Update the recording index for Find a recitation" || { echo "no change"; exit 0; }
           for i in 1 2 3 4 5; do git pull -q --rebase origin "${{ github.ref_name }}" && git push -q origin "HEAD:${{ github.ref_name }}" && exit 0; sleep $((i*10)); done

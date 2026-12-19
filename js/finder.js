@@ -242,7 +242,9 @@ function finderVote(lms,shards,tunit,fuzz){
    search (speed, pitch, both) runs on the phone against those few recordings without downloading index parts. An edit
    that confirms there is then searched once in the full index, whose own confirmation (every recording a rival) decides,
    exactly as in the ladder: the narrowed search only finds which edit to try */
-const FINDER_REC={base:"recfp/",chunk:120,piece:1875,maxCands:40,maxReal:3};
+/* the per-recording pieces live on the finder-recs branch (too big for the site, which is near GitHub Pages' 1 GB limit);
+   a local test server serves them from recfp/ */
+const FINDER_REC={base:/^(localhost|127\.0\.0\.1)$/.test(location.hostname)?"recfp/":"https://raw.githubusercontent.com/zainxali1390/tilawat-abdulbasit-adbusamad/finder-recs/",chunk:120,piece:1875,maxCands:40,maxReal:3};
 function finderRecChunk(ri,c){
   const k=ri*100000+c;if(!FINDER.recc)FINDER.recc=new Map();
   if(!FINDER.recc.has(k))FINDER.recc.set(k,finderShardBytes(FINDER_REC.base+ri+"/"+c+".bin?b="+FINDER.build)

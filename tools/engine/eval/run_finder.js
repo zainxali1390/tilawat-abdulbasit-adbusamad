@@ -36,7 +36,9 @@ const cases=JSON.parse(fs.readFileSync(path.join(DIR,'cases.json'))).filter((c,i
  /* THROTTLE=4: the page's processor slowed 4 times (Chrome's CPU throttling), to imitate a mid-range phone */
  if(process.env.THROTTLE){const cdp=await ctx.newCDPSession(p);await cdp.send('Emulation.setCPUThrottlingRate',{rate:+process.env.THROTTLE})}
  await p.goto('http://localhost:8765/');await p.evaluate(()=>{S.lang='en';save()});
- await p.goto('http://localhost:8765/#finder');if(process.env.PLACE)await p.evaluate(x=>{window.__place=x},process.env.PLACE);await p.waitForTimeout(1500);
+ await p.goto('http://localhost:8765/#finder');if(process.env.PLACE)await p.evaluate(x=>{window.__place=x},process.env.PLACE);
+ /* RECBASE=url: the per-recording pieces fetched from there (e.g. the finder-recs branch) instead of the local recfp/ */
+ if(process.env.RECBASE)await p.evaluate(x=>{FINDER_REC.base=x},process.env.RECBASE);await p.waitForTimeout(1500);
  const man=await p.evaluate(async()=>(await finderManifest()).recs.map(r=>r[0]));
  fs.writeFileSync(OUT,'');
  for(const c of cases)for(const hide of (process.env.HIDE==='0'?[false]:process.env.HIDE==='only'?[true]:[false,true])){
