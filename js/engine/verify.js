@@ -7,7 +7,7 @@
    hidden): "confirmed" gave no false match in the hidden runs; "high" stays at or above 98 % precision. Pure function. */
 (function(G){
 const V=G.VERIFY||(G.VERIFY={});
-V.RULES={confirmInl:6,highInl:4,highMel:0.8,possibleMel:0.8,possibleSpan:10,copyInl:6,verseMel:0.78,verseSpan:10,verseMargin:0.15,verseMarginAny:0.08,verseMelLow:0.6,verseMarginLow:0.2,possibleShift:5,bareMel:0.3,bareInl:12,echoMin:0.06,echoSpan:8,echoInl:10,oddShift:3,oddK:0.04,oddFit:1.5,highShortSpan:12,highShortShift:4,bigK:0.15,bigShift:3,bigMel:0.5,bigInl:14};
+V.RULES={confirmInl:6,highInl:4,highMel:0.8,possibleMel:0.8,possibleSpan:10,copyInl:6,verseMel:0.78,verseSpan:10,verseMargin:0.15,verseMarginAny:0.08,verseMelLow:0.6,verseMarginLow:0.2,possibleShift:5,bareMel:0.3,bareInl:12,echoMin:0.06,echoSpan:8,echoInl:10,oddShift:3,oddK:0.04,oddFit:1.5,highShortSpan:12,highShortShift:4,bigK:0.15,bigShift:3,bigMel:0.5,bigInl:14,openStart:20,openSpan:6};
 const spanOf=x=>x.ts&&x.ts.clipB!=null&&x.ts.clipA!=null?x.ts.clipB-x.ts.clipA:Infinity;
 /* an edit people don't make: the melody alignment puts the clip at a changed speed AND a changed pitch that don't belong
    together (a clip sped up like a tape changes its pitch by 12·log2(k) semitones, x.mel.shift being the opposite sign;
@@ -63,7 +63,11 @@ V.decide=function(list,finder,opt){
      same opening sounds alike in many recordings). In every saved run, High cards under 12 s with more than 4 semitones
      were 4, all wrong; such a card can still be "possible" */
   else if(!contra&&!odd&&top.agree&&top.mel.score>=R.highMel&&(top.lm.inl>=R.highInl||(top.lm.inl>=3&&top.verse==="agree"))
-    &&!(spanOf(top)<R.highShortSpan&&Math.abs(top.mel.shift||0)>R.highShortShift))level="high";
+    &&!(spanOf(top)<R.highShortSpan&&Math.abs(top.mel.shift||0)>R.highShortShift)
+    /* nor for a match of under 6 s in a recording's first 20 s (Dec 2026): the opening (aʿūdhu billāh, the basmala)
+       sounds alike in many recordings; a 10 s clip whose recording was hidden got High for another recording's
+       opening over 5 s. The two right High cards at an opening in the saved runs covered 8 and 10 s */
+    &&!(top.ts&&top.ts.start!=null&&top.ts.start<R.openStart&&spanOf(top)<R.openSpan))level="high";
   /* "possible": measured per route (verify_eval.mjs). Agreement on only 3 points gave 1 right and 26 wrong in the hidden
      runs, so it is not enough on its own; the finder's own "possible" and a strong melody with landmark support are */
   /* the melody route without agreement also needs the match to cover at least 8 s of the clip (Dec 2026, hard-edit set with

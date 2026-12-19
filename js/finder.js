@@ -81,7 +81,7 @@ Object.assign(I18N.fr,{fTitle:"Retrouver une récitation"});Object.assign(I18N.d
    Yanbou Majlis bot. Empty: every search runs on the phone. When the server can't be reached the phone searches. */
 const FINDER_SERVER="";
 /* the finder's own version: change it with every change to how clips are searched (remembered weak answers are dropped) */
-const FINDER_ALGO="v158";
+const FINDER_ALGO="v159";
 const FINDER_EDIT_SECS=25;
 const FINDER={base:"fp/",man:null,manErr:null,shards:new Map(),busy:false,cache:null,exclude:null};
 const fx=(k,o)=>t(k).replace(/\{(\w)\}/g,(_,x)=>o[x]);
@@ -234,6 +234,108 @@ function finderVote(lms,shards,tunit,fuzz){
   return [...best.values()].sort((x,y)=>y.s-x.s||y.sp-x.sp).slice(0,12);
 }
 
+/* ---------- the verse-narrowed search (Dec 2026, the user's design) ----------
+   Once the speech model has heard the surah and ayat, only the recordings that recite them can be the answer: about 8
+   of the 1,791 for a typical ayah. Their sound points near those ayat come from small per-recording files (recfp/:
+   the sound index turned around by recording, in 2-minute pieces: uint32 (hash << 11) | time in the piece,
+   tools/fingerprint/invert_index.py), so every edit
+   search (speed, pitch, both) runs on the phone against those few recordings without downloading index parts. An edit
+   that confirms there is then searched once in the full index, whose own confirmation (every recording a rival) decides,
+   exactly as in the ladder: the narrowed search only finds which edit to try */
+const FINDER_REC={base:"recfp/",chunk:120,piece:1875,maxCands:40,maxReal:3};
+function finderRecChunk(ri,c){
+  const k=ri*100000+c;if(!FINDER.recc)FINDER.recc=new Map();
+  if(!FINDER.recc.has(k))FINDER.recc.set(k,finderShardBytes(FINDER_REC.base+ri+"/"+c+".bin?b="+FINDER.build)
+    .then(b=>b===FINDER_EMPTY||b.byteLength<4?new Uint32Array(0):new Uint32Array(b,0,b.byteLength>>2))
+    .catch(e=>{FINDER.recc.delete(k);throw e}));
+  return FINDER.recc.get(k);
+}
+/* the sound points of the candidate recordings around the places the ayat are recited, in the index parts' own format
+   (so finderVote reads them unchanged) */
+async function finderNarrowShards(cands,dur){
+  const man=await finderManifest();
+  if(!FINDER.recIdx)FINDER.recIdx=new Map(man.recs.map((r,i)=>[r[0],i]));
+  const want=new Set();
+  for(const c of cands){const ri=FINDER.recIdx.get(c.code);if(ri==null)continue;
+    for(const t of (c.ts&&c.ts.length?c.ts:[c.t])){if(t==null||!isFinite(t))continue;
+      const a=Math.max(0,Math.floor((t-40)/FINDER_REC.chunk)),b=Math.floor((t+dur*1.6+40)/FINDER_REC.chunk);
+      for(let k=a;k<=b;k++)want.add(ri*100000+k)}}
+  if(!want.size)return null;
+  const got=await Promise.all([...want].map(k=>finderRecChunk(Math.floor(k/100000),k%100000).then(u=>[Math.floor(k/100000),k%100000,u]).catch(()=>null)));
+  const per=new Map();let n=0;
+  for(const g of got){if(!g)continue;const [ri,c,u]=g,t0=c*FINDER_REC.piece;
+    for(let i=0;i<u.length;i++){const e=u[i],h=e>>>11,sh=h>>>4,lo=h&15;let A=per.get(sh);if(!A){A=Array.from({length:16},()=>[]);per.set(sh,A)}A[lo].push(((ri<<18)|(t0+(e&2047)))>>>0);n++}}
+  if(!n)return null;
+  const shards=new Map();
+  for(const [sh,A] of per){let m=0;for(const x of A)m+=x.length;const buf=new ArrayBuffer(32+4*m),dv=new DataView(buf);let o=32;
+    for(let lo=0;lo<16;lo++){dv.setUint16(lo*2,A[lo].length,true);for(const e of A[lo]){dv.setUint32(o,e,true);o+=4}}
+    shards.set(sh,finderParse(buf))}
+  return {shards,man,pieces:want.size,points:n};
+}
+function finderEditNote(m,f){
+  if(m==="r"){const pct=numFmt(Math.round(Math.abs(1/f-1)*100));return fx("fSpeedNote",{n:pct})}
+  if(m==="t"){const pct=numFmt(Math.round(Math.abs(f-1)*100));return fx("fSpeedTempo",{n:pct})}
+  const sm=m==="p"?f:f[0];
+  if(m==="pt"&&Math.abs(f[1]-1)>=0.04&&Math.abs(f[0]-12*Math.log2(f[1]))<0.6)return fx("fSpeedNote",{n:numFmt(Math.round(Math.abs(f[1]-1)*100))});
+  return fx("fPitchNote",{n:(sm>0?"+":"−")+numFmt(Math.abs(sm))})+(m==="pt"&&Math.abs(f[1]-1)>=0.02?" "+fx("fSpeedTempo",{n:numFmt(Math.round(Math.abs(f[1]-1)*100))}):"");
+}
+/* places: the ayat heard [{su, ay, su2, ay2, level}]; returns {res2, r2, m, f, note} like the ladder's exact search, or
+   null. TM: narrow (pieces downloaded), narrowTried, narrowReal */
+async function finderNarrow(x,dur,places,TM){
+  if(dur>90||typeof CAND==="undefined"||typeof ARCHIVE==="undefined"||!ARCHIVE.verses)return null;
+  const sus=[...new Set(places.flatMap(p=>[p.su,p.su2]).filter(Boolean))],vis={};
+  for(const su of sus)vis[su]=await ARCHIVE.verses(su);
+  const cands=CAND.verses(places,su=>vis[su],2).slice(0,FINDER_REC.maxCands);if(!cands.length)return null;
+  /* only files made from this very index (their recording numbers follow its list) */
+  if(FINDER.recOk===undefined){try{const r=await fetch(FINDER_REC.base+"manifest.json?b="+FINDER.build);FINDER.recOk=r.ok&&(await r.json()).build===FINDER.build}catch(e){FINDER.recOk=false}}
+  if(!FINDER.recOk){TM.narrow=-1;return null}
+  const loc=await finderNarrowShards(cands,dur);if(!loc)return null;TM.narrow=loc.pieces;
+  const tries=finderEditList(dur);let real=0;
+  for(let i=0;i<tries.length;i++){const [m,f,dn]=tries[i];
+    if(i%4===0){finderStatus(t("fChecking"),"",i/tries.length);await new Promise(r=>setTimeout(r,0))}
+    const {blocks}=finderPlan(x,f,m,dn?4000:600,dn?[20,8]:null);
+    for(const b of blocks)b.c=finderVote(b.lms,loc.shards,loc.man.tunit||1,false);
+    if(!finderSections({man:loc.man,blocks},true).some(r=>r.level==="confirmed"))continue;
+    TM.narrowTried=i+1;
+    /* the full index decides */
+    const res2=await finderSearch(x,(a,b)=>finderStatus(t("fChecking"),"",a/b),f,m,dn?4000:600,dn?[20,8]:null),r2=finderSections(res2,true);real++;TM.narrowReal=real;
+    if(r2.some(r=>r.level==="confirmed"))return {res2,r2,m,f,note:finderEditNote(m,f)};
+    if(real>=FINDER_REC.maxReal)break;
+  }
+  return null;
+}
+
+/* the fixed edit searches, in order (finderRun's ladder, and the verse-narrowed search finderNarrow) */
+function finderEditList(dur){
+  const tries=[["r",1/1.03],["t",1.03],["r",1/0.97],["t",0.97],["p",1],["p",-1],["r",1/1.06],["t",1.06],["r",1/0.94],["t",0.94],["p",2],["p",-2]];
+  if(dur<=90){tries.push(["t",1.1],["t",1/1.1],["t",1.25],["t",0.8],["r",1/1.1],["r",1/0.9],["r",1/1.25],["r",1/0.8],["p",3],["p",-3],["p",4],["p",-4]);
+    for(const sm of [1,-1,2,-2])for(const k of [1.1,1/1.1])tries.push(["pt",[sm,k]]);
+    /* TikTok speeds (Dec 2026): sped up 15-20 %, the pitch rising with it, kept, or raised 2-3 semitones. Between the
+       10 % and 25 % steps nothing matched: a TikTok set of 60 clips (15-30 s, music, AAC) found 2 of 12 at x1.15 and 5 of
+       12 at x1.2 with +3 semitones */
+    /* their candidates go to the engine only when the step itself confirmed: unconfirmed, the 6 extra searches' candidates
+       together gave the engine 2 wrong confirmed cards on clips whose recording was hidden (no one step alone did) */
+    /* with the dense landmarks and larger index budget of the echo follow-up search (the third element): the clip's music
+       leaves few sound points, and denser ones found 55 of the 60 TikTok clips instead of 47 */
+    /* tape speeds between the 6 % and 10 % steps (Dec 2026): a clip slowed down like a tape to x0.92 under a music bed with
+       its top cut at 3 kHz (social-media set) fell between x0.94 and x0.90; dense, own like the TikTok steps: 7 -> 26 of 28 */
+    for(const x of [["r",1/0.92,1],["r",1/1.08,1]]){x.own=1;tries.push(x)}
+    for(const x of [["r",1/1.15,1],["r",1/1.2,1],["t",1.15,1],["t",1.2,1],["pt",[3,1.2],1],["pt",[2,1.15],1]]){x.own=1;tries.push(x)}
+    /* larger edits, last: a voice raised or lowered 5-8 semitones, and "chipmunk" videos sped up 1.33-1.5 times
+       (pitch and speed together) */
+    tries.push(["p",5],["p",6],["p",-5],["p",-6],["p",7],["p",8],["p",-7],["p",-8],["r",1/1.33],["r",1/1.5])}
+  /* the edits that found the most heavily edited social-media clips run first after the 12 common ones (Dec 2026). In
+     the saved runs of the earlier edited sets, 76 of 87 clips found only by the later searches were found by one of the
+     first 8 (sped up 15 % or 25 %, slowed to 92 %, +3 semitones and 20 % faster, +2 and 10 % faster, +4 or +7
+     semitones, 15 % faster with the pitch kept); on a fresh set of 60 edited clips the next 4 (25 % faster with the
+     pitch kept, slowed to 90 %, -3 or +5 semitones) found the rest. Like the TikTok steps, their candidates go to the
+     engine only when the step itself confirmed: unconfirmed, they gave the engine 2 wrong confirmed cards on 30 clips
+     whose recording was hidden */
+  const PRIO=[["r",1/1.15],["r",1/0.92],["pt",[3,1.2]],["pt",[2,1.1]],["r",1/1.25],["p",4],["t",1.25],["r",1/0.9],["p",-3],["p",7],["t",1.15],["p",5]],
+    same=(x,y)=>x[0]===y[0]&&JSON.stringify(x[1])===JSON.stringify(y[1]);
+  if(dur<=90){const pr=[];for(const q of PRIO){const j=tries.findIndex((x,k)=>k>=12&&same(x,q));if(j>=0){const x=tries.splice(j,1)[0];x.own=1;pr.push(x)}}tries.splice(12,0,...pr)}
+  return tries;
+}
 /* search: the whole clip if short, otherwise 15 s blocks every 7.5 s (to find several sections in a long video).
    mode "r": the clip resampled by factor (speed and pitch changed together); mode "t": times stretched by factor
    (speed changed, pitch kept) */
@@ -472,10 +574,24 @@ function finderGroup(list){
 
 /* ---------- verses ---------- */
 /* the stretches of the clip to transcribe: each section found by sound, or (no match) the clip itself */
-function finderVerseWins(list,dur){
+function finderVerseWins(list,dur,x){
   const w=[];
   if(list.length){for(const r of list.slice(0,6)){let a=r.clipA,b=Math.min(r.clipB,a+28);if(b-a<4){a=Math.max(0,b-4)}w.push([a,Math.max(4,b-a)])}}
   else if(dur<=30)w.push([0,dur]);
+  else if(x&&x.length){
+    /* the clearest parts first (Dec 2026, the user's idea): each second's loudness against the clip's quiet floor; a
+       28 s stretch scores by how much of it is clear voice. Up to 4 stretches that don't overlap, best first; the very
+       start counts a little less in a long clip (an announcer, or the opening every recording shares) */
+    const sr=FPRINT.FP.sr,n=Math.floor(x.length/sr),rms=new Float32Array(n);
+    for(let i=0;i<n;i++){let e=0;for(let j=i*sr;j<(i+1)*sr;j++)e+=x[j]*x[j];rms[i]=Math.sqrt(e/sr)}
+    const floor=Math.max(1e-4,[...rms].sort((a,b)=>a-b)[Math.floor(n*0.1)]);
+    const clear=[...rms].map(v=>Math.min(1,Math.max(0,Math.log10(v/floor)/1.2)));
+    const cand=[];for(let a=0;a+28<=n;a+=4){let sc=0;for(let i=a;i<a+28;i++)sc+=clear[i];cand.push([a,sc/28-(a===0&&dur>40?0.05:0)])}
+    if(n-28>0&&!cand.some(c=>c[0]===n-28)){let sc=0;for(let i=n-28;i<n;i++)sc+=clear[i];cand.push([n-28,sc/28])}
+    cand.sort((p,q)=>q[1]-p[1]);
+    for(const [a] of cand){if(w.length>=Math.min(4,Math.ceil(dur/28)))break;if(w.every(([b])=>Math.abs(b-a)>=24))w.push([a,28])}
+    w.sort((p,q)=>p[0]-q[0]);
+  }
   else{const n=Math.min(4,Math.ceil(dur/28));for(let i=0;i<n;i++){const a=n===1?0:Math.round(i*(dur-28)/(n-1));w.push([a,28])}}
   return w;
 }
@@ -849,7 +965,7 @@ async function finderRun(blob,part){
        edits) and measures the edit there; one search at exactly that edit must then confirm it (fixSearch). Used first,
        before the 40-60 fixed edit searches (thousands of index downloads, minutes on a phone), and again in the middle of
        them if not yet tried. The verses are kept, so the speech model never runs twice */
-    const verseProbe=async()=>{
+    const verseProbe=async(rate)=>{rate=rate||1;
       if(typeof ENGINE==="undefined"||!ENGINE.run||S.fEngine===false)return null;
       /* a long clip (over 60 s, often cut and joined by its editor): only its first 35 s, as the second chance below; the
          melody measured over a cut clip blurs the edit (Dec 2026: a 100 s Johannesburg 1966 clip measured x1.032 over the
@@ -857,9 +973,11 @@ async function finderRun(blob,part){
       const long=dur>60;
       try{AYAH.onModel=f=>finderStatus(t("fModel"),Math.round(f*100)+"%",f);
         const vb=long?new Blob([await finderWav(dec.ab,35)],{type:"audio/wav"}):blob;probed=true;
-        const heard=await ayahRecognise(dec.ab,finderVerseWins([],dec.ab.duration),(a,n)=>{if(AYAH.ready)finderStatus(t("fVersesStep"),"",n>1?a/n:null)},1);AYAH.onModel=null;early=heard;
+        const heard=await ayahRecognise(dec.ab,finderVerseWins([],dec.ab.duration,dec.x),(a,n)=>{if(AYAH.ready)finderStatus(t("fVersesStep"),"",n>1?a/n:null)},rate);AYAH.onModel=null;if(rate===1||(heard||[]).some(v=>v&&v.place))early=heard;
         const places=(heard||[]).map(v=>v&&v.place).filter(Boolean).map(p=>({su:p.surah,ay:p.ayah,su2:p.surah2,ay2:p.ayah2,level:p.level}));TM.early=places.length;
         if(!places.length)return null;
+        /* the recordings that recite these ayat first, every edit tried on them (finderNarrow) */
+        if(!S.fNarrowOff){const nr=await finderNarrow(dec.x,dur,places,TM);if(nr)return nr}
         const eng=await ENGINE.run({blob:vb,pre:!long&&FINDER.pre&&FINDER.pre.blob===blob?FINDER.pre:null,searches:long?[]:searches,places,man,echo:TM.echo||0,secPerFrame:SEC_PER_FRAME,vmOf,finder:[],
           exclude:FINDER.exclude?[...FINDER.exclude].map(i=>man.recs[i]&&man.recs[i][0]).filter(Boolean):[],onStep:(k,f)=>finderStatus(t("fChecking"),"",f)});
         return await fixSearch(eng.lineLog);
@@ -875,33 +993,7 @@ async function finderRun(blob,part){
       /* edits seen on social media, most common first: small speed changes; tempo changes (pitch kept); pitch
          shifts (tempo kept), detected by reading the spectrum back at the original frequencies; larger speed changes
          (pitch and tempo together); pitch shift and tempo change together */
-      const tries=[["r",1/1.03],["t",1.03],["r",1/0.97],["t",0.97],["p",1],["p",-1],["r",1/1.06],["t",1.06],["r",1/0.94],["t",0.94],["p",2],["p",-2]];
-      if(dur<=90){tries.push(["t",1.1],["t",1/1.1],["t",1.25],["t",0.8],["r",1/1.1],["r",1/0.9],["r",1/1.25],["r",1/0.8],["p",3],["p",-3],["p",4],["p",-4]);
-        for(const sm of [1,-1,2,-2])for(const k of [1.1,1/1.1])tries.push(["pt",[sm,k]]);
-        /* TikTok speeds (Dec 2026): sped up 15-20 %, the pitch rising with it, kept, or raised 2-3 semitones. Between the
-           10 % and 25 % steps nothing matched: a TikTok set of 60 clips (15-30 s, music, AAC) found 2 of 12 at x1.15 and 5 of
-           12 at x1.2 with +3 semitones */
-        /* their candidates go to the engine only when the step itself confirmed: unconfirmed, the 6 extra searches' candidates
-           together gave the engine 2 wrong confirmed cards on clips whose recording was hidden (no one step alone did) */
-        /* with the dense landmarks and larger index budget of the echo follow-up search (the third element): the clip's music
-           leaves few sound points, and denser ones found 55 of the 60 TikTok clips instead of 47 */
-        /* tape speeds between the 6 % and 10 % steps (Dec 2026): a clip slowed down like a tape to x0.92 under a music bed with
-           its top cut at 3 kHz (social-media set) fell between x0.94 and x0.90; dense, own like the TikTok steps: 7 -> 26 of 28 */
-        for(const x of [["r",1/0.92,1],["r",1/1.08,1]]){x.own=1;tries.push(x)}
-        for(const x of [["r",1/1.15,1],["r",1/1.2,1],["t",1.15,1],["t",1.2,1],["pt",[3,1.2],1],["pt",[2,1.15],1]]){x.own=1;tries.push(x)}
-        /* larger edits, last: a voice raised or lowered 5-8 semitones, and "chipmunk" videos sped up 1.33-1.5 times
-           (pitch and speed together) */
-        tries.push(["p",5],["p",6],["p",-5],["p",-6],["p",7],["p",8],["p",-7],["p",-8],["r",1/1.33],["r",1/1.5])}
-      /* the edits that found the most heavily edited social-media clips run first after the 12 common ones (Dec 2026). In
-         the saved runs of the earlier edited sets, 76 of 87 clips found only by the later searches were found by one of the
-         first 8 (sped up 15 % or 25 %, slowed to 92 %, +3 semitones and 20 % faster, +2 and 10 % faster, +4 or +7
-         semitones, 15 % faster with the pitch kept); on a fresh set of 60 edited clips the next 4 (25 % faster with the
-         pitch kept, slowed to 90 %, -3 or +5 semitones) found the rest. Like the TikTok steps, their candidates go to the
-         engine only when the step itself confirmed: unconfirmed, they gave the engine 2 wrong confirmed cards on 30 clips
-         whose recording was hidden */
-      const PRIO=[["r",1/1.15],["r",1/0.92],["pt",[3,1.2]],["pt",[2,1.1]],["r",1/1.25],["p",4],["t",1.25],["r",1/0.9],["p",-3],["p",7],["t",1.15],["p",5]],
-        same=(x,y)=>x[0]===y[0]&&JSON.stringify(x[1])===JSON.stringify(y[1]);
-      if(dur<=90){const pr=[];for(const q of PRIO){const j=tries.findIndex((x,k)=>k>=12&&same(x,q));if(j>=0){const x=tries.splice(j,1)[0];x.own=1;pr.push(x)}}tries.splice(12,0,...pr)}
+      const tries=finderEditList(dur);
       /* a melody-guided search first: the clip's melody (key- and tempo-free) finds the recording and measures how far
          the pitch and speed were changed, even beyond the fixed steps below (a voice raised 5-8 semitones, a "chipmunk"
          video); one search at exactly that change can then confirm it */

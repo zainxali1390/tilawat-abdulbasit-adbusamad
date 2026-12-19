@@ -128,4 +128,12 @@ d = V.decide([W('A', 14, 0.3, true, 1.31, -5.75, 24)], []);
 ok(d.level === 'confirmed', 'big edit with 14 points: still confirms');
 d = V.decide([W('A', 10, 0.308, true, 1.31, -5.75, 16)], [{code: 'A', level: 'confirmed', start: 752}]);
 ok(d.level === 'confirmed', 'big edit: the sound search\'s own confirmation is kept');}
+/* a short match at a recording's opening is not High (Dec 2026) */
+{const O = (start, span) => Object.assign(C('A', 4, 0.814, true), {mel: {score: 0.814, k: 0.85, shift: 0.18}, ts: {start, end: start + span, clipA: 0, clipB: span}});
+d = V.decide([O(1.75, 5.18)], []);
+ok(d.level !== 'high' && d.level !== 'confirmed', 'opening: 4 points over 5 s in the first 20 s of a recording is not High');
+d = V.decide([O(2.0, 7.9)], []);
+ok(d.level === 'high', 'opening: 8 s at a recording\'s start can still be High');
+d = V.decide([O(300, 5.18)], []);
+ok(d.level === 'high', 'the same short match away from the opening can still be High');}
 console.log(fails ? fails + ' FAILED' : 'all passed'); process.exit(fails ? 1 : 0);

@@ -562,3 +562,39 @@ speaker in a room, recorded quietly with room noise, and played about 3 % fast o
   | hidden recordings (30 + 60), wrong cards | 0 | 1 (fresh) | 0 |
   | slow phone, clip not in the app | 97 s | 29 s | 59 s |
 
+
+## 18. Verses first: the verse-narrowed search (19 December 2026)
+
+The user's design: recognise the surah and ayat first, then search only the recordings that recite them.
+
+- **Why the old verse route did not cut the work.** Verse-first already ran (after the plain sound search found
+  nothing), but it only settled a clip when the engine's melody alignment measured the edit closely enough for one
+  exact search to confirm. The fixed edit searches still searched all 1,791 recordings, because the sound index is
+  organised by sound code, not by recording: knowing the surah saved no downloads.
+- **Recordings per ayah.** In the verse map an ayah is recited in a median of 8 recordings (13 at the 90th percentile).
+- **recfp/: the index turned around.** `tools/fingerprint/invert_index.py` writes each recording's sound points in
+  2-minute pieces (uint32 `(hash << 11) | time in the piece`), straight from `fp/s` (no audio): 33.0 M points, 23,501
+  files, 132 MB. Its manifest carries the index's build id (FINDER.build); the finder uses the files only when it
+  matches.
+- **finderNarrow (js/finder.js).** With the heard ayat, CAND.verses gives the recordings and the times they recite them
+  (up to 40). Their pieces around those times are downloaded (typically 25-55 small files), put in the index parts'
+  format, and every fixed edit search (finderEditList) runs on the phone against only them. An edit that confirms there
+  is searched once in the full index, whose own confirmation decides (every recording a rival), so the narrowing only
+  picks which edit to try; at most 3 such searches.
+- **Tried and dropped: pitch put back before listening.** Hearing the verses again with the pitch the melody guide
+  measured put back was tried on 8 clips with no verses heard (87 heavily edited + 60 fresh); it settled none and
+  only added a speech-model run, so it is not used.
+- **Clearest parts.** A clip over 30 s is heard in its clearest 28 s stretches (each second's loudness against the
+  clip's quiet floor), up to 4, instead of evenly spaced ones; the very start counts slightly less in a long clip.
+- verify.js `openStart/openSpan`: a match of under 6 s in a recording's first 20 s is not High (the opening sounds
+  alike in many recordings; a hidden-recording 10 s clip got High for another recording's opening over 5 s).
+- **Measured** (laptop unless noted; v184 time limit → verses first):
+
+  | | v184 | verses first |
+  |---|---|---|
+  | 87 heavily edited clips: found / median time | 79 / 20.7 s | 81 / 11.9 s (20 settled by the verses) |
+  | fresh 60 edited clips | 52 / 14.8 s | 57 / 9.4 s (50 settled by the verses) |
+  | 126-clip phone set | 93 %, 0 wrong, 3.1 s | 93 %, 0 wrong, 1.9 s (sped-up clips 13.0 → 8.8 s) |
+  | hidden recordings (30 + 60): wrong / median | 0 / 38 s | 0 / 25 s |
+  | slow phone, TikTok x1.25 clips | 52 s, 49 s | 20 s, 19 s |
+  | slow phone, clip not in the app | 49 s | 53 s |
