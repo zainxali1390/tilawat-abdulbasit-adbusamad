@@ -602,3 +602,15 @@ The user's design: recognise the surah and ayat first, then search only the reco
   | hidden recordings (30 + 60): wrong / median | 0 / 38 s | 0 / 25 s |
   | slow phone, TikTok x1.25 clips | 52 s, 49 s | 20 s, 19 s |
   | slow phone, clip not in the app | 49 s | 53 s |
+
+### Short, thin matches need melody 0.8 (19 December 2026)
+
+- **The wrong card.** A fresh edited clip (x1.18, An-Nūr 58–59) whose recording was hidden got a confirmed card for
+  s:murattal:24, another recording of the same ayat: 6 points over 5 s, melody 0.75. It happened on v185 and v186 on
+  every run (v182 showed none); in the parallel test runs the time limit had hidden it.
+- **The rule (js/engine/verify.js `thinWeak`).** A line with under 8 points over under 8 s of the clip and melody under
+  0.8 no longer confirms on its own (the sound search's own confirmation still does). In the 970 engine-confirmed cards
+  of the saved runs it removes 12 wrong ones and no right one; every right one in that range had melody 0.83 or more.
+- **Measured (same runs, before → after).** 126 phone clips 93 % → 93 %, 0 wrong; 30 hidden 0 → 0 wrong; 60 fresh
+  57 → 57, 60 fresh hidden 0 → 0 wrong; 87 late clips 81 → 81. The clip itself now says the recording may not be in
+  the app.
