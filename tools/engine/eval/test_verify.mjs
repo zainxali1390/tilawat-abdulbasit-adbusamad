@@ -136,4 +136,16 @@ d = V.decide([O(2.0, 7.9)], []);
 ok(d.level === 'high', 'opening: 8 s at a recording\'s start can still be High');
 d = V.decide([O(300, 5.18)], []);
 ok(d.level === 'high', 'the same short match away from the opening can still be High');}
+/* a short, thin match needs melody 0.8 to confirm (Dec 2026, fresh edited set, hidden) */
+{const T = (inl, mel, span) => Object.assign(C('A', inl, mel, true, 'agree'), {mel: {score: mel, k: 0.89, shift: 2}, ts: {start: 1418, end: 1418 + span, clipA: 0, clipB: span}});
+d = V.decide([T(6, 0.747, 4.95)], []);
+ok(d.level !== 'confirmed', 'thin: 6 points over 5 s with melody 0.75 is not confirmed');
+d = V.decide([T(6, 0.863, 5)], []);
+ok(d.level === 'confirmed', 'thin: 6 points over 5 s with melody 0.86 still confirms');
+d = V.decide([T(8, 0.761, 5.8)], []);
+ok(d.level === 'confirmed', 'thin: 8 points still confirms');
+d = V.decide([T(6, 0.747, 9)], []);
+ok(d.level === 'confirmed', 'thin: 9 s of the clip still confirms');
+d = V.decide([T(6, 0.747, 4.95)], [{code: 'A', level: 'confirmed', start: 1418}]);
+ok(d.level === 'confirmed', 'thin: the sound search\'s own confirmation is kept');}
 console.log(fails ? fails + ' FAILED' : 'all passed'); process.exit(fails ? 1 : 0);
