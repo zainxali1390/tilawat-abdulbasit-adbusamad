@@ -121,5 +121,7 @@ self.onmessage=async e=>{const m=e.data;
     const id=++seq,copy=pcm.slice(0);
     return new Promise((res,rej)=>{wait.set(id,{res,rej});w.postMessage({id,pcm:copy,ort:V.ORT,base:new URL("./",location.href).href},[copy.buffer])});
   };
+  /* the voice model's worker is closed at once when the app is reloaded or closed (see finder.js, pagehide) */
+  V.stop=function(){if(w){try{w.terminate()}catch(_){}w=null}wait.forEach(x=>x.rej(new Error("stopped")));wait.clear()};
 }
 })(typeof window!=="undefined"?window:globalThis);

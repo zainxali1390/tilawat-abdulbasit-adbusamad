@@ -1234,6 +1234,16 @@ async function finderShared(){
     go("finder");toast(t("fShared"));setTimeout(()=>finderRun(blob),300)}catch(e){}
 }
 window.addEventListener("load",finderShared);
+/* reloading or closing the app while the finder works (Dec 2026 crash): the phone had to start the new page while the
+   speech and voice models (in workers) and the index parts of the old one were still in memory, and ran out of memory.
+   Everything heavy is let go at once when the page is left. Nothing saved on the phone is touched (the saved finder,
+   the index cache and remembered answers stay). */
+window.addEventListener("pagehide",()=>{
+  try{if(typeof AYAH!=="undefined"&&AYAH.w){AYAH.w.terminate();AYAH.w=null;AYAH.ready=false;AYAH.wait.clear()}}catch(e){}
+  try{if(window.VOICE&&VOICE.stop)VOICE.stop()}catch(e){}
+  try{FINDER.shards.clear();FINDER_PLANS.clear();FINDER.lastX=null;if(window.ARCHIVE&&ARCHIVE.release)ARCHIVE.release()}catch(e){}
+  try{if(typeof FLOCAL!=="undefined"&&FLOCAL.db){FLOCAL.db.close();FLOCAL.db=null}}catch(e){}
+});
 $("#fVerseOpt").addEventListener("change",e=>{S.fVerses=e.target.checked;save()});
 /* record the clip with the microphone */
 /* the screen stays on while the finder works: listening, searching, and adding verses to the cards afterwards
