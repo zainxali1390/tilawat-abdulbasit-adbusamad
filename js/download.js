@@ -94,6 +94,9 @@ $("#sheetBody").addEventListener("click",e=>{
     const pb=row.querySelector(":scope>[data-play]");return pb?{tr:specTrack(pb.dataset.play),spec:pb.dataset.play}:null;
   };
   const stop=()=>{clearTimeout(tm);tm=null};
+  /* a new press always starts fresh: on phones a long press often ends with no click at all, so the "ignore the
+     next click" flag stayed on and swallowed the first tap on Download or Save in the sheet (Dec 2026) */
+  document.addEventListener("pointerdown",()=>{fired=false},{capture:true,passive:true});
   document.addEventListener("pointerdown",e=>{
     if(e.button)return;const tg=target(e.target);if(!tg||!tg.tr)return;
     fired=false;x0=e.clientX;y0=e.clientY;stop();

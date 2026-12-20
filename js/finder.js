@@ -1233,6 +1233,7 @@ async function finderShared(){
     const blob=await r.blob();await c.delete("shared-file");
     go("finder");toast(t("fShared"));setTimeout(()=>finderRun(blob),300)}catch(e){}
 }
+Object.assign(I18N.ur,{fLiveCheck:"ریکارڈنگ کے دوران تلاش جاری ہے",fLiveFound:"ریکارڈنگ کے دوران مل گئی، اس لیے ریکارڈنگ خود بخود رک گئی۔"});
 window.addEventListener("load",finderShared);
 /* reloading or closing the app while the finder works (Dec 2026 crash): the phone had to start the new page while the
    speech and voice models (in workers) and the index parts of the old one were still in memory, and ran out of memory.
