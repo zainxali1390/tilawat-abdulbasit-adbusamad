@@ -3,7 +3,8 @@
    Each person sees each entry once, the first time they open the app after it was added; seen ids are kept on the device.
    Several unseen entries show together in one pop-up. */
 const NEW_RECS=[
-  {id:"2026-12-hud-aqsa-1965",file:"rn-032.mp3"}
+  {id:"2026-12-hud-aqsa-1965",file:"rn-032.mp3"},
+  {id:"2026-12-qiyamah-egr-1950s",file:"egr-009.mp3"}
 ];
 const NR_KEY="seenNewRecs";
 function nrSeen(){try{return JSON.parse(localStorage.getItem(NR_KEY)||"[]")}catch(e){return[]}}
