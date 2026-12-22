@@ -614,3 +614,15 @@ The user's design: recognise the surah and ayat first, then search only the reco
 - **Measured (same runs, before → after).** 126 phone clips 93 % → 93 %, 0 wrong; 30 hidden 0 → 0 wrong; 60 fresh
   57 → 57, 60 fresh hidden 0 → 0 wrong; 87 late clips 81 → 81. The clip itself now says the recording may not be in
   the app.
+
+### Clips 1-2 % fast or slow under reverb (22 December 2026)
+
+- **The clip.** A 54 s TikTok of Al-Haqqah 21-24 (e:LV:eg-045, 38:13), 1.5 % fast with hall reverb, got only a "possible"
+  card after 99 s. The fixed steps go from 0 % to 3 %, and at the right speed each 15 s block held only 3-6 points.
+- **The change.** (1) Two early searches at +-1.5 % take the whole clip as one piece (14 points against 3 for the next
+  recording). (2) When the melody has measured a 1-4 % speed change and that search does not confirm, the whole clip is
+  searched as one piece at that speed, accepted only for the same recording within 3 s of the place the melody found.
+  A clip over 25 s searched as one piece needs 8 points over 6 s, not 6 over 3.
+- **Measured** (laptop, speech model not reachable): that clip possible 99 s -> confirmed 23 s; 12 new clips (8 with
+  reverb and a 1-2 % speed change, 2 speed only, 2 plain) 3 -> 9 found; their recordings hidden: 0 wrong (one card was a
+  listed copy).

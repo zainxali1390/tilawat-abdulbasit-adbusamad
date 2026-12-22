@@ -81,7 +81,7 @@ Object.assign(I18N.fr,{fTitle:"Retrouver une récitation"});Object.assign(I18N.d
    Yanbou Majlis bot. Empty: every search runs on the phone. When the server can't be reached the phone searches. */
 const FINDER_SERVER="";
 /* the finder's own version: change it with every change to how clips are searched (remembered weak answers are dropped) */
-const FINDER_ALGO="v160";
+const FINDER_ALGO="v199";
 const FINDER_EDIT_SECS=25;
 const FINDER={base:"fp/",man:null,manErr:null,shards:new Map(),busy:false,cache:null,exclude:null};
 const fx=(k,o)=>t(k).replace(/\{(\w)\}/g,(_,x)=>o[x]);
@@ -295,21 +295,29 @@ async function finderNarrow(x,dur,places,TM){
   const tries=finderEditList(dur);let real=0;
   for(let i=0;i<tries.length;i++){const [m,f,dn]=tries[i];
     if(i%4===0){finderStatus(t("fChecking"),"",i/tries.length);await new Promise(r=>setTimeout(r,0))}
-    const {blocks}=finderPlan(x,f,m,dn?4000:600,dn?[20,8]:null);
+    const {blocks}=finderPlan(x,f,m,dn===2?1800:dn?4000:600,finderEditDens(dn));
     for(const b of blocks)b.c=finderVote(b.lms,loc.shards,loc.man.tunit||1,false);
-    if(!finderSections({man:loc.man,blocks},true).some(r=>r.level==="confirmed"))continue;
+    if(!finderSections({man:loc.man,blocks,whole:dn===2&&dur>25},true).some(r=>r.level==="confirmed"))continue;
     TM.narrowTried=i+1;
     /* the full index decides */
-    const res2=await finderSearch(x,(a,b)=>finderStatus(t("fChecking"),"",a/b),f,m,dn?4000:600,dn?[20,8]:null),r2=finderSections(res2,true);real++;TM.narrowReal=real;
+    const res2=await finderSearch(x,(a,b)=>finderStatus(t("fChecking"),"",a/b),f,m,dn===2?1800:dn?4000:600,finderEditDens(dn)),r2=finderSections(res2,true);real++;TM.narrowReal=real;
     if(r2.some(r=>r.level==="confirmed"))return {res2,r2,m,f,note:finderEditNote(m,f)};
     if(real>=FINDER_REC.maxReal)break;
   }
   return null;
 }
 
+/* sound points and density of an edit search, from its third element: none: thinned; 1: dense; 2: the whole clip as one
+   piece, with all its ordinary sound points (finderPlan dens[2]) */
+const finderEditDens=dn=>dn===2?[...FPRINT.QUERY,1]:dn?[20,8]:null;
 /* the fixed edit searches, in order (finderRun's ladder, and the verse-narrowed search finderNarrow) */
 function finderEditList(dur){
   const tries=[["r",1/1.03],["t",1.03],["r",1/0.97],["t",0.97],["p",1],["p",-1],["r",1/1.06],["t",1.06],["r",1/0.94],["t",0.94],["p",2],["p",-2]];
+  /* half-way between no change and the 3 % steps (Dec 2026): a TikTok of Al-Haqqah 21-24 (Imam al-Shafi'i Mosque) sped up
+     1.5 % under hall reverb had 0 points at 0 % and 3 %; at 1.5 %, over the whole 54 s at once, 14 against 3 for the next
+     recording, but only 3-6 in each 15 s block. So these two search the clip as one piece */
+  const nf=dur<=90?2:0;if(nf)tries.unshift(["r",1/1.015,2],["r",1/0.985,2]);
+  tries.common=12+nf;   // the common searches, before the time limit and the verse check
   if(dur<=90){tries.push(["t",1.1],["t",1/1.1],["t",1.25],["t",0.8],["r",1/1.1],["r",1/0.9],["r",1/1.25],["r",1/0.8],["p",3],["p",-3],["p",4],["p",-4]);
     for(const sm of [1,-1,2,-2])for(const k of [1.1,1/1.1])tries.push(["pt",[sm,k]]);
     /* TikTok speeds (Dec 2026): sped up 15-20 %, the pitch rising with it, kept, or raised 2-3 semitones. Between the
@@ -335,7 +343,7 @@ function finderEditList(dur){
      whose recording was hidden */
   const PRIO=[["r",1/1.15],["r",1/0.92],["pt",[3,1.2]],["pt",[2,1.1]],["r",1/1.25],["p",4],["t",1.25],["r",1/0.9],["p",-3],["p",7],["t",1.15],["p",5]],
     same=(x,y)=>x[0]===y[0]&&JSON.stringify(x[1])===JSON.stringify(y[1]);
-  if(dur<=90){const pr=[];for(const q of PRIO){const j=tries.findIndex((x,k)=>k>=12&&same(x,q));if(j>=0){const x=tries.splice(j,1)[0];x.own=1;pr.push(x)}}tries.splice(12,0,...pr)}
+  if(dur<=90){const pr=[];for(const q of PRIO){const j=tries.findIndex((x,k)=>k>=tries.common&&same(x,q));if(j>=0){const x=tries.splice(j,1)[0];x.own=1;pr.push(x)}}tries.splice(tries.common,0,...pr)}
   return tries;
 }
 /* search: the whole clip if short, otherwise 15 s blocks every 7.5 s (to find several sections in a long video).
@@ -352,13 +360,14 @@ function finderPlan(x,factor,mode,budget,dens){
   else if(mode==="t"&&factor!==1){all=FPRINT.fingerprintTempo(x,FPRINT.QUERY,factor);ydur=dur*factor;T=Math.ceil(x.length/FPRINT.FP.hop*factor)}
   else{const y=factor&&factor!==1?FPRINT.resample(x,factor):x;all=FPRINT.fingerprint(y,FPRINT.QUERY);ydur=y.length/sr;T=Math.ceil(y.length/FPRINT.FP.hop)}
   const blocks=[];
-  if(ydur<=25)blocks.push({t0:0,t1:Infinity,lms:all});
+  const whole=!!(dens&&dens[2]);
+  if(ydur<=25||whole)blocks.push({t0:0,t1:Infinity,lms:all});
   else{const W=Math.round(15/SEC_PER_FRAME),H=Math.round(7.5/SEC_PER_FRAME);
     for(let s=0;s<T;s+=H){const lms=all.filter(([h,tq])=>tq>=s&&tq<s+W);if(lms.length>=20)blocks.push({t0:s,t1:s+W,lms});if(s+W>=T)break}}
   /* long clips: fewer landmarks per block, so the download stays small */
   const per=blocks.length>1?Math.max(90,Math.round((budget||2400)/blocks.length)):Math.min(dens?4000:900,budget||900);
   for(const b of blocks)if(b.lms.length>per){const step=b.lms.length/per;b.lms=Array.from({length:per},(_,i)=>b.lms[Math.floor(i*step)])}
-  return {blocks,all,ydur,T,ps,pk,dur};
+  return {blocks,all,ydur,T,ps,pk,dur,whole:whole&&ydur>25};
 }
 /* speed: the index parts the next search will need are downloaded while the current one is checked (they are kept in
    FINDER.shards, so that search then finds them ready). Only the downloads move earlier; what is matched is unchanged.
@@ -380,14 +389,14 @@ async function finderSearch(x,onStep,factor,mode,budget,dens){
   const k=mode+":"+JSON.stringify(factor)+":"+budget+":"+(dens?dens.join("/"):""),pre=FINDER_PLANS.get(k);
   /* mode "f": the plain clip, with each landmark's time neighbours (FINDER_FUZZ) */
   const fuzz=mode==="f";if(fuzz)mode="r";
-  const {blocks,all,ydur,T,ps,pk,dur}=pre&&pre.x===x?pre.plan:finderPlan(x,factor,mode,budget,dens);FINDER_PLANS.delete(k);
+  const {blocks,all,ydur,T,ps,pk,dur,whole}=pre&&pre.x===x?pre.plan:finderPlan(x,factor,mode,budget,dens);FINDER_PLANS.delete(k);
   const shards=await finderFetchAll(blocks.flatMap(b=>b.lms.map(l=>l[0])),onStep,fuzz);
   for(const b of blocks){b.c=finderVote(b.lms,shards,man.tunit||1,fuzz)}
   /* denser landmarks of the same signal, made only when a cut between two recordings has to be placed */
   const dense=()=>mode==="e"?FPRINT.fingerprintDerev(x,[20,8],ps,pk):ps?FPRINT.fingerprintShift(x,[20,8],ps,pk):mode==="t"&&factor!==1?FPRINT.fingerprintTempo(x,[20,8],factor):FPRINT.fingerprint(factor&&factor!==1?FPRINT.resample(x,factor):x,[20,8]);
   /* the signal in the search's time frame (time-stretched clips: times scaled by k), for finding cuts */
   const sig=ps||mode==="e"?{x,k:pk,semis:ps}:mode==="t"&&factor!==1?{x,k:factor}:{x:factor&&factor!==1?FPRINT.resample(x,factor):x,k:1};
-  return {man,blocks,shards,dur,ydur,all,T,dense,sig};
+  return {man,blocks,shards,dur,ydur,all,T,dense,sig,whole};
 }
 /* blocks agreeing on the same recording and offset become one section; scored against the best other recording */
 /* strict: a search with the clip's speed changed. Trying several speeds gives chance agreement several chances, so
@@ -413,8 +422,8 @@ function finderSections(res,strict){
     /* a copy is only shown as "the same recording" (and can be shown first) when it agrees in every block of the
        section and nearly as strongly overall; a file that agrees only partly may be a different performance */
     const sure=[...copies.values()].filter(c=>c.n===nb&&c.s>=0.7*s).map(c=>({rec:c.rec,off:c.off,s:c.s}));
-    const rival=s2*Math.max(1,nb*.6),need=6,ratio=2.5;
-    const level=s>=need*Math.min(nb,2)&&sp>=3&&s>=ratio*Math.max(rival,2)?"confirmed":(!strict&&s>=4&&sp>=2&&s>=1.8*Math.max(rival,2)?"possible":null);
+    const rival=s2*Math.max(1,nb*.6),need=res.whole?8:6,ratio=2.5;   /* a long clip searched as one piece has more chances of a chance agreement */
+    const level=s>=need*Math.min(nb,2)&&sp>=(res.whole?6:3)&&s>=ratio*Math.max(rival,2)?"confirmed":(!strict&&s>=4&&sp>=2&&s>=1.8*Math.max(rival,2)?"possible":null);
     if(!level||!isFinite(a))continue;
     const code=man.recs[sc.rec]&&man.recs[sc.rec][0];const tr=code&&trFromCode(code);if(!tr)continue;
     /* first estimate; finderRefine() then finds where the section really starts and ends, and the exact offset */
@@ -1000,8 +1009,10 @@ async function finderRun(blob,part){
          the pitch and speed were changed, even beyond the fixed steps below (a voice raised 5-8 semitones, a "chipmunk"
          video); one search at exactly that change can then confirm it */
       /* the first fixed search's index parts download while the melody guide listens */
-      const budOf=(dn)=>dn?(dur>90?4800:4000):(dur>90?1200:600);
-      finderPrefetch(dec.x,tries[0][0],tries[0][1],budOf(),null);
+      const budOf=(dn)=>dn===2?1800:dn?(dur>90?4800:4000):(dur>90?1200:600);
+      finderPrefetch(dec.x,tries[0][0],tries[0][1],budOf(tries[0][2]),finderEditDens(tries[0][2]));
+      /* the two 1.5 % searches of the whole clip run right after the echo search, before the semitone echo searches */
+      const fine=tries.splice(0,tries.common-12);
       const g=await finderGuide(blob,ingP);mark("guide");
       /* echo or hall reverb added (or played in a room): the same search with the echo removed, early, since it costs
          one search; with the melody's pitch and speed change when there is one */
@@ -1020,8 +1031,8 @@ async function finderRun(blob,part){
       const echo=FPRINT.echoScore?FPRINT.echoScore(dec.x):0;TM.echo=+echo.toFixed(3);
       const eAt=tries.findIndex(x=>x[0]==="e"),lad=[];
       if(echo>=0.06)for(const s of [1,-1,2,-2,3,-3,4,-4,5,-5,6,-6,7,-7,8,-8])if(!(g&&Math.abs(g.semis-s)<0.3&&Math.abs(g.k-1)<0.02))lad.push(["e",[s,1]]);
-      tries.splice(eAt+1,0,...lad);
-      const checks=new Set([eAt,eAt+lad.length,eAt+lad.length+12]);let followed=false;const probeAt=eAt+lad.length+12;let tB=0;
+      tries.splice(eAt+1,0,...fine,...lad);const lAt=eAt+fine.length;
+      const checks=new Set([eAt,lAt+lad.length,lAt+lad.length+12]);let followed=false;const probeAt=lAt+lad.length+12;let tB=0;
       for(let i=0;i<tries.length;i++){
         /* a time limit for the searches after the 12 common ones (Dec 2026, at the user's request): first all of them ran
            (a minute or more and up to 60 MB on a phone for a clip that is not in the app), then none (71 of 87 heavily
@@ -1030,8 +1041,8 @@ async function finderRun(blob,part){
         if(!part&&i>probeAt){if(!tB)tB=performance.now();else if(performance.now()-tB>FINDER_EDIT_SECS*1000){TM.cut=i;break}}
         const [m,f,dn]=tries[i];
         /* the next search's index parts download meanwhile */
-        if(tries[i+1]){const [m1,f1,d1]=tries[i+1];finderPrefetch(dec.x,m1,f1,budOf(d1),d1?[20,8]:null)}
-        const res2=await finderSearch(dec.x,(a,b)=>finderStatus(t("fSpeed"),"",Math.min(1,Math.max((i+a/b)/tries.length,tB?(probeAt+1)/tries.length+(1-(probeAt+1)/tries.length)*(performance.now()-tB)/(FINDER_EDIT_SECS*1000):0))),f,m,budOf(dn),dn?[20,8]:null),r2=finderSections(res2,true);TM.tries=i+1;
+        if(tries[i+1]){const [m1,f1,d1]=tries[i+1];finderPrefetch(dec.x,m1,f1,budOf(d1),finderEditDens(d1))}
+        const res2=await finderSearch(dec.x,(a,b)=>finderStatus(t("fSpeed"),"",Math.min(1,Math.max((i+a/b)/tries.length,tB?(probeAt+1)/tries.length+(1-(probeAt+1)/tries.length)*(performance.now()-tB)/(FINDER_EDIT_SECS*1000):0))),f,m,budOf(dn),finderEditDens(dn)),r2=finderSections(res2,true);TM.tries=i+1;
         /* the neighbour search goes to the engine only when it confirmed: its own sound points are those of the first
            search (the same clip and landmarks), so it gives only its candidates (no point counts twice). Unconfirmed, its
            extra candidates only crowded the engine's shortlist (2 sped-up clips lost their "possible" card), so it then
@@ -1057,7 +1068,7 @@ async function finderRun(blob,part){
         /* after the semitone echo searches: the one whose best recording led most clearly (5+ votes, 1.6 times the next)
            once more with four times the sound points; the same confirmation bar applies (hard-edit set: 6-7 votes at the
            right pitch become 9-14, wrong pitches stay at 0) */
-        if(lad.length&&i===eAt+lad.length){const b=finderEchoBest(tries,searches,eAt+1,eAt+lad.length);if(b){tries.splice(i+1,0,["e",b,1]);checks.clear();checks.add(i+1).add(i+13)}}
+        if(lad.length&&i===lAt+lad.length){const b=finderEchoBest(tries,searches,lAt+1,lAt+lad.length);if(b){tries.splice(i+1,0,["e",b,1]);checks.clear();checks.add(i+1).add(i+13)}}
         /* echo and a pitch shift together: the echo hides most of the sound points, and the melody too, so neither the
            echo search nor the pitch searches alone confirm it. After the last search, when one pitch or tempo search
            clearly pointed at one recording (4+ votes, twice the next), the echo search once more at that change */
@@ -1156,7 +1167,14 @@ async function finderRun(blob,part){
       const sp=engLog.filter(x=>x.mel>=0.8&&Math.abs(x.k-1)>=0.008&&Math.abs(x.k-1)<0.04&&Math.abs(-x.shift-12*Math.log2(x.k))<0.35&&(x.clipB-x.clipA)>=8).sort((a,b)=>b.mel-a.mel)[0];
       if(sp){try{const f=+(1/sp.k).toFixed(4),res2=await finderSearch(dec.x,(a,b)=>finderStatus(t("fChecking"),"",a/b),f,"r"),r2=finderSections(res2,true);
         if(r2.some(r=>r.level==="confirmed")){searches.push(res2);list=r2;res=res2;edit={mode:"r",f};TM.speedFix=+sp.k.toFixed(4);
-          notes.push(fx("fSpeedNote",{n:numFmt(Math.max(1,Math.round(Math.abs(sp.k-1)*100)))}));await runEngine()}}catch(e){}}
+          notes.push(fx("fSpeedNote",{n:numFmt(Math.max(1,Math.round(Math.abs(sp.k-1)*100)))}));await runEngine()}
+        /* still nothing: hall reverb leaves too few points in each 15 s block, so the whole clip once more as one piece, at
+           that speed and 0.15 % either side (over a minute, 0.15 % is already 0.1 s). Accepted only when it confirms the
+           very recording and moment the melody found: two independent measurements */
+        else if(dur>25&&dur<=90)for(const d of [0,-0.0015,0.0015]){const k2=sp.k+d,f2=+(1/k2).toFixed(4),r3=await finderSearch(dec.x,(a,b)=>finderStatus(t("fChecking"),"",a/b),f2,"r",4000,finderEditDens(2)),
+            l3=finderSections(r3,true).filter(r=>r.level==="confirmed"&&r.code===sp.code&&Math.abs(r.start-sp.start)<=3);
+          if(l3.length){searches.push(r3);list=l3;res=r3;edit={mode:"r",f:f2};TM.speedFix=+k2.toFixed(4);
+            notes.push(fx("fSpeedNote",{n:numFmt(Math.max(1,Math.round(Math.abs(k2-1)*100)))}));await runEngine();break}}}catch(e){}}
       /* a pitch change the full check measured (Dec 2026): the voice lowered or raised by a fraction of a semitone or more,
          with or without a tempo change, which the fixed searches only try in whole steps. When nothing is confirmed and,
          at the place the engine matched, the recording recites exactly the ayat the speech model heard (vexact), the sound
