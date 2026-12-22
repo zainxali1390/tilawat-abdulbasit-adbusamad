@@ -1,5 +1,5 @@
 /* Screens and back/forward navigation (hash names) */
-const SCREENS=["khatma","collections","area","loc","home","surahs","player","mushaf","translation","favourites","khatam","more","prefs","appearance","audio","about","language","finder","playlists","playlist","life"];
+const SCREENS=["khatma","collections","area","decade","loc","home","surahs","player","mushaf","translation","favourites","khatam","more","prefs","appearance","audio","about","language","finder","playlists","playlist","life"];
 const TABS=["home","surahs","favourites","more"];
 let navDepth=0;
 function show(id){
@@ -18,6 +18,7 @@ function show(id){
   if(id==="mushaf")mOpen();
   if(id!=="mushaf"&&typeof stopVerses==="function"&&vQ)stopVerses();
   if(id==="area")renderArea();
+  if(id==="decade")renderDecade();
   if(id==="loc")renderLoc();
   if(typeof syncRows==="function")setTimeout(syncRows,0);
   window.scrollTo(0,0);
@@ -33,4 +34,4 @@ window.addEventListener("hashchange",()=>{
   if(SCREENS.includes(id)){if(id!=="language"&&!S.lang){go("language",true);return}show(id)}
 });
 
-function renderAll(){LIB=null;renderCollections();if($("#area").classList.contains("on"))renderArea();if($("#loc").classList.contains("on"))renderLoc();renderSurahs();renderRecent();renderFavs();if(typeof renderPlaylists==="function"){renderPlaylists();renderPlaylist()}renderKhatam();if($("#mushaf").classList.contains("on")&&typeof mLabels==="function"){mLabels()}if($("#khatma").classList.contains("on"))drawKhatma&&kCur.K&&drawKhatma();renderTranslation();renderRecSel();renderToggles();updatePlayer()}
+function renderAll(){LIB=null;renderCollections();if($("#area").classList.contains("on"))renderArea();if($("#decade").classList.contains("on"))renderDecade();if($("#loc").classList.contains("on"))renderLoc();renderSurahs();renderRecent();renderFavs();if(typeof renderPlaylists==="function"){renderPlaylists();renderPlaylist()}renderKhatam();if($("#mushaf").classList.contains("on")&&typeof mLabels==="function"){mLabels()}if($("#khatma").classList.contains("on"))drawKhatma&&kCur.K&&drawKhatma();renderTranslation();renderRecSel();renderToggles();updatePlayer()}

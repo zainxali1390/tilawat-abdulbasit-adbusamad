@@ -105,20 +105,30 @@ function libBuild(){
     if(mode==="live"){const dc=libDecade(it[4]);kind="year";if(dc){en=dc;ar=LIB_DEC_AR[dc]||dc}else{en="Date not given";ar="بدون تاريخ"}}
     /* rare, lost & unknown recordings: filed by their own sections (rare / incomplete / corrected / archive) */
     if(a.id==="unknown"&&mode==="live"){en=sc.en;ar=sc.ar;kind="year"}
-    const id=libSlug(en);
+    let id=libSlug(en),parent=null;
+    /* a decade with its own sections (LIB_SPLIT): each section is a place of its own, opened from the decade's page */
+    const sp=mode==="live"&&kind==="year"&&LIB_SPLIT.find(x=>x.c===c.id&&x.dec===en);
+    if(sp){const own=sp.rx.test(sc.en);parent={id,en,ar};id+=own?"-sub":"-live";[en,ar]=own?[sp.en,sp.ar]:["Public","التلاوات الخارجية"]}
     let L=c.locs.get(id);
-    if(!L){L={id,en,ar,kind,country:c.id,refs:[],ord:a.id==="unknown"?si:0};c.locs.set(id,L)}
+    if(!L){L={id,en,ar,kind,parent,country:c.id,refs:[],ord:a.id==="unknown"?si:0};c.locs.set(id,L)}
     else if(!L.ar&&ar)L.ar=ar;
     L.refs.push([ai,si,ii]);c.n++;L.m=L.m||{live:0,radio:0,khatma:0};L.m[mode]++;c.m=c.m||{live:0,radio:0,khatma:0};c.m[mode]++;
     refOf.set(it[0]+":"+it[1],{c:c.id,l:id,mode});
   })));
-  for(const c of countries){c.locList=[...c.locs.values()].sort((x,y)=>LIB_KINDS.indexOf(x.kind)-LIB_KINDS.indexOf(y.kind)||(x.kind==="year"?((x.ord??0)-(y.ord??0)||x.en.localeCompare(y.en)):(y.refs.length-x.refs.length||x.en.localeCompare(y.en))))}
+  for(const c of countries){c.locList=[...c.locs.values()].sort((x,y)=>LIB_KINDS.indexOf(x.kind)-LIB_KINDS.indexOf(y.kind)||(x.kind==="year"?((x.ord??0)-(y.ord??0)||(x.parent||x).en.localeCompare((y.parent||y).en)):(y.refs.length-x.refs.length||x.en.localeCompare(y.en))))}
   /* the Sheikh's house is pinned first so it is easy to find */
   countries.sort((x,y)=>(y.id==="home")-(x.id==="home")||(x.id==="nocountry")-(y.id==="nocountry")||(x.id==="miscradio")-(y.id==="miscradio")||(x.id==="rare")-(y.id==="rare")||y.n-x.n);
   for(const c of countries)for(const l of c.locList)l.m=l.m||{live:0,radio:0,khatma:0};
   LIB={countries,byId,refOf};
   return LIB;
 }
+/* decades shown as sections: the recitations of the Shuwaikh school (its own topic in the group) apart from the others */
+const LIB_SPLIT=[{c:"kuwait",dec:"1960s",rx:/Shuwaikh/,en:"Shuwaikh Secondary School Mosque",ar:"مسجد ثانوية الشويخ"}];
+/* a country's places as listed: the sections of one decade count and show as one */
+const libPlaces=ls=>{const out=[],by=new Map();for(const l of ls){if(!l.parent){out.push(l);continue}
+  let g=by.get(l.parent.id);if(!g){g={...l.parent,kind:l.kind,ord:l.ord,country:l.country,subs:[],refs:[],m:{live:0,radio:0,khatma:0}};by.set(g.id,g);out.push(g)}
+  g.subs.push(l);g.refs.push(...l.refs);for(const k in g.m)g.m[k]+=l.m[k]}
+  return out};
 const lib=()=>LIB||libBuild();
 /* live and radio stay two separate collections (as the home screen shows them): a recording is radio when its source
    labels it radio or its place is a radio station; everything else (public recitations, TV, home…) is live */
@@ -159,7 +169,7 @@ function renderCollections(){
       (kh?`<button class="card libother" data-libkhatma>${fx2("libInKhatma",{n:numFmt(kh)})}</button>`:"");
   }else{
     const cs=L.countries.filter(c=>c.m[M]);
-    $("#colList").innerHTML=`<div class="agrid">${cs.map(c=>{const np=c.locList.filter(l=>l.m[M]).length;return `<button class="card atile" data-libc="${c.id}"><span class="an">${libName(c)}</span>${isAr()?"":`<span class="aa">${c.ar}</span>`}<span class="ac">${nRec(c.m[M])} · ${np} ${libUnit(M,np)}</span></button>`}).join("")}</div>`;
+    $("#colList").innerHTML=`<div class="agrid">${cs.map(c=>{const np=libPlaces(c.locList).filter(l=>l.m[M]).length;return `<button class="card atile" data-libc="${c.id}"><span class="an">${libName(c)}</span>${isAr()?"":`<span class="aa">${c.ar}</span>`}<span class="ac">${nRec(c.m[M])} · ${np} ${libUnit(M,np)}</span></button>`}).join("")}</div>`;
   }
   libHomeCount();
 }
@@ -173,18 +183,28 @@ $("#colList").addEventListener("click",e=>{const b=e.target.closest("[data-libc]
 function renderArea(){
   const {c}=libCur(),q=norm($("#eq").value||"");
   $("#areaTitle").textContent=libName(c);$("#areaAr").textContent=libOther(c);$("#areaAr").hidden=isAr();
-  const M=colMode(),np=c.locList.filter(l=>l.m[M]).length;
+  const M=colMode(),places=libPlaces(c.locList),np=places.filter(l=>l.m[M]).length;
   $("#areaCount").textContent=t(M==="radio"?"radioTitle":"liveTitle")+" · "+nRec(c.m[M])+" · "+np+" "+libUnit(M,np);
   let h="";
   for(const k of LIB_KINDS){
-    const ls=c.locList.filter(l=>l.kind===k&&l.m[M]&&(!q||norm(l.en+" "+l.ar).includes(q)||l.refs.some(r=>inColMode(r)&&norm(AREAS[r[0]].secs[r[1]].items[r[2]].slice(2).join(" ")).includes(q))));
+    const ls=places.filter(l=>l.kind===k&&l.m[M]&&(!q||norm(l.en+" "+l.ar).includes(q)||l.refs.some(r=>inColMode(r)&&norm(AREAS[r[0]].secs[r[1]].items[r[2]].slice(2).join(" ")).includes(q))));
     if(!ls.length)continue;
     h+=`<div class="sec"><h4>${t(LIB_KIND_KEY[k])}</h4></div><div class="card llist">${ls.map(l=>`<button class="lrow" data-libl="${l.id}"><span class="tx"><b>${libName(l)}</b>${libOther(l)?`<small lang="ar" dir="rtl">${l.ar}</small>`:""}</span><span class="cnt">${l.m[M]}</span><svg class="chev flip" data-ic="chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round">${P.chev}</svg></button>`).join("")}</div>`;
   }
   $("#eglist").innerHTML=h||`<div class="empty">${t("noResults")}</div>`;
 }
 $("#eq").addEventListener("input",renderArea);
-$("#eglist").addEventListener("click",e=>{const b=e.target.closest("[data-libl]");if(!b)return;S.libL=b.dataset.libl;S.libF={};save();$("#lq").value="";go("loc")});
+$("#eglist").addEventListener("click",e=>{const b=e.target.closest("[data-libl]");if(!b)return;
+  const d=libPlaces(libCur().c.locList).find(x=>x.id===b.dataset.libl);if(d&&d.subs){S.libD=d.id;save();go("decade");return}
+  S.libL=b.dataset.libl;S.libF={};save();$("#lq").value="";go("loc")});
+/* a decade with sections: one row for each, then its recordings */
+function renderDecade(){
+  const {c}=libCur(),M=colMode(),d=libPlaces(c.locList).find(x=>x.id===S.libD&&x.subs);if(!d)return;
+  $("#decTitle").textContent=libName(d);$("#decAr").textContent=libOther(d);$("#decAr").hidden=isAr()||!d.ar;
+  $("#decCount").textContent=libName(c)+" · "+t(M==="radio"?"radioTitle":"liveTitle")+" · "+nRec(d.m[M]);
+  $("#decList").innerHTML=`<div class="card llist">${d.subs.filter(l=>l.m[M]).sort((x,y)=>/-sub$/.test(x.id)-/-sub$/.test(y.id)).map(l=>`<button class="lrow" data-libsub="${l.id}"><span class="tx"><b>${libName(l)}</b>${libOther(l)?`<small lang="ar" dir="rtl">${l.ar}</small>`:""}</span><span class="cnt">${l.m[M]}</span><svg class="chev flip" data-ic="chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round">${P.chev}</svg></button>`).join("")}</div>`;
+}
+$("#decList").addEventListener("click",e=>{const b=e.target.closest("[data-libsub]");if(!b)return;S.libL=b.dataset.libsub;S.libF={};save();$("#lq").value="";go("loc")});
 /* a place: its recordings, with filters (type, year, surah, length) and sorting */
 function libRow(ai,si,ii,sub){
   const tr=egTrack(ai,si,ii),it=AREAS[ai].secs[si].items[ii],d=libLen(it);
@@ -215,7 +235,7 @@ function renderLoc(){
   const {c,l}=libCur();if(!l)return;
   $("#locTitle").textContent=libName(l);$("#locAr").textContent=libOther(l);$("#locAr").hidden=isAr()||!l.ar;
   const M=colMode(),mine=l.refs.filter(inColMode);
-  $("#locCountry").textContent=libName(c)+" · "+t(M==="radio"?"radioTitle":"liveTitle")+" · "+nRec(mine.length);
+  $("#locCountry").textContent=libName(c)+" · "+(l.parent?libName(l.parent)+" · ":"")+t(M==="radio"?"radioTitle":"liveTitle")+" · "+nRec(mine.length);
   const f=S.libF=S.libF||{};delete f.len;delete f.sort;
   /* filters offer only what this place has */
   const types=[...new Set(mine.map(r=>libRecType(...r)))],years=[...new Set(mine.map(r=>libDecade(AREAS[r[0]].secs[r[1]].items[r[2]][4])||"none"))].sort();
@@ -252,4 +272,4 @@ function libPickSheet(kind){
 $("#locFilters").addEventListener("click",e=>{const b=e.target.closest("[data-lpick]");if(b)libPickSheet(b.dataset.lpick)});
 $("#sheetBody").addEventListener("click",e=>{const b=e.target.closest("[data-libpick]");if(!b)return;S.libF=Object.assign(S.libF||{},{[b.dataset.libpick]:b.dataset.v});save();closeSheet();renderLoc()});
 /* older names used by other parts of the app */
-function renderEgypt(){renderCollections();if($("#area").classList.contains("on"))renderArea();if($("#loc").classList.contains("on"))renderLoc()}
+function renderEgypt(){renderCollections();if($("#area").classList.contains("on"))renderArea();if($("#decade").classList.contains("on"))renderDecade();if($("#loc").classList.contains("on"))renderLoc()}
