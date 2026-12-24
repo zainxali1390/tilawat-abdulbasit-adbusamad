@@ -52,7 +52,7 @@ jobs:
       - run: cd tools/verses && npm install --no-audit --no-fund --onnxruntime-node-install-cuda=skip
       - uses: actions/download-artifact@v4
         with: {name: todo}
-      - run: node tools/verses/analyse.mjs part --todo todo.json --part ${{ matrix.part }} --of $PARTS --out parts
+      - run: node tools/verses/analyse.mjs part --todo todo.json --part ${{ matrix.part }} --of $PARTS --model base --step 30 --out parts   # as the rest of the map (verse-rebuild.yml)
       - if: always()
         uses: actions/upload-artifact@v4
         with: {name: 'vm-part-${{ matrix.part }}', path: parts/, retention-days: 3}

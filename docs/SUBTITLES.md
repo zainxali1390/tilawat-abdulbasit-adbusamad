@@ -94,3 +94,10 @@ Your request: when the audio is unclear, the subtitles should use the surah and 
 | App test (`tools/test_subtitles.js`) | 42 checks pass, including the new "same ayah stays" check |
 
 A looser model check (0.35 or 0.5) placed more, but it also accepted 2–24 of the foreign stretches, so it was not used.
+
+## Timings on the wrong track, fixed (24 Dec 2026)
+
+- **What was wrong:** when quarter 38 left Khatmat al-Arbaʿ, the later tracks moved up one place but kept the timings stored under their old place. Quarters 40 to 240 (196 tracks) showed the ayat of the track before. Four radio recordings (el-012, 014, 016, 032) had timings from older audio. The verse map (`vm/`) had both faults, and also held older audio for 62 tracks of the two shared khatmas.
+- **Fix:** each timing moved back to its track (every length then matches the audio to 0.2 s); the four were timed again; outdated verse map entries were removed for the workflow to redo. Quarter 240 has no subtitles until the workflow has timed it. The old files are in `data/backups/timings-before-2026-12-24.tar.gz`.
+- **Check:** 224 of 226 titles with verse numbers match, the other two match when read by eye. In 90 s of real audio from quarters 40 and 41, 9 of 9 ayah pieces heard were right (0 of 9 before).
+- **So it can't happen again:** both manifests now keep a hash of the audio address each entry was made from. A code that plays another file is done again.

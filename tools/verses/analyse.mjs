@@ -27,6 +27,9 @@ const arg = (k, d) => { const i = process.argv.indexOf('--' + k); return i > 0 ?
 const STEP = +arg('step', 60), MODEL = arg('model', 'tiny');
 export const shardOf = code => { let h = 0x811c9dc5; for (const ch of Buffer.from(code, 'utf8')) { h ^= ch; h = Math.imul(h, 0x01000193) >>> 0; } return h % SHARDS; };
 const hex = n => n.toString(16).padStart(2, '0');
+/* the manifest keeps the hash of the address each recording was analysed from: a code that now plays another file (a khatma
+   track that moved up a place, replaced audio) is analysed again */
+const urlHash = u => { let h = 0x811c9dc5; for (const ch of Buffer.from(u, 'utf8')) { h ^= ch; h = Math.imul(h, 0x01000193) >>> 0; } return h.toString(16).padStart(8, '0'); };
 
 /* the app's matcher, loaded from js/ayah.js and js/quran-data.js (one implementation for the app and this tool) */
 function matcher() {
@@ -48,7 +51,7 @@ async function list() {
   execFileSync('python3', [path.join(ROOT, 'tools/fingerprint/build_index.py'), 'list', '--out', allf]);
   const all = JSON.parse(fs.readFileSync(allf, 'utf8')), man = manifest();
   /* --all: every recording again (a rebuild with another model or step) */
-  const todo = process.argv.includes('--all') ? all : all.filter(r => !man.recs[r.code] && !(man.failed || {})[r.code]);
+  const todo = process.argv.includes('--all') ? all : all.filter(r => man.recs[r.code] ? man.recs[r.code][2] && man.recs[r.code][2] !== urlHash(r.url) : !(man.failed || {})[r.code]);
   if (process.argv.includes('--retry-failed')) todo.push(...all.filter(r => (man.failed || {})[r.code]));
   fs.writeFileSync(out, JSON.stringify(todo));
   console.log('recordings', all.length, '| analysed', Object.keys(man.recs).length, '| to analyse', todo.length);
@@ -89,7 +92,7 @@ async function part() {
         wins.push([t, text, ...place(text)]);
       }
       fs.closeSync(fd);
-      res[rec.code] = {len: Math.round(len * 10) / 10, wins, secs: Math.round((Date.now() - tr) / 100) / 10};
+      res[rec.code] = {url: rec.url, len: Math.round(len * 10) / 10, wins, secs: Math.round((Date.now() - tr) / 100) / 10};
       console.log(`${i + 1}/${mine.length}`, rec.code.slice(0, 50), `${wins.length} windows`, wins.filter(w => w[7] === 2).length, 'confirmed', `${Math.round((Date.now() - t0) / 1000)} s`);
     } catch (e) { res[rec.code] = {err: String(e.message || e).slice(-160)}; }
     finally { for (const f of [raw, pcm]) try { fs.unlinkSync(f); } catch (e) {} }
@@ -124,7 +127,7 @@ async function merge() {
       if (r.err) { man.failed[code] = r.err; failed++; continue; }
       place[s][code] = r.wins.map(w => [w[0], ...w.slice(2)]);
       text[s][code] = r.wins.map(w => [w[0], w[1]]);
-      man.recs[code] = [r.len, r.wins.length];
+      man.recs[code] = r.url ? [r.len, r.wins.length, urlHash(r.url)] : [r.len, r.wins.length];
       delete man.failed[code];
       added++;
     }

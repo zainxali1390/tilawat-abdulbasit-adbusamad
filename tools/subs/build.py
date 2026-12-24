@@ -7,7 +7,7 @@
 Each recording is listened to by a Quran character model (emit.py) and every stretch of recitation is aligned to the
 Quran text (align.py). Only stretches whose alignment matches what the model heard are kept; the rest of the recording
 has no subtitle.
-  at/manifest.json     {v, built, model, recs: {code: [file, pieces, seconds covered, length]}, failed: {code: reason}}
+  at/manifest.json     {v, built, model, recs: {code: [file, pieces, seconds covered, length, address hash]}, failed: {code: reason}}
   at/<ff>/<file>.json  {p: [[start, end, surah, ayah, first word, last word], ...]}   times in 1/100 s
 file = FNV-1a (32 bit) of the code in hex, ff its first two characters (the same function as js/subtitles.js).
 """
@@ -51,7 +51,10 @@ def cmd_list(a):
     man = manifest()
     rid, want_all = run_request()
     if want_all and man.get('run') != rid: a.all = True; print('tools/subs/RUN asks for a full rebuild')
-    todo = recs if a.all else [r for r in recs if r['code'] not in man['recs'] and r['code'] not in man.get('failed', {})]
+    # also a recording whose code now plays another file (a khatma track that moved up a place, replaced audio): the
+    # manifest keeps the hash of the address each timing was made from
+    moved = lambda r: len(man['recs'][r['code']]) > 4 and man['recs'][r['code']][4] != fnv(r['url'])
+    todo = recs if a.all else [r for r in recs if (moved(r) if r['code'] in man['recs'] else r['code'] not in man.get('failed', {}))]
     if a.retry_failed: todo += [r for r in recs if r['code'] in man.get('failed', {})]
     json.dump(todo, open(a.out, 'w'))
     print('recordings', len(recs), '| with subtitles', len(man['recs']), '| to do', len(todo))
@@ -104,7 +107,7 @@ def cmd_part(a):
             p = compact(al)
             ok = [x for x in al if x['ok']]
             res[rec['code']] = {'len': round(len(w) / 16000, 1), 'p': p, 'u': unplaced(al), 'stretches': len(al), 'ok': len(ok),
-                                'cov': round(sum(x[1] - x[0] for x in p) / 100), 'secs': round(time.time() - tr, 1)}
+                                'url': rec['url'], 'cov': round(sum(x[1] - x[0] for x in p) / 100), 'secs': round(time.time() - tr, 1)}
             print(f"{i + 1}/{len(mine)} {rec['code'][:50]} {len(p)} pieces, {len(ok)}/{len(al)} stretches, "
                   f"{res[rec['code']]['cov']} of {round(len(w) / 16000)} s, {round(time.time() - t0)} s", flush=True)
         except Exception as e:
@@ -131,7 +134,7 @@ def cmd_merge(a):
             fid = fnv(code)
             d = os.path.join(AT, fid[:2]); os.makedirs(d, exist_ok=True)
             json.dump({'p': r['p'], 'u': r.get('u', [])}, open(os.path.join(d, fid + '.json'), 'w'), separators=(',', ':'))
-            man['recs'][code] = [fid, len(r['p']), r['cov'], r['len']]
+            man['recs'][code] = [fid, len(r['p']), r['cov'], r['len']] + ([fnv(r['url'])] if r.get('url') else [])
             man['failed'].pop(code, None); added += 1
     # recordings no longer in the app are dropped
     cur = {r['code'] for r in build_index.list_recs()}
