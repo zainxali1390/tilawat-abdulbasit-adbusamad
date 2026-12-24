@@ -51,6 +51,7 @@ E.run=async function(o){
   if(!skipMel)try{
     const mhm=await G.ARCHIVE.mhManifest(),look=await G.ARCHIVE.melodyLookup(G.MELODY.hashes(q,{expand:true}).map(x=>x[0]));
     const vote=G.MELODY.hashVote(q,look,{top:60,avgPost:mhm.entries/mhm.hashes}).list.filter(v=>!ex.has(mhm.recs[v.rec])).slice(0,30);
+    if(G.ARCHIVE.melodyAhead)await G.ARCHIVE.melodyAhead(vote.map(v=>[mhm.recs[v.rec],v.t-W,v.t+W]));
     for(const v of vote){const code=mhm.recs[v.rec],ref=await G.ARCHIVE.melodyAround(code,v.t-W,v.t+W),a=ref?G.MELODY.alignNear(q,ref,v.t):{score:0};
       mel.push({code,score:a.score||0,t:a.score>0?a.at:v.t,k:a.k})}
   }catch(e){mel=[]}   // the melody index is optional: without it the landmark and verse candidates remain
@@ -80,14 +81,17 @@ E.run=async function(o){
   if(!skipMel){const jobs=short.filter(s=>vOf.has(s.code)).flatMap(s=>{const v=vOf.get(s.code);return (v.ts&&v.ts.length?v.ts:[v.t]).slice(0,4).map(t=>[s.code,t])});
     let ji=0;const work=async()=>{while(ji<jobs.length){const [c,t]=jobs[ji++];try{await G.ARCHIVE.melodyAround(c,t-W,t+W)}catch(e){}}};
     await Promise.all(Array.from({length:Math.min(12,jobs.length)},work))}
+  /* the same for the place each shortlisted recording was suggested at, and its verse map (24 Dec 2026) */
+  if(G.ARCHIVE.melodyAhead)await Promise.all([G.ARCHIVE.melodyAhead(short.filter(s=>s.t!=null).map(s=>{const t=Math.round(s.t);return [s.code,t-W,t+W]})),
+    ...short.map(async s=>{try{await vmOf(s.code)}catch(e){}})]);
   /* every line in every shortlisted recording */
   step("checking",0.5);
   const recOf=new Map(man.recs.map((r,i)=>[r[0],i])),lines=[];
   for(let n=0;n<short.length;n++){
     const s=short[n],rec=recOf.get(s.code);if(rec==null)continue;step("checking",0.5+0.5*n/short.length);
-    const pairs=o.searches.flatMap(res=>G.MATCH.lmPairs(res,rec,secPF));
+    const lists=o.searches.map(res=>G.MATCH.lmPairs(res,rec,secPF)),pairs=lists.flat();
     let found=G.MATCH.lines(pairs,{maxLines:3,minInl:4});
-    const B0=G.MATCH.lmBest(o.searches,rec,secPF);
+    const B0=G.MATCH.lmBest(o.searches,rec,secPF,lists);
     /* the melody around every place this recording may hold the clip: the shortlist's time, the landmark line(s) */
     const spots=[s.t,B0.inliers>=3?B0.b:null,...found.map(L=>L.b)].filter(x=>x!=null);let ref=null;
     for(const t of [...new Set(spots.map(x=>Math.round(x)))])ref=await G.ARCHIVE.melodyAround(s.code,t-W,t+W)||ref;

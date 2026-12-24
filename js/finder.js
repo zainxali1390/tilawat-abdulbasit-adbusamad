@@ -81,7 +81,7 @@ Object.assign(I18N.fr,{fTitle:"Retrouver une récitation"});Object.assign(I18N.d
    Yanbou Majlis bot. Empty: every search runs on the phone. When the server can't be reached the phone searches. */
 const FINDER_SERVER="";
 /* the finder's own version: change it with every change to how clips are searched (remembered weak answers are dropped) */
-const FINDER_ALGO="v199";
+const FINDER_ALGO="v205";
 const FINDER_EDIT_SECS=25;
 const FINDER={base:"fp/",man:null,manErr:null,shards:new Map(),busy:false,cache:null,exclude:null};
 const fx=(k,o)=>t(k).replace(/\{(\w)\}/g,(_,x)=>o[x]);
@@ -104,6 +104,7 @@ async function finderManifest(){
   {let h=0x811c9dc5;const str=(FINDER.man.built||"")+"|"+FINDER.man.recs.map(r=>r[0]+"/"+r[1]).join("|");
    for(let i=0;i<str.length;i++){h^=str.charCodeAt(i);h=Math.imul(h,0x01000193)>>>0}FINDER.build=h.toString(36)}
   try{if(window.caches){const name="fp-index-"+FINDER.build;FINDER.cache=await caches.open(name);
+    FINDER.have=null;FINDER.cache.keys().then(ks=>{FINDER.have=new Set(ks.map(k=>k.url))}).catch(()=>{});
     caches.keys().then(ks=>ks.filter(k=>k.startsWith("fp-index-")&&k!==name).forEach(k=>caches.delete(k)))}}catch(e){FINDER.cache=null}
   return FINDER.man;
 }
@@ -113,7 +114,9 @@ async function finderManifest(){
 const FINDER_EMPTY=new ArrayBuffer(32);
 async function finderShardBytes(url){
   const c=FINDER.cache;
-  if(c){try{const hit=await c.match(url);if(hit)return hit.arrayBuffer()}catch(e){}}
+  /* speed: asking the phone's saved parts takes about a millisecond each, so only those known to be there are asked for */
+  const full=new URL(url,location.href).href;
+  if(c&&(!FINDER.have||FINDER.have.has(full))){try{const hit=await c.match(url);if(hit)return hit.arrayBuffer()}catch(e){}}
   let err,busy=0;
   /* the site answers "busy" (503/429) when a phone asks for too many parts at once (Dec 2026: one 35 s clip asks for
      about 6,000; on a phone so many failed that the search stopped with "Part of the index couldn't be downloaded").
@@ -127,13 +130,23 @@ async function finderShardBytes(url){
       if(r.status===503||r.status===429)busy=1;
       if(!r.ok)throw new Error("http "+r.status);
       const buf=await r.arrayBuffer();
-      if(c){try{c.put(url,new Response(buf.slice(0),{headers:{"content-type":"application/octet-stream"}}))}catch(e){}}
+      if(c)finderSave(url,full,buf);
       return buf;
     }catch(e){err=e}finally{if(to)clearTimeout(to)}
   }
   throw err;
 }
-const finderParse=buf=>{const dv=new DataView(buf),start=new Uint32Array(17);let o=32;for(let i=0;i<16;i++){start[i]=o;o+=4*dv.getUint16(i*2,true)}start[16]=o;return {dv,start}};
+/* the parts just downloaded are saved on the phone after the search, not during it */
+const FINDER_SAVE=[];let finderSaving=false;
+function finderSave(url,full,buf){FINDER_SAVE.push([url,full,buf]);if(!finderSaving){finderSaving=true;finderSaveRun()}}
+async function finderSaveRun(){
+  while(FINDER_SAVE.length){
+    if(FINDER.busy){await new Promise(r=>setTimeout(r,500));continue}
+    await Promise.all(FINDER_SAVE.splice(0,16).map(async([url,full,buf])=>{try{await FINDER.cache.put(url,new Response(buf,{headers:{"content-type":"application/octet-stream"}}));if(FINDER.have)FINDER.have.add(full)}catch(e){}}));
+  }
+  finderSaving=false;
+}
+const finderParse=buf=>{const dv=new DataView(buf),start=new Uint32Array(17);let o=32;for(let i=0;i<16;i++){start[i]=o;o+=4*dv.getUint16(i*2,true)}start[16]=o;return {dv,start,u32:new Uint32Array(buf,0,buf.byteLength>>2)}};
 function finderShard(s){
   if(!FINDER.shards.has(s))FINDER.shards.set(s,finderShardBytes(FINDER.base+"s/"+hex2(s>>8)+"/"+hex2(s&255)+".bin?b="+FINDER.build)
     .then(finderParse)
@@ -208,29 +221,51 @@ async function finderServer(url,dec){
    search only: the plain clip, mode "f", when the first search confirmed nothing (finderRun) */
 const FINDER_FUZZ=[0,1,-1],FINDER_FUZZ_MIN=10;
 const finderNb=(h,d)=>{if(!d)return h;const dt=(h&63)+d;return dt<FPRINT.FP.dtmin||dt>FPRINT.FP.dtmax?-1:h+d};
+/* speed (24 Dec 2026): the votes are counted in flat number tables, not in a Map of Sets (which took most of a search's
+   time on a phone). The landmarks come in time order, so a cell counts a clip moment once by remembering the last one it
+   got. Same candidates, same order (tools/engine/eval/test_speed.mjs compares it with the plain version) */
+let FV=null;
 function finderVote(lms,shards,tunit,fuzz){
-  const cells=new Map();   // rec*2^21 + offset → Set of clip moments
-  const add=(key,tq)=>{let s=cells.get(key);if(!s){s=new Set();cells.set(key,s)}s.add(tq)};
   /* only for 10 s of audio or more: a 5 s clip with its recording hidden was confirmed as another recording with the
      neighbours (few landmarks, three times the chances); every clip of 20 s gave no wrong one */
-  let t0=Infinity,t1=-Infinity;if(fuzz)for(const l of lms){if(l[1]<t0)t0=l[1];if(l[1]>t1)t1=l[1]}
+  let t0=Infinity,t1=-Infinity,sorted=true,pv=-Infinity;for(const l of lms){const q=l[1];if(q<t0)t0=q;if(q>t1)t1=q;if(q<pv)sorted=false;pv=q}
+  if(!sorted)lms=lms.slice().sort((a,b)=>a[1]-b[1]);
   const fz=fuzz&&(t1-t0)*FPRINT.FP.hop/FPRINT.FP.sr>=FINDER_FUZZ_MIN?FINDER_FUZZ:[0];
+  const jobs=[];let tot=0;
   for(const [h0,tq] of lms)for(const d of fz){
     const h=finderNb(h0,d);if(h<0)continue;
     const sh=shards.get(h>>4);if(!sh)continue;
     const lo=h&15,a=sh.start[lo],b=sh.start[lo+1];
-    if(b-a>4*600)continue;   /* a landmark found in hundreds of places says almost nothing */
-    for(let o=a;o<b;o+=4){const e=sh.dv.getUint32(o,true),rec=e>>>18,tr=(e&262143)*tunit;if(FINDER.exclude&&FINDER.exclude.has(rec))continue;const key=rec*2097152+(tr-tq+1048576);
-      add(key-1,tq);add(key,tq);add(key+1,tq);if(tunit>1)add(key+2,tq)}
+    if(b-a>4*600||b<=a)continue;   /* a landmark found in hundreds of places says almost nothing */
+    jobs.push(sh.u32,a>>2,b>>2,tq);tot+=(b-a)>>2;
   }
+  if(!tot)return [];
+  /* first a rough count of the hits per recording and 4 neighbouring offsets: a hit with fewer than 3 around it cannot be
+     in a cell that counts (3+ moments), and nearly all are such chance hits, so only the others go into the exact table */
+  let rs=1<<18;while(rs<tot*8&&rs<1<<23)rs<<=1;
+  if(!FV||FV.rs<rs)FV={...FV,rs,rough:new Uint16Array(rs)};
+  const R=FV.rough,rm=rs-1,ex=FINDER.exclude;R.fill(0,0,rs);
+  for(let j=0;j<jobs.length;j+=4){const u=jobs[j],b=jobs[j+2],tq=jobs[j+3];
+    for(let o=jobs[j+1];o<b;o++){const e=u[o];R[(Math.imul(e>>>18,0x9E3779B1)+(((e&262143)*tunit-tq+1048576)>>2))&rm]++}}
+  const hits=[];
+  for(let j=0;j<jobs.length;j+=4){const u=jobs[j],b=jobs[j+2],tq=jobs[j+3];
+    for(let o=jobs[j+1];o<b;o++){const e=u[o],rec=e>>>18,off=(e&262143)*tunit-tq+1048576,i=(Math.imul(rec,0x9E3779B1)+(off>>2))&rm;
+      if(R[i]+R[(i-1)&rm]+R[(i+1)&rm]>=3&&!(ex&&ex.has(rec)))hits.push(rec*2097152+off-1,tq)}}
+  /* cell = rec*2^21 + offset; an open hash table at most half full. n: distinct clip moments, a/z: the first and last,
+     sec/sp: the last second counted and how many */
+  const span=tunit>1?4:3;let size=1024,sft=22;while(size<hits.length*span){size<<=1;sft--}
+  if(!FV.size||FV.size<size)FV={...FV,size,key:new Float64Array(size),n:new Uint16Array(size),a:new Int32Array(size),z:new Int32Array(size),sec:new Int32Array(size),sp:new Uint16Array(size),order:new Int32Array(size>>1)};
+  const {key:K,n:N,a:A,z:Z,sec:SEC,sp:SP,order}=FV,mask=size-1;let cells=0;K.fill(-1,0,size);
+  for(let j=0;j<hits.length;j+=2){const k0=hits[j],tq=hits[j+1],s=Math.floor(tq/31);
+    for(let d=0;d<span;d++){const k=k0+d;let i=Math.imul(k|0,0x9E3779B1)>>>sft;
+      while(K[i]!==k&&K[i]!==-1)i=(i+1)&mask;
+      if(K[i]===-1){K[i]=k;N[i]=1;A[i]=Z[i]=tq;SEC[i]=s;SP[i]=1;order[cells++]=i}
+      else if(Z[i]!==tq){Z[i]=tq;N[i]++;if(SEC[i]!==s){SEC[i]=s;SP[i]++}}}}
   const best=new Map();
-  for(const [key,ts] of cells){
-    if(ts.size<3)continue;
-    const rec=Math.floor(key/2097152),s=ts.size,b=best.get(rec);
+  for(let c=0;c<cells;c++){const i=order[c],s=N[i];if(s<3)continue;
+    const rec=Math.floor(K[i]/2097152),b=best.get(rec);
     if(b&&b.s>=s)continue;
-    let a=Infinity,z=-Infinity;const secs=new Set();for(const t of ts){if(t<a)a=t;if(t>z)z=t;secs.add(Math.floor(t/31))}
-    best.set(rec,{rec,off:key%2097152-1048576,s,sp:secs.size,a,b:z});
-  }
+    best.set(rec,{rec,off:K[i]%2097152-1048576,s,sp:SP[i],a:A[i],b:Z[i]})}
   return [...best.values()].sort((x,y)=>y.s-x.s||y.sp-x.sp).slice(0,12);
 }
 
@@ -381,7 +416,7 @@ function finderPrefetch(x,mode,factor,budget,dens){
     const nb=h=>fuzz?FINDER_FUZZ.map(d=>finderNb(h,d)).filter(v=>v>=0).map(v=>v>>4):[h>>4];
     const need=[...new Set(plan.blocks.flatMap(b=>b.lms.flatMap(l=>nb(l[0]))))].filter(s=>!FINDER.shards.has(s));
     let i=0;const work=async()=>{while(i<need.length){const s=need[i++];try{await finderShard(s)}catch(e){}}};
-    for(let j=0;j<Math.min(12,need.length);j++)work();
+    for(let j=0;j<Math.min(24,need.length);j++)work();
   }catch(e){}
 }
 async function finderSearch(x,onStep,factor,mode,budget,dens){
@@ -885,6 +920,7 @@ async function finderGuide(blob,ingP){
     const TT=[...MELODY.TEMPI,1.33,1.39,1.45,1.5,1.56],FPS=MELODY.FPS;
     const vote=MELODY.hashVote(q,look,{top:20,avgPost:mhm.entries/mhm.hashes,tempi:TT}).list.filter(v=>!ex||!ex.has(mhm.recs[v.rec])).slice(0,8);
     const W=ing.dur*1.6+30;let best=null;
+    if(ARCHIVE.melodyAhead)await ARCHIVE.melodyAhead(vote.map(v=>[mhm.recs[v.rec],v.t-W,v.t+W]));
     for(const v of vote){const code=mhm.recs[v.rec],ref=await ARCHIVE.melodyAround(code,v.t-W,v.t+W);if(!ref)continue;
       const a0=Math.max(0,Math.round((v.t-15)*FPS)),z0=Math.min(ref.length,Math.round((v.t+q.length/FPS*1.6+15)*FPS));
       if(z0-a0<q.length*0.8)continue;
@@ -943,6 +979,7 @@ async function finderRun(blob,part){
         if(ck)finderCachePut(ck,{list:srv.list,notes:srv.notes||[],verses:srv.verses||null,searched:srv.searched,vmFound:FINDER.vmFound,algo:FINDER_ALGO});
         return}
     }
+    const warm=!part&&useVerses&&typeof ayahWarm==="function"?ayahWarm():null;
     finderStatus(t("fListening"));
     await new Promise(r=>setTimeout(r,30));
     const prog=(a,b)=>finderStatus(t("fSearching"),"",a/b);
@@ -970,7 +1007,7 @@ async function finderRun(blob,part){
           if(r2.some(r=>r.level==="confirmed")){const pct=numFmt(Math.max(1,Math.round(Math.abs(x.k-1)*100)));
             return {res2,r2,m,f:fv,note:m==="r"?fx("fSpeedNote",{n:pct}):m==="t"?fx("fSpeedTempo",{n:pct}):fx("fPitchNote",{n:(fv[0]>0?"+":"−")+numFmt(Math.abs(Math.round(fv[0]*2)/2))})+(Math.abs(fv[1]-1)>=0.02?" "+fx("fSpeedTempo",{n:numFmt(Math.round(Math.abs(fv[1]-1)*100))}):"")}}}catch(e){}}}
       return null};
-    let early=null,probed=false;
+    let early=null,probed=false,vstop=false;   // vstop: the sound searches run meanwhile (ahead) answered first
     /* the verses heard, then only the recordings that recite them (the user's design, Dec 2026): the speech model hears
        the ayat once, the engine checks every recording holding them by his melody (which survives pitch, speed and echo
        edits) and measures the edit there; one search at exactly that edit must then confirm it (fixSearch). Used first,
@@ -982,23 +1019,49 @@ async function finderRun(blob,part){
          melody measured over a cut clip blurs the edit (Dec 2026: a 100 s Johannesburg 1966 clip measured x1.032 over the
          whole clip, x1.037 over its start, and only the second confirmed). Its verses are then not kept for the whole clip */
       const long=dur>60;
-      try{AYAH.onModel=f=>finderStatus(t("fModel"),Math.round(f*100)+"%",f);
+      try{AYAH.onModel=f=>{if(!vstop)finderStatus(t("fModel"),Math.round(f*100)+"%",f)};
         const vb=long?new Blob([await finderWav(dec.ab,35)],{type:"audio/wav"}):blob;probed=true;
-        const heard=await ayahRecognise(dec.ab,finderVerseWins([],dec.ab.duration,dec.x),(a,n)=>{if(AYAH.ready)finderStatus(t("fVersesStep"),"",n>1?a/n:null)},rate);AYAH.onModel=null;if(rate===1||(heard||[]).some(v=>v&&v.place))early=heard;
-        const places=(heard||[]).map(v=>v&&v.place).filter(Boolean).map(p=>({su:p.surah,ay:p.ayah,su2:p.surah2,ay2:p.ayah2,level:p.level}));TM.early=places.length;
+        /* a clip heard in several stretches: as soon as one gives clear verses, the recordings that recite them are searched
+           while the next stretch is listened to (24 Dec 2026) */
+        const wins=finderVerseWins([],dec.ab.duration,dec.x),heard=[],pOf=l=>l.map(v=>v&&v.place).filter(Boolean).map(p=>({su:p.surah,ay:p.ayah,su2:p.surah2,ay2:p.ayah2,level:p.level}));
+        const hear=i=>{const p=ayahRecognise(dec.ab,[wins[i]],()=>{if(AYAH.ready&&!vstop)finderStatus(t("fVersesStep"),"",wins.length>1?i/wins.length:null)},rate);p.catch(()=>{});return p};
+        let next=wins.length?hear(0):null,tried=0;
+        for(let i=0;i<wins.length;i++){const cur=await next;if(vstop)return null;next=i+1<wins.length?hear(i+1):null;heard.push(...cur);
+          const pl=pOf(cur);if(next&&!S.fNarrowOff&&pl.some(p=>p.level==="confirmed")){tried++;const nr=await finderNarrow(dec.x,dur,pl,TM);if(vstop)return null;if(nr)return nr}}
+        AYAH.onModel=null;if(rate===1||(heard||[]).some(v=>v&&v.place))early=heard;
+        const places=pOf(heard);TM.early=places.length;
         if(!places.length)return null;
         /* the recordings that recite these ayat first, every edit tried on them (finderNarrow) */
-        if(!S.fNarrowOff){const nr=await finderNarrow(dec.x,dur,places,TM);if(nr)return nr}
+        if(!S.fNarrowOff){const nr=await finderNarrow(dec.x,dur,places,TM);if(vstop)return null;if(nr)return nr}
         const eng=await ENGINE.run({blob:vb,pre:!long&&FINDER.pre&&FINDER.pre.blob===blob?FINDER.pre:null,searches:long?[]:searches,places,man,echo:TM.echo||0,secPerFrame:SEC_PER_FRAME,vmOf,finder:[],
           exclude:FINDER.exclude?[...FINDER.exclude].map(i=>man.recs[i]&&man.recs[i][0]).filter(Boolean):[],onStep:(k,f)=>finderStatus(t("fChecking"),"",f)});
         return await fixSearch(eng.lineLog);
-      }catch(e){AYAH.onModel=null;return null}finally{finderStatus(t("fSpeed"))}};
+      }catch(e){if(!vstop)AYAH.onModel=null;return null}finally{if(!vstop)finderStatus(t("fSpeed"))}};
     mark("search");TM.tries=0;
+    const ahead=new Map(),aKey=(m,f,dn)=>m+":"+JSON.stringify(f)+":"+(dn||0);   // edit searches run while the verses were heard
+    const budOf=(dn)=>dn===2?1800:dn?(dur>90?4800:4000):(dur>90?1200:600);
     const searches=[res];   // every search, for the recognition engine (js/engine/pipeline.js)
     /* nothing certain: the clip may have been sped up or slowed down (common on social media), with the pitch
        changed too (resampled) or kept (time-stretched) */
     /* verse-first (above): when it confirms, the fixed edit searches below are skipped */
-    if(!list.some(r=>r.level==="confirmed")&&!part&&useVerses){const h=await verseProbe();mark("vfirst");
+    if(!list.some(r=>r.level==="confirmed")&&!part&&useVerses){
+      /* speed (24 Dec 2026): the speech model listens in its own worker for 5 s to half a minute, and the phone used to wait
+         for it. Now the first edit searches of the list below run meanwhile (the melody guide and the change it measured,
+         the time-neighbour search, the echo search, the two 1.5 % searches). Whichever confirms first ends it; what they
+         found is used by the list below, which then doesn't repeat them */
+      let stopAhead=false;
+      const run=async()=>{
+        ahead.g=await finderGuide(blob,ingP);ahead.guided=true;const g=ahead.g;
+        const l=[...(g?[g.r?["r",g.r]:["pt",[g.semis,g.k]]]:[]),["f",1],["e",g?[g.semis,g.k]:[0,1]]];
+        {const e=finderEditList(dur);l.push(...e.slice(0,e.common-12))}
+        for(const [m,f,dn] of l){if(stopAhead)return false;
+          const r=await finderSearch(dec.x,null,f,m,budOf(dn),finderEditDens(dn));ahead.set(aKey(m,f,dn),r);
+          if(finderSections(r,true).some(r=>r.level==="confirmed"))return true;
+          await new Promise(r=>setTimeout(r,0))}
+        return false};
+      const h=await new Promise(res=>{let n=2;const end=v=>{if(v)res(v);else if(!--n)res(null)};
+        verseProbe().then(h=>{if(h)stopAhead=true;end(h)},()=>end(null));
+        run().then(w=>{if(w){vstop=true;AYAH.onModel=null;TM.ahead=1}if(w)res(null);else end(null)},()=>end(null))});mark("vfirst");
       if(h){TM.vfirst=1;searches.push(h.res2);list=h.r2;res=h.res2;edit={mode:h.m,f:h.f};TM.pitchFix=h.f;notes.push(h.note)}}
     if(!list.some(r=>r.level==="confirmed")){
       /* edits seen on social media, most common first: small speed changes; tempo changes (pitch kept); pitch
@@ -1009,11 +1072,10 @@ async function finderRun(blob,part){
          the pitch and speed were changed, even beyond the fixed steps below (a voice raised 5-8 semitones, a "chipmunk"
          video); one search at exactly that change can then confirm it */
       /* the first fixed search's index parts download while the melody guide listens */
-      const budOf=(dn)=>dn===2?1800:dn?(dur>90?4800:4000):(dur>90?1200:600);
-      finderPrefetch(dec.x,tries[0][0],tries[0][1],budOf(tries[0][2]),finderEditDens(tries[0][2]));
+      if(!ahead.guided)finderPrefetch(dec.x,tries[0][0],tries[0][1],budOf(tries[0][2]),finderEditDens(tries[0][2]));
       /* the two 1.5 % searches of the whole clip run right after the echo search, before the semitone echo searches */
       const fine=tries.splice(0,tries.common-12);
-      const g=await finderGuide(blob,ingP);mark("guide");
+      const g=ahead.guided?ahead.g:await finderGuide(blob,ingP);mark("guide");
       /* echo or hall reverb added (or played in a room): the same search with the echo removed, early, since it costs
          one search; with the melody's pitch and speed change when there is one */
       tries.unshift(["e",g?[g.semis,g.k]:[0,1]]);
@@ -1040,9 +1102,9 @@ async function finderRun(blob,part){
            check below; a laptop gets through nearly all of them, a slow phone through the first ones */
         if(!part&&i>probeAt){if(!tB)tB=performance.now();else if(performance.now()-tB>FINDER_EDIT_SECS*1000){TM.cut=i;break}}
         const [m,f,dn]=tries[i];
-        /* the next search's index parts download meanwhile */
-        if(tries[i+1]){const [m1,f1,d1]=tries[i+1];finderPrefetch(dec.x,m1,f1,budOf(d1),finderEditDens(d1))}
-        const res2=await finderSearch(dec.x,(a,b)=>finderStatus(t("fSpeed"),"",Math.min(1,Math.max((i+a/b)/tries.length,tB?(probeAt+1)/tries.length+(1-(probeAt+1)/tries.length)*(performance.now()-tB)/(FINDER_EDIT_SECS*1000):0))),f,m,budOf(dn),finderEditDens(dn)),r2=finderSections(res2,true);TM.tries=i+1;
+        /* the next two searches' index parts download meanwhile */
+        for(const nx of tries.slice(i+1,i+3))if(!ahead.has(aKey(...nx))&&!ahead.has(aKey(m,f,dn))){const [m1,f1,d1]=nx;finderPrefetch(dec.x,m1,f1,budOf(d1),finderEditDens(d1))}
+        const res2=ahead.get(aKey(m,f,dn))||await finderSearch(dec.x,(a,b)=>finderStatus(t("fSpeed"),"",Math.min(1,Math.max((i+a/b)/tries.length,tB?(probeAt+1)/tries.length+(1-(probeAt+1)/tries.length)*(performance.now()-tB)/(FINDER_EDIT_SECS*1000):0))),f,m,budOf(dn),finderEditDens(dn)),r2=finderSections(res2,true);TM.tries=i+1;
         /* the neighbour search goes to the engine only when it confirmed: its own sound points are those of the first
            search (the same clip and landmarks), so it gives only its candidates (no point counts twice). Unconfirmed, its
            extra candidates only crowded the engine's shortlist (2 sped-up clips lost their "possible" card), so it then
@@ -1214,6 +1276,7 @@ async function finderRun(blob,part){
        to that card's stretch only, in the background, and adds the verses to it. The identification is already decided.
        A new search started meanwhile wins: this result is then dropped. FINDER.bg: for the tests */
     const miss=useVerses&&!needVerses?list.filter(r=>!(r.verse&&r.verse.place)&&!r.mapVerse&&r.clipA!=null):[];
+    if(warm&&!needVerses&&!miss.length)warm.then(w=>{if(w&&!FINDER.busy)ayahRest()});
     if(miss.length){const run=FINDER.run;FINDER.bg=(async()=>{try{
       const vs=await ayahRecognise(dec.ab,finderVerseWins(miss,dec.ab.duration),null,rate);
       if(FINDER.run!==run)return;let any=false;
@@ -1239,7 +1302,7 @@ async function finderRun(blob,part){
    Nothing saved is deleted. */
 const FINDER_KEEP=3000;
 function finderRelease(){try{const m=FINDER.shards;for(const k of m.keys()){if(m.size<=FINDER_KEEP)break;m.delete(k)}
-  FINDER_PLANS.clear();if(window.ARCHIVE&&ARCHIVE.release)ARCHIVE.release()}catch(e){}}
+  FINDER_PLANS.clear();FV=null;if(FPRINT.release)FPRINT.release();if(window.ARCHIVE&&ARCHIVE.release)ARCHIVE.release()}catch(e){}}
 for(const id of ["#fFile","#fFileA"])$(id).addEventListener("change",e=>{const f=e.target.files&&e.target.files[0];e.target.value="";if(f)finderRun(f)});
 $("#fResults").addEventListener("click",e=>{if(e.target.closest("[data-fretry]")&&FINDER.last)finderRun(FINDER.last)});
 /* a video or audio shared to the app from the gallery or another app (Android: Share → Abdul Basit).
@@ -1260,7 +1323,7 @@ window.addEventListener("load",finderShared);
 window.addEventListener("pagehide",()=>{
   try{if(typeof AYAH!=="undefined"&&AYAH.w){AYAH.w.terminate();AYAH.w=null;AYAH.ready=false;AYAH.wait.clear()}}catch(e){}
   try{if(window.VOICE&&VOICE.stop)VOICE.stop()}catch(e){}
-  try{FINDER.shards.clear();FINDER_PLANS.clear();FINDER.lastX=null;if(window.ARCHIVE&&ARCHIVE.release)ARCHIVE.release()}catch(e){}
+  try{FINDER.shards.clear();FINDER_PLANS.clear();FINDER_SAVE.length=0;FV=null;if(FPRINT.release)FPRINT.release();FINDER.lastX=null;if(window.ARCHIVE&&ARCHIVE.release)ARCHIVE.release()}catch(e){}
   try{if(typeof FLOCAL!=="undefined"&&FLOCAL.db){FLOCAL.db.close();FLOCAL.db=null}}catch(e){}
 });
 $("#fVerseOpt").addEventListener("change",e=>{S.fVerses=e.target.checked;save()});
@@ -1305,6 +1368,8 @@ $("#fRec").addEventListener("click",async()=>{
 function finderAbout(){
   finderRecLabel();
   $("#fVerseOpt").checked=S.fVerses!==false;
+  /* the list of recordings is read while the person picks a clip, so the search finds it ready */
+  finderManifest().then(()=>vmManifest()).catch(()=>{});
 }
 const _showF=show;show=function(id){_showF(id);if(id==="finder")finderAbout()};
 /* labels set from code follow a change of language */

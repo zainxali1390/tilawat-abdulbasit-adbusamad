@@ -80,12 +80,19 @@ function loadQuran(){
 
 /* the speech model runs in a worker, so the screen stays responsive */
 const AYAH_TJS="https://cdn.jsdelivr.net/npm/@huggingface/transformers@3.7.1/dist/transformers.min.js";
+/* speed (24 Dec 2026): on sound it can't make out the model can repeat a word or two until its limit of about 450 word
+   pieces (a 20 s clip under hall reverb: 33 s of listening, and ayahClean below then threw the loop away). It now stops
+   once the same 1-16 pieces have come at least 5 times in a row (20 pieces or more) */
 const AYAH_SRC=`let pipe=null;
+const loops=a=>{const n=a.length;for(let p=1;p<=16;p++){const L=Math.max(20,5*p);if(n<L+4)continue;let i=n-1;while(i>=n-L+p&&a[i]===a[i-p])i--;if(i<n-L+p)return true}return false};
 self.onmessage=async e=>{const m=e.data;
   try{
     if(!pipe){const T=await import("${AYAH_TJS}");T.env.allowRemoteModels=false;T.env.allowLocalModels=true;T.env.localModelPath=m.base;
       pipe=await T.pipeline("automatic-speech-recognition","whisper-base-ar-quran",{dtype:{encoder_model:"q8",decoder_model_merged:"q8"},device:"wasm",
         progress_callback:p=>{if(p.status==="progress")self.postMessage({type:"progress",file:p.file,loaded:p.loaded,total:p.total})}});
+      class Loop extends T.StoppingCriteria{_call(ids){return ids.map(loops)}}
+      const mo=pipe.model,get=mo._get_stopping_criteria;   /* the library drops the option on its way to this model, so the check is added here */
+      if(get)mo._get_stopping_criteria=function(...a){const l=get.apply(mo,a);l.push(new Loop());return l};
       self.postMessage({type:"ready"})}
     if(m.pcm){const o=await pipe(m.pcm,{language:"ar",task:"transcribe",chunk_length_s:30});self.postMessage({type:"text",id:m.id,text:o.text})}
   }catch(err){self.postMessage({type:"error",id:m.id,msg:String(err&&err.message||err)})}
@@ -103,6 +110,16 @@ function ayahWorker(){
   w.onerror=()=>{AYAH.wait.forEach(x=>x.rej(new Error("worker")));AYAH.wait.clear();AYAH.w=null};
   return AYAH.w=w;
 }
+/* speed: the model gets ready (about 4 s) while the first sound search runs, but only when it is already on the phone:
+   nothing is downloaded for a clip that may not need it. Returns true when it was started here */
+async function ayahWarm(){
+  if(AYAH.w||!window.caches)return false;
+  try{if(!await caches.has("transformers-cache"))return false;
+    const ks=await (await caches.open("transformers-cache")).keys();if(!ks.some(k=>/decoder_model_merged/.test(k.url))||AYAH.w)return false;
+    ayahWorker().postMessage({base:new URL("models/",location.href).href});return true}catch(e){return false}
+}
+/* the model put away again when nothing is waiting for it (it holds a lot of memory) */
+function ayahRest(){if(AYAH.w&&!AYAH.wait.size){AYAH.w.terminate();AYAH.w=null;AYAH.ready=false}}
 function ayahTranscribe(pcm){
   const id=++AYAH.seq,w=ayahWorker();
   return new Promise((res,rej)=>{AYAH.wait.set(id,{res,rej});w.postMessage({id,pcm,base:new URL("models/",location.href).href},[pcm.buffer])});

@@ -18,7 +18,8 @@ A.mfManifest=()=>getJSON("mf/manifest.json");
 const shardCache=new Map();
 A.melodyLookup=async function(hashes){
   const man=await A.mhManifest(),sub=man.sub||64,keys=[...new Set(hashes.map(h=>Math.floor(h/sub)))].filter(k=>!shardCache.has(man.build+"|"+k));
-  await pool(keys,8,async key=>{
+  /* 48 at once, not 8: each is a round trip, and they share one HTTP/2 connection (24 Dec 2026) */
+  await pool(keys,48,async key=>{
     const p="mh/s/"+(key>>8).toString(16).padStart(2,"0")+"/"+(key&255).toString(16).padStart(2,"0")+".bin?b="+man.build;
     /* the finder saved on the phone (js/finder-local.js): undefined = not saved there, null = no such part */
     const l=A.localShard?await A.localShard(key,man.build):undefined;
@@ -40,8 +41,17 @@ A.melody=async function(code){
    around one place in each). An HTTP Range request fetches frames t0..t1 (1 byte per 50 ms frame); a server that
    ignores Range sends the whole file, which is used as it is. The result is the full-length line (NaN outside the
    windows fetched so far), so every alignment works on it unchanged; windows of one recording are merged. */
-const win=new Map();
-A.melodyAround=async function(code,t0,t1){
+const win=new Map(),going=new Map();
+/* a window already on its way is shared, not asked for twice */
+A.melodyAround=function(code,t0,t1){
+  const k=code+"|"+t0+"|"+t1;let p=going.get(k);
+  if(!p){p=around(code,t0,t1).finally(()=>going.delete(k));going.set(k,p)}
+  return p;
+};
+/* speed: many windows [[code, t0, t1]] downloaded together, 12 at a time; the caller then finds them ready. Failures are
+   left for its own request */
+A.melodyAhead=list=>pool(list,12,([c,a,b])=>A.melodyAround(c,a,b).catch(()=>null));
+async function around(code,t0,t1){
   const man=await A.mfManifest(),e=man.recs[code];if(!e||!G.MELODY)return null;
   const n=e[1],a=Math.max(0,Math.floor(t0*20)),z=Math.min(n,Math.ceil(t1*20));if(z<=a)return null;
   let w=win.get(man.build+"|"+code);if(!w){w={m:new Float32Array(n).fill(NaN),have:[],full:false};win.set(man.build+"|"+code,w)}
@@ -52,7 +62,7 @@ A.melodyAround=async function(code,t0,t1){
   if(r.status===206&&b.length===z-a){w.m.set(u,a);w.have.push([a,z])}
   else{w.m.set(u.subarray(0,n),0);w.full=true}
   return w.m;
-};
+}
 /* the verse index is rebuilt whenever the verse map or the subtitle timings change (tools/engine/build_vi.mjs); its build
    date names the files, so a phone never mixes an old copy of one surah with a new one of another */
 A.viManifest=()=>getJSON("vi/manifest.json").catch(()=>null);

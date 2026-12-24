@@ -14,9 +14,11 @@ const X=G.MATCH||(G.MATCH={});
    resampled or stretched clip has its own time scale: ydur/dur) */
 X.lmPairs=function(res,rec,secPerFrame){
   const out=[],scale=res.ydur&&res.dur?res.ydur/res.dur:1,tunit=(res.man&&res.man.tunit)||1;
+  const e0=rec*262144;   // an entry is rec << 18 | time
   for(const b of res.blocks||[])for(const [h,tq] of b.lms){
     const sh=res.shards.get(h>>4);if(!sh)continue;const lo=h&15,a=sh.start[lo],z=sh.start[lo+1];
     if(z-a>4*600)continue;
+    if(sh.u32){const u=sh.u32;for(let o=a>>2,q=z>>2;o<q;o++){const d=u[o]-e0;if(d>=0&&d<262144)out.push({tc:tq*secPerFrame/scale,tr:d*tunit*secPerFrame})}continue}
     for(let o=a;o<z;o+=4){const e=sh.dv.getUint32(o,true);if(e>>>18!==rec)continue;out.push({tc:tq*secPerFrame/scale,tr:(e&262143)*tunit*secPerFrame})}
   }
   return out;
@@ -45,9 +47,10 @@ X.lmLine=function(pairs,opts){
   return {...best,n};
 };
 /* the best line over several searches (each with its own landmarks); searches: finderSearch results */
-X.lmBest=function(searches,rec,secPerFrame){
+/* lists: each search's lmPairs for this recording, when the caller has them already */
+X.lmBest=function(searches,rec,secPerFrame,lists){
   let best={inliers:0,n:0};
-  for(const res of searches){const L=X.lmLine(X.lmPairs(res,rec,secPerFrame));if(L.inliers>best.inliers)best={...L,mode:res.mode,f:res.f}}
+  for(let i=0;i<searches.length;i++){const res=searches[i],L=X.lmLine(lists?lists[i]:X.lmPairs(res,rec,secPerFrame));if(L.inliers>best.inliers)best={...L,mode:res.mode,f:res.f}}
   return best;
 };
 /* Step 11: where the matched recitation starts and ends, in the clip and in the recording.

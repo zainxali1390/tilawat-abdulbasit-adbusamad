@@ -104,12 +104,12 @@ ok(/finderSearch\(x,onStep,factor,mode,budget,dens\)/.test(src) && /tries\.splic
   ok(JSON.stringify(fu(tries, [S(1), S(3), S(3), S(3, 3), S(2), S(8, 2)])) === '[2,1.1]', 'follow-up: a pitch+tempo search lead -> its change'); }
 { const m = src.match(/function finderVote\([\s\S]*?\n}\n/), c = src.match(/const FINDER_FUZZ=[^\n]*\nconst finderNb=[^\n]*\n/); ok(!!m && !!c, 'finderVote and finderNb exist');
   const FPRINT = {FP: {dtmin: 2, dtmax: 48, hop: 256, sr: 8000}}, FINDER = {};
-  const vote = new Function('FPRINT', 'FINDER', c[0] + m[0] + 'return finderVote;')(FPRINT, FINDER);
+  const vote = new Function('FPRINT', 'FINDER', 'let FV=null;' + c[0] + m[0] + 'return finderVote;')(FPRINT, FINDER);
   /* recording 7 holds 6 landmarks whose time between peaks is one frame longer than in the clip (reverb smeared them),
      the clip spread over 20 s (625 frames); recording 7 is at offset 100 */
   const H = i => (i << 12) | ((3 + 32) << 6) | 10, shards = new Map();
   for (let i = 0; i < 6; i++) { const h = H(i) + 1, dv = new DataView(new ArrayBuffer(4)); dv.setUint32(0, ((7 << 18) | (100 + i * 120)) >>> 0, true);
-    const start = new Array(17).fill(0); for (let k = (h & 15) + 1; k < 17; k++) start[k] = 4; shards.set(h >> 4, {start, dv}); }
+    const start = new Array(17).fill(0); for (let k = (h & 15) + 1; k < 17; k++) start[k] = 4; shards.set(h >> 4, {start, dv, u32: new Uint32Array(dv.buffer)}); }
   const lms = Array.from({length: 6}, (_, i) => [H(i), i * 120]);
   const ex = vote(lms, shards, 1, false), fz = vote(lms, shards, 1, true);
   ok(ex.length === 0, 'exact landmarks: the smeared landmarks are not found');
@@ -118,7 +118,8 @@ ok(/finderSearch\(x,onStep,factor,mode,budget,dens\)/.test(src) && /tries\.splic
   ok(vote(short, shards, 1, true).length === 0, 'time neighbours: not used for under 10 s of audio'); }
 ok(/\(x\.vexact\|\|\(x\.agree&&x\.inl>=4\)\)&&x\.verse!=="contradict"&&\(x\.mel>=0\.55\|\|\(x\.vexact&&x\.verse==="agree"&&x\.mel>=0\.5\)\)/.test(src) && src.includes('const fs=m==="pt"?[0,0.04,-0.04,0.08,-0.08]') && /\["pt",\[\+\(-x\.shift\)\.toFixed\(2\),\+x\.k\.toFixed\(4\)\]\]/.test(src) && /TM\.pitchFix=h\.f/.test(src), 'a pitch change the engine measured where the heard ayat are recited gets one search at exactly that pitch and tempo');
 ok(/if\(i===probeAt&&useVerses&&!early&&!probed/.test(src) && /return await fixSearch\(eng\.lineLog\)/.test(src) && /verses=early&&!list\.length&&rate===1\?early:/.test(src), 'early verse check after the 12 common edit searches runs the exact search at once; its verses are reused');
-ok(/if\(!list\.some\(r=>r\.level==="confirmed"\)&&!part&&useVerses\)\{const h=await verseProbe\(\)/.test(src) && src.indexOf('await verseProbe();mark("vfirst")')<src.indexOf('const tries=[["r",1/1.03]'), 'verse-first: the verses heard, then only the recordings reciting them, before the fixed edit searches');
+ok(/if\(!list\.some\(r=>r\.level==="confirmed"\)&&!part&&useVerses\)\{/.test(src) && /verseProbe\(\)\.then\(/.test(src) && src.indexOf('mark("vfirst")')<src.indexOf('const tries=finderEditList(dur);\n      /* a melody-guided'), 'verse-first: the verses heard, then only the recordings reciting them, before the fixed edit searches');
+ok(/if\(finderSections\(r,true\)\.some\(r=>r\.level==="confirmed"\)\)return true/.test(src) && /ahead\.get\(aKey\(m,f,dn\)\)\|\|await finderSearch/.test(src) && src.includes('for(const [m,f,dn] of l){if(stopAhead)return false'), 'while the verses are heard, the first edit searches run; only a confirmed one ends the wait, and the list below reuses them');
 ok(/const xs=dur>60\?\[dec\.x,dec\.x\.subarray\(0,35\*FPRINT\.FP\.sr\)\]:\[dec\.x\]/.test(src) && /blob:vb,pre:!long/.test(src), 'a long clip: verse-first measures the edit on its first 35 s and also searches them');
 ok(/const FINDER_ALGO="v\d+"/.test(src) && /hit\.algo!==FINDER_ALGO&&!\(hit\.list\|\|\[\]\)\.some\(r=>r\.level==="confirmed"\)\)hit=null/.test(src) && (src.match(/algo:FINDER_ALGO\}/g)||[]).length===3, 'a remembered weak answer is reused only by the finder version that gave it');
 ok(src.includes('for(const x of [["r",1/1.15,1],["r",1/1.2,1],["t",1.15,1],["t",1.2,1],["pt",[3,1.2],1],["pt",[2,1.15],1]]){x.own=1;tries.push(x)}'), 'TikTok speeds: x1.15 and x1.2 (pitch with it, kept, or +2/+3 semitones) among the fixed searches, dense, marked own');

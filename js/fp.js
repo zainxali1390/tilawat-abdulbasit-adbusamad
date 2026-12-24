@@ -9,23 +9,38 @@ const N=FP.nfft,LOG=Math.log2(N),rev=new Uint16Array(N),cosT=new Float64Array(N/
 for(let i=0;i<N;i++){let r=0;for(let b=0;b<LOG;b++)r|=((i>>b)&1)<<(LOG-1-b);rev[i]=r;win[i]=0.5-0.5*Math.cos(2*Math.PI*i/(N-1))}
 for(let i=0;i<N/2;i++){cosT[i]=Math.cos(2*Math.PI*i/N);sinT[i]=-Math.sin(2*Math.PI*i/N)}
 const re=new Float64Array(N),im=new Float64Array(N);
-function frameSpec(x,off,out,o2){
+function frameSpec(x,off){
   for(let i=0;i<N;i++){re[rev[i]]=x[off+i]*win[i];im[rev[i]]=0}
-  for(let size=2;size<=N;size<<=1){const half=size>>1,step=N/size;
+  /* the first two rounds need no multiplications (their factors are 1 and -i), a quarter of the work */
+  for(let a=0;a<N;a+=4){const r0=re[a]+re[a+1],r1=re[a]-re[a+1],r2=re[a+2]+re[a+3],r3=re[a+2]-re[a+3];
+    re[a]=r0+r2;re[a+2]=r0-r2;im[a]=0;im[a+2]=0;re[a+1]=r1;re[a+3]=r1;im[a+1]=-r3;im[a+3]=r3}
+  for(let size=8;size<=N;size<<=1){const half=size>>1,step=N/size;
     for(let s=0;s<N;s+=size)for(let k=0;k<half;k++){const a=s+k,b=a+half,c=cosT[k*step],d=sinT[k*step];
       const tr=re[b]*c-im[b]*d,ti=re[b]*d+im[b]*c;re[b]=re[a]-tr;im[b]=im[a]-ti;re[a]+=tr;im[a]+=ti}}
-  if(!shiftR){for(let f=0;f<NB;f++){const k=f+FP.fmin;out[o2+f]=Math.log(Math.hypot(re[k],im[k])+1e-3)}return}
+}
+/* one frame's levels from its magnitudes (m, from o) */
+function readSpec(m,o,out,o2,shiftR){
+  if(!shiftR){for(let f=0,k=o+FP.fmin;f<NB;f++,k++)out[o2+f]=Math.log(m[k]+1e-3);return}
   /* pitch-shifted clip: read each bin's magnitude at the frequency it was moved to (bin k of the original sits at
      k·r in a clip raised by s semitones, r = 2^(s/12)), linearly interpolated; past the top of the clip's band: silence */
-  for(let k=0;k<=N/2;k++)mag[k]=Math.hypot(re[k],im[k]);
   for(let f=0;f<NB;f++){const p=(f+FP.fmin)*shiftR,a=Math.floor(p),w=p-a;
-    const v=a+1<=N/2?mag[a]*(1-w)+mag[a+1]*w:0;out[o2+f]=Math.log(v+1e-3)}
+    const v=a+1<=N/2?m[o+a]*(1-w)+m[o+a+1]*w:0;out[o2+f]=Math.log(v+1e-3)}
 }
-const mag=new Float64Array(N/2+1);let shiftR=0;
+/* speed (24 Dec 2026): every pitch, tempo and echo search of a clip reads the same spectrum, so its magnitudes are kept
+   for the clip searched last (up to 2 minutes of it: 2 MB per 30 s), and so are its peaks. The results are the same */
+const NM=N/2+1;let kept={x:null,M:null,pk:null};
+function keep(x){if(kept.x!==x)kept={x,M:null,pk:new Map()};return kept}
+function release(){kept={x:null,M:null,pk:null}}
+function mags(x,T){
+  const c=kept.x===x&&x.length<=FP.sr*120?kept:null;if(c&&c.M)return c.M;
+  const M=new Float64Array(T*NM);
+  for(let t=0;t<T;t++){frameSpec(x,t*FP.hop);const o=t*NM;for(let k=0;k<NM;k++)M[o+k]=Math.sqrt(re[k]*re[k]+im[k]*im[k])}
+  if(c)c.M=M;return M;
+}
 function spectrogram(x,semis){
   const T=x.length<N?0:Math.floor((x.length-N)/FP.hop)+1,L=new Float32Array(T*NB);
-  shiftR=semis?Math.pow(2,semis/12):0;
-  try{for(let t=0;t<T;t++)frameSpec(x,t*FP.hop,L,t*NB)}finally{shiftR=0}
+  const M=mags(x,T),shiftR=semis?Math.pow(2,semis/12):0;
+  for(let t=0;t<T;t++)readSpec(M,t*NM,L,t*NB,shiftR);
   return {T,L};
 }
 function peaks(S,perSec){
@@ -34,12 +49,14 @@ function peaks(S,perSec){
   const E=new Float32Array(T*NB),cs=new Float64Array((T+1)*NB),w=FP.white;
   for(let t=0;t<T;t++)for(let f=0;f<NB;f++)cs[(t+1)*NB+f]=cs[t*NB+f]+L[t*NB+f];
   for(let t=0;t<T;t++){const lo=Math.max(0,t-w),hi=Math.min(T,t+w+1),n=hi-lo;for(let f=0;f<NB;f++)E[t*NB+f]=L[t*NB+f]-Math.fround((cs[hi*NB+f]-cs[lo*NB+f])/n)}
-  /* neighbourhood maximum: ±pf bins, then ±pt frames */
-  const M1=new Float32Array(T*NB),M=new Float32Array(T*NB);
-  for(let t=0;t<T;t++)for(let f=0;f<NB;f++){let m=-Infinity;for(let k=Math.max(0,f-FP.pf);k<=Math.min(NB-1,f+FP.pf);k++){const v=E[t*NB+k];if(v>m)m=v}M1[t*NB+f]=m}
-  for(let t=0;t<T;t++)for(let f=0;f<NB;f++){let m=-Infinity;for(let k=Math.max(0,t-FP.pt);k<=Math.min(T-1,t+FP.pt);k++){const v=M1[k*NB+f];if(v>m)m=v}M[t*NB+f]=m}
-  const cand=[];
-  for(let t=0;t<T;t++)for(let f=0;f<NB;f++){const v=E[t*NB+f];if(v===M[t*NB+f]&&v>FP.thresh)cand.push([t,f,v])}
+  /* peaks: no louder point within ±pf bins and ±pt frames. Most points have a louder one right beside them, so those
+     are looked at first and few points need the whole neighbourhood */
+  const cand=[],pf=FP.pf,pt=FP.pt;
+  for(let t=0;t<T;t++)for(let f=0,i=t*NB;f<NB;f++,i++){const v=E[i];
+    if(!(v>FP.thresh)||(f>0&&E[i-1]>v)||(f<NB-1&&E[i+1]>v)||(t>0&&E[i-NB]>v)||(t<T-1&&E[i+NB]>v))continue;
+    const f0=f>pf?f-pf:0,f1=f+pf<NB-1?f+pf:NB-1,t0=t>pt?t-pt:0,t1=t+pt<T-1?t+pt:T-1;let ok=true;
+    for(let u=t0;u<=t1&&ok;u++){const o=u*NB;for(let g=f0;g<=f1;g++)if(E[o+g]>v){ok=false;break}}
+    if(ok)cand.push([t,f,v])}
   /* the strongest per_sec in each ~1 s block */
   const byBlk=new Map();
   for(const c of cand){const b=Math.floor(c[0]/FP.block);if(!byBlk.has(b))byBlk.set(b,[]);byBlk.get(b).push(c)}
@@ -54,6 +71,10 @@ function landmarks(pk,fan){
     for(let j=i+1;j<pk.length&&got<fan;j++){const [t2,f2]=pk[j],dt=t2-t1;if(dt>FP.dtmax)break;const df=f2-f1;
       if(dt>=FP.dtmin&&df>=-FP.dfmax&&df<=FP.dfmax){out.push([(f1<<12)|((df+32)<<6)|dt,t1]);got++}}}
   return out;
+}
+/* the peaks of the clip kept (above), once per pitch change */
+function peaksOf(x,semis,perSec){
+  const c=keep(x),k=(semis||0)+"/"+perSec;let p=c.pk.get(k);if(!p)c.pk.set(k,p=peaks(spectrogram(x,semis),perSec));return p;
 }
 function fingerprint(x,density){return landmarks(peaks(spectrogram(x),density[0]),density[1])}
 /* echo and reverb removal (a clip with added echo, or played in a hall): in each frequency band, the level a decaying
@@ -72,7 +93,7 @@ function dereverb(S){
 }
 /* the same with the echo removed; semis / k as in fingerprintShift (0 and 1: no pitch or speed change) */
 function fingerprintDerev(x,density,semis,k){
-  const pk=peaks(dereverb(spectrogram(x,semis||0)),density[0]);
+  keep(x);const pk=peaks(dereverb(spectrogram(x,semis||0)),density[0]);
   if(!k||k===1)return landmarks(pk,density[1]);
   const seen=new Set(),out=[];
   for(const [t,f,v] of pk){const t2=Math.round(t*k),key=t2*256+f;if(seen.has(key))continue;seen.add(key);out.push([t2,f,v])}
@@ -84,7 +105,7 @@ function resample(x,factor){const n=Math.floor(x.length/factor),y=new Float32Arr
 /* a clip sped up or slowed down WITHOUT changing the pitch (what most video apps do): the peaks keep their
    frequencies and only their times are stretched by k (original length / clip length) */
 function fingerprintTempo(x,density,k){
-  const pk=peaks(spectrogram(x),density[0]),seen=new Set(),out=[];
+  const pk=peaksOf(x,0,density[0]),seen=new Set(),out=[];
   for(const [t,f,v] of pk){const t2=Math.round(t*k),key=t2*256+f;if(seen.has(key))continue;seen.add(key);out.push([t2,f,v])}
   out.sort((a,b)=>a[0]-b[0]||a[1]-b[1]);
   return landmarks(out,density[1]);
@@ -92,7 +113,7 @@ function fingerprintTempo(x,density,k){
 /* a clip whose pitch was shifted by `semis` semitones (with the tempo kept), and optionally time-stretched by k: the
    spectrum is read back at the original frequencies before the peaks are picked, so the landmarks match the index again */
 function fingerprintShift(x,density,semis,k){
-  const pk=peaks(spectrogram(x,semis),density[0]);
+  const pk=peaksOf(x,semis,density[0]);
   if(!k||k===1)return landmarks(pk,density[1]);
   const seen=new Set(),out=[];
   for(const [t,f,v] of pk){const t2=Math.round(t*k),key=t2*256+f;if(seen.has(key))continue;seen.add(key);out.push([t2,f,v])}
@@ -114,5 +135,5 @@ function echoScore(x){
   let bump=0;for(let d=4;d<=26;d++){const v=Sd[d]-(Sd[d-2]+Sd[d+2])/2;if(v>bump)bump=v}
   return bump;
 }
-G.FPRINT={FP,spectrogram,peaks,landmarks,fingerprint,fingerprintTempo,fingerprintShift,fingerprintDerev,dereverb,resample,echoScore,QUERY:[10,4],INDEX:[6,3]};
+G.FPRINT={FP,spectrogram,peaks,landmarks,fingerprint,fingerprintTempo,fingerprintShift,fingerprintDerev,dereverb,resample,echoScore,release,QUERY:[10,4],INDEX:[6,3]};
 })(typeof window!=="undefined"?window:globalThis);
