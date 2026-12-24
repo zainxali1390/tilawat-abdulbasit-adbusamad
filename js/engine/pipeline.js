@@ -124,7 +124,7 @@ E.run=async function(o){
     }
   }
   /* the parts, each with its own level */
-  const parts=G.MATCH.parts(lines).map(p=>{
+  let parts=G.MATCH.parts(lines).map(p=>{
     const over=lines.filter(l=>l.ts&&Math.min(l.ts.clipB,p.ts.clipB)-Math.max(l.ts.clipA,p.ts.clipA)>0.5*(p.ts.clipB-p.ts.clipA));
     const fin=(o.finder||[]).filter(f=>{if(f.clipA==null)return false;const ov=Math.min(f.clipB,p.ts.clipB)-Math.max(f.clipA,p.ts.clipA);return ov>0.5*(p.ts.clipB-p.ts.clipA)&&ov>0.5*(f.clipB-f.clipA)});
     const d=G.VERIFY.decide(over,fin,{echo:o.echo||0});
@@ -138,9 +138,51 @@ E.run=async function(o){
     return {level:d.level,code:d.top?d.top.code:null,clipA:fts?fts.clipA:p.ts.clipA,clipB:fts?fts.clipB:p.ts.clipB,start:ts?ts.start:null,end:ts?ts.end:null,
       k:p.ts.k,shift:p.mel.shift!=null?p.mel.shift:null,reasons:d.reasons,copies};
   });
+  /* one recording cannot be the source of two overlapping stretches at two speeds: weak parts ("possible") that claim the
+     same stretch of one recording at speeds over 5 % apart are both chance (benchmark, h05 hidden: x0.77 and x1.15) */
+  const clash=(p,r)=>p!==r&&p.level==="possible"&&r.level==="possible"&&p.code===r.code&&p.k&&r.k&&p.start!=null&&r.start!=null&&
+    Math.abs(p.k/r.k-1)>0.05&&Math.min(p.end,r.end)>Math.max(p.start,r.start)-5;
+  parts=parts.filter((p,i,all)=>!all.some(r=>clash(p,r)));
+  let voted=null;
+  if(o.votes&&!parts.some(p=>p.level==="confirmed"||p.level==="high")){
+    try{voted=await E.votes(o.votes,q,{ing,ex,W})}catch(e){voted=null}
+    if(voted){const e=man.recs.find(r=>r[0]===voted.code),dur=e?e[1]:Infinity,vm=await vmOf(voted.code),end=Math.min(dur,voted.at+voted.k*ing.dur);
+      if(G.MATCH.verseCheck(vm,voted.at,end,o.places||[])==="contradict")voted=null;
+      else if(!parts.some(p=>p.code===voted.code&&p.start!=null&&Math.abs(p.start-p.clipA*voted.k-voted.at)<2))
+        parts=[{level:"possible",code:voted.code,clipA:0,clipB:ing.dur,start:voted.at,end,k:voted.k,shift:voted.shift,
+          reasons:[{k:"points",inl:voted.s},{k:"melody",mel:Math.round(voted.score*100)}],copies:[]}]}
+  }
   step("done",1);
   /* every line compared, for measurement (tools/engine/eval/run_finder.js); not shown */
   const lineLog=lines.map(l=>({code:l.code,inl:l.lm.inl,mel:+(l.mel.score||0).toFixed(3),k:l.mel.k,shift:l.mel.shift,agree:!!l.agree,verse:l.verse,vexact:!!l.vexact,vr:!!l.line._verse,start:l.ts?+l.ts.start.toFixed(2):null,clipA:l.ts?l.ts.clipA:null,clipB:l.ts?l.ts.clipB:null}));
-  return {parts,pcm:ing.pcm,dur:ing.dur,skippedMelody:skipMel,lineLog,short:short.map(s=>({code:s.code,t:s.t,src:s.src}))};
+  return {parts,pcm:ing.pcm,dur:ing.dur,skippedMelody:skipMel,lineLog,voted,short:short.map(s=>({code:s.code,t:s.t,src:s.src}))};
+};
+/* The weak votes of the sound searches, each checked by the melody (docs/RECOGNITION-VOTES.md). A heavily changed clip can
+   leave its recording only 3 matching points in the one search that undoes the change: far too few to confirm, and it
+   then drowns among hundreds of chance votes outside the shortlist. But such a vote is a full statement: this recording,
+   this second, this speed and this pitch change. The melody measures the same four things from other evidence, so:
+     1. quick check at the vote's own place and speed; nearly all chance votes end here;
+     2. the melody aligned freely (any speed, any key, 15 s around): it must land by itself on the vote's second (1 s),
+        speed (2 %) and pitch change (half a semitone), with a score of 0.7 or more.
+   Measured: 28,286 votes of 99 runs without the recording in the library: highest chance score 0.59.
+   votes: [{mode, f, blocks:[{c:[{rec,off,s,sp}]}], man}] → {code, at, k, shift, score, s} or null */
+E.VOTES={max:300,minDur:12,quick:0.45,min:0.7,dt:1,dk:0.02,ds:0.5};
+/* [speed, pitch change] of recording against clip that a search undoes */
+E.voteEdit=(m,f)=>m==="r"||m==="f"?[1/f,-12*Math.log2(1/f)]:m==="t"?[1/f,0]:m==="p"?[1,-f]:[f[1],-f[0]];
+E.votes=async function(votes,q,o){
+  const R=E.VOTES,M=G.MELODY,H=new Map();if(o.ing.dur<R.minDur)return null;
+  for(const v of votes){const [k,sh]=E.voteEdit(v.mode,v.f);
+    for(const b of v.blocks)for(const c of b.c||[]){if(!(c.s>=3))continue;const code=v.man.recs[c.rec][0];if(o.ex.has(code))continue;
+      const t=c.off*v.spf,key=code+"|"+Math.round(t)+"|"+k.toFixed(2)+"|"+Math.round(sh),h=H.get(key);
+      if(!h||c.s>h.s)H.set(key,{code,t,k,sh,s:c.s,sp:c.sp})}}
+  const L=[...H.values()].sort((a,b)=>b.s-a.s||b.sp-a.sp).slice(0,R.max),win=h=>{const t=Math.round(h.t);return [h.code,t-o.W,t+o.W]};
+  if(G.ARCHIVE.melodyAhead)await G.ARCHIVE.melodyAhead(L.map(win));
+  let best=null;
+  for(const h of L){const ref=await G.ARCHIVE.melodyAround(...win(h)).catch(()=>null);if(!ref)continue;
+    const g=M.alignNear(q,ref,h.t,1.5,{tempi:[h.k],refine:false});if(!(g.score>=R.quick)||Math.abs(g.shift-h.sh)>2*R.ds)continue;
+    const a=M.alignNear(q,ref,h.t);
+    if(a.score>=R.min&&Math.abs(a.k/h.k-1)<=R.dk&&Math.abs(a.shift-h.sh)<=R.ds&&Math.abs(a.at-h.t)<=R.dt&&(!best||a.score>best.score))
+      best={code:h.code,at:a.at,k:a.k,shift:a.shift,score:a.score,s:h.s}}
+  return best;
 };
 })(typeof window!=="undefined"?window:globalThis);

@@ -1,0 +1,29 @@
+# The finder's benchmark
+
+Fixed clips, run through the real app in a browser, compared clip by clip with the saved result of the last released version.
+
+- **174 clips, 232 runs**: 29 passages of the library with 27 kinds of edit (plain, bad sound, phone, echo and hall, pitch, speed, both, music),
+  6 joined or with speech before them, 14 clips of other reciters, and noise, music and silence. In 58 runs the right recording is hidden: then no
+  card may appear for another performance.
+- **Truth**: each clip is cut from the app's own file at a known second.
+
+## Use
+```
+python3 tools/engine/bench/make_bench.py SET --cache SRC      # build the clips (once)
+bash tools/engine/bench/run.sh SET OUT 3                      # run (3 at a time; about 70 minutes)
+python3 tools/engine/bench/score.py OUT.*.jsonl               # table, comparison with baseline.json, GATE pass / FAIL
+python3 tools/engine/bench/score.py --save OUT.*.jsonl        # a released version becomes the new baseline
+```
+On GitHub the workflow "Finder benchmark" does the same whenever the finder's code changes.
+
+## The rules
+- A change is kept only when the gate passes and something measurably improved. Otherwise it is fixed or taken back out.
+- The gate fails on: a new wrong Confirmed or High card, clips lost, or missing runs.
+- Never edit a clip or a rule to make a run pass. Tune on one set, then check on clips that were not used for tuning.
+
+## Record of changes
+See [docs/RECOGNITION-VOTES.md](../../../docs/RECOGNITION-VOTES.md) for details of v210.
+
+| version | change | found (163 parts) | Confirmed | wrong Confirmed / High | wrong Possible |
+|---|---|---|---|---|---|
+| v209 | baseline | 157 | 156 | 0 | 2 |

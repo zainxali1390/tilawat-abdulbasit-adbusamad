@@ -81,7 +81,7 @@ Object.assign(I18N.fr,{fTitle:"Retrouver une récitation"});Object.assign(I18N.d
    Yanbou Majlis bot. Empty: every search runs on the phone. When the server can't be reached the phone searches. */
 const FINDER_SERVER="";
 /* the finder's own version: change it with every change to how clips are searched (remembered weak answers are dropped) */
-const FINDER_ALGO="v206";
+const FINDER_ALGO="v210";
 const FINDER_EDIT_SECS=25;
 const FINDER={base:"fp/",man:null,manErr:null,shards:new Map(),busy:false,cache:null,exclude:null};
 const fx=(k,o)=>t(k).replace(/\{(\w)\}/g,(_,x)=>o[x]);
@@ -1072,6 +1072,8 @@ async function finderRun(blob,part){
     mark("search");TM.tries=0;
     const ahead=new Map(),aKey=(m,f,dn)=>m+":"+JSON.stringify(f)+":"+(dn||0);   // edit searches run while the verses were heard
     const budOf=(dn,m)=>m==="ef"||dn===3?(dur>90?1800:900):dn===2?1800:dn?(dur>90?4800:4000):(dur>90?1200:600);
+    /* every search's votes, also of those the engine's shortlist leaves out (js/engine/pipeline.js ENGINE.votes) */
+    const votes=[],keepVotes=(r,mode,f)=>votes.push({mode,f,man,spf:SEC_PER_FRAME,blocks:r.blocks.map(b=>({c:b.c}))});keepVotes(res,"r",1);
     const searches=[res];   // every search, for the recognition engine (js/engine/pipeline.js)
     /* nothing certain: the clip may have been sped up or slowed down (common on social media), with the pitch
        changed too (resampled) or kept (time-stretched) */
@@ -1140,7 +1142,7 @@ async function finderRun(blob,part){
         const [m,f,dn]=tries[i];
         /* the next two searches' index parts download meanwhile */
         for(const nx of tries.slice(i+1,i+3))if(!ahead.has(aKey(...nx))&&!ahead.has(aKey(m,f,dn))){const [m1,f1,d1]=nx;finderPrefetch(dec.x,m1,f1,budOf(d1,m1),finderEditDens(d1))}
-        const res2=ahead.get(aKey(m,f,dn))||await finderSearch(dec.x,(a,b)=>finderStatus(t("fSpeed"),"",Math.min(1,Math.max((i+a/b)/tries.length,tB?(probeAt+1)/tries.length+(1-(probeAt+1)/tries.length)*(performance.now()-tB)/(FINDER_EDIT_SECS*1000):0))),f,m,budOf(dn,m),finderEditDens(dn)),r2=finderSections(res2,true);TM.tries=i+1;
+        const res2=ahead.get(aKey(m,f,dn))||await finderSearch(dec.x,(a,b)=>finderStatus(t("fSpeed"),"",Math.min(1,Math.max((i+a/b)/tries.length,tB?(probeAt+1)/tries.length+(1-(probeAt+1)/tries.length)*(performance.now()-tB)/(FINDER_EDIT_SECS*1000):0))),f,m,budOf(dn,m),finderEditDens(dn)),r2=finderSections(res2,true);TM.tries=i+1;keepVotes(res2,m,f);
         /* the neighbour search goes to the engine only when it confirmed: its own sound points are those of the first
            search (the same clip and landmarks), so it gives only its candidates (no point counts twice). Unconfirmed, its
            extra candidates only crowded the engine's shortlist (2 sped-up clips lost their "possible" card), so it then
@@ -1245,10 +1247,10 @@ async function finderRun(blob,part){
     if(typeof ENGINE!=="undefined"&&ENGINE.run&&S.fEngine!==false){
       try{
         const places=(verses||[]).map(v=>v&&v.place).filter(Boolean).map(p=>({su:p.surah,ay:p.ayah,su2:p.surah2,ay2:p.ayah2,level:p.level}));
-        const eng=await ENGINE.run({blob,pre:FINDER.pre&&FINDER.pre.blob===blob?FINDER.pre:null,searches,places,man,echo:TM.echo||0,secPerFrame:SEC_PER_FRAME,vmOf,exclude:FINDER.exclude?[...FINDER.exclude].map(i=>man.recs[i]&&man.recs[i][0]).filter(Boolean):[],
+        const eng=await ENGINE.run({blob,pre:FINDER.pre&&FINDER.pre.blob===blob?FINDER.pre:null,searches,votes,places,man,echo:TM.echo||0,secPerFrame:SEC_PER_FRAME,vmOf,exclude:FINDER.exclude?[...FINDER.exclude].map(i=>man.recs[i]&&man.recs[i][0]).filter(Boolean):[],
           finder:list.map(r=>({code:r.code,level:r.level,start:r.start,end:r.end,clipA:r.clipA,clipB:r.clipB})),
           onStep:(k,f)=>finderStatus(t("fChecking"),"",f)});
-        engPcm=eng.pcm;engLog=eng.lineLog||null;
+        engPcm=eng.pcm;TM.voted=eng.voted?eng.voted.code:0;engLog=eng.lineLog||null;
         list=finderFromEngine(eng.parts,list);
         for(const r of list)if(!(r.verse&&r.verse.place)&&!r.mapVerse)try{await finderMapVerse(r)}catch(e){}
         /* the clip's own sound, measured (js/engine/features.js): kept apart from the identification, and never read as the

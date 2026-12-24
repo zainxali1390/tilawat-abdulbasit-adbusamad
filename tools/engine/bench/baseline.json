@@ -1,0 +1,2655 @@
+{
+"runs": {
+"h00-clean": {
+"v": [
+"confirmed"
+],
+"placed": true,
+"wrong": [],
+"t": 0.6,
+"end": 1.2,
+"fam": "plain",
+"var": "clean",
+"err": null
+},
+"h00-clean|hidden": {
+"v": [],
+"placed": null,
+"wrong": [],
+"t": 35.9,
+"end": 35.9,
+"fam": "plain",
+"var": "clean",
+"err": null
+},
+"h00-clipping": {
+"v": [
+"confirmed"
+],
+"placed": true,
+"wrong": [],
+"t": 0.9,
+"end": 1.8,
+"fam": "bad sound",
+"var": "clipping",
+"err": null
+},
+"h00-echo_pitch-4": {
+"v": [
+"miss"
+],
+"placed": null,
+"wrong": [],
+"t": 29.6,
+"end": 29.6,
+"fam": "echo and pitch",
+"var": "echo_pitch-4",
+"err": null
+},
+"h00-pitch-5": {
+"v": [
+"confirmed"
+],
+"placed": true,
+"wrong": [],
+"t": 3.3,
+"end": 3.8,
+"fam": "pitch",
+"var": "pitch-5",
+"err": null
+},
+"h00-social_slow_music": {
+"v": [
+"confirmed"
+],
+"placed": true,
+"wrong": [],
+"t": 15.0,
+"end": 15.6,
+"fam": "speed and pitch, shared video",
+"var": "social_slow_music",
+"err": null
+},
+"h00-social_slow_music|hidden": {
+"v": [],
+"placed": null,
+"wrong": [],
+"t": 33.6,
+"end": 33.6,
+"fam": "speed and pitch, shared video",
+"var": "social_slow_music",
+"err": null
+},
+"h01-crowd5": {
+"v": [
+"confirmed"
+],
+"placed": true,
+"wrong": [],
+"t": 2.2,
+"end": 3.2,
+"fam": "bad sound",
+"var": "crowd5",
+"err": null
+},
+"h01-lowbit8k": {
+"v": [
+"confirmed"
+],
+"placed": true,
+"wrong": [],
+"t": 2.3,
+"end": 3.6,
+"fam": "bad sound",
+"var": "lowbit8k",
+"err": null
+},
+"h01-lowbit8k|hidden": {
+"v": [],
+"placed": null,
+"wrong": [],
+"t": 30.1,
+"end": 30.1,
+"fam": "bad sound",
+"var": "lowbit8k",
+"err": null
+},
+"h01-mix_echo_pitch": {
+"v": [
+"confirmed"
+],
+"placed": true,
+"wrong": [],
+"t": 11.7,
+"end": 11.7,
+"fam": "echo and pitch",
+"var": "mix_echo_pitch",
+"err": null
+},
+"h01-pitch+3": {
+"v": [
+"confirmed"
+],
+"placed": true,
+"wrong": [],
+"t": 1.9,
+"end": 2.1,
+"fam": "pitch",
+"var": "pitch+3",
+"err": null
+},
+"h01-social_pt": {
+"v": [
+"confirmed"
+],
+"placed": true,
+"wrong": [],
+"t": 16.5,
+"end": 17.0,
+"fam": "speed and pitch, shared video",
+"var": "social_pt",
+"err": null
+},
+"h01-social_pt|hidden": {
+"v": [],
+"placed": null,
+"wrong": [],
+"t": 32.3,
+"end": 32.3,
+"fam": "speed and pitch, shared video",
+"var": "social_pt",
+"err": null
+},
+"h02-chipmunk1.3": {
+"v": [
+"confirmed"
+],
+"placed": true,
+"wrong": [],
+"t": 4.2,
+"end": 5.0,
+"fam": "speed",
+"var": "chipmunk1.3",
+"err": null
+},
+"h02-hall": {
+"v": [
+"confirmed"
+],
+"placed": true,
+"wrong": [],
+"t": 13.2,
+"end": 13.2,
+"fam": "echo and hall",
+"var": "hall",
+"err": null
+},
+"h02-hall_rt2": {
+"v": [
+"confirmed"
+],
+"placed": true,
+"wrong": [],
+"t": 3.9,
+"end": 5.1,
+"fam": "echo and hall",
+"var": "hall_rt2",
+"err": null
+},
+"h02-hall_rt2|hidden": {
+"v": [],
+"placed": null,
+"wrong": [],
+"t": 29.0,
+"end": 29.0,
+"fam": "echo and hall",
+"var": "hall_rt2",
+"err": null
+},
+"h02-nasheed3": {
+"v": [
+"miss"
+],
+"placed": null,
+"wrong": [],
+"t": 41.2,
+"end": 41.2,
+"fam": "music",
+"var": "nasheed3",
+"err": null
+},
+"h02-noise0": {
+"v": [
+"confirmed"
+],
+"placed": true,
+"wrong": [],
+"t": 5.3,
+"end": 8.0,
+"fam": "bad sound",
+"var": "noise0",
+"err": null
+},
+"h02-noise0|hidden": {
+"v": [],
+"placed": null,
+"wrong": [],
+"t": 64.6,
+"end": 64.6,
+"fam": "bad sound",
+"var": "noise0",
+"err": null
+},
+"h03-echo_strong": {
+"v": [
+"confirmed"
+],
+"placed": true,
+"wrong": [],
+"t": 25.6,
+"end": 25.6,
+"fam": "echo and hall",
+"var": "echo_strong",
+"err": null
+},
+"h03-music0": {
+"v": [
+"confirmed"
+],
+"placed": true,
+"wrong": [],
+"t": 0.9,
+"end": 1.7,
+"fam": "music",
+"var": "music0",
+"err": null
+},
+"h03-quiet30": {
+"v": [
+"confirmed"
+],
+"placed": true,
+"wrong": [],
+"t": 0.5,
+"end": 1.4,
+"fam": "plain",
+"var": "quiet30",
+"err": null
+},
+"h03-quiet30|hidden": {
+"v": [],
+"placed": null,
+"wrong": [],
+"t": 32.1,
+"end": 32.1,
+"fam": "plain",
+"var": "quiet30",
+"err": null
+},
+"h03-slow0.9": {
+"v": [
+"confirmed"
+],
+"placed": true,
+"wrong": [],
+"t": 35.0,
+"end": 36.1,
+"fam": "speed",
+"var": "slow0.9",
+"err": null
+},
+"h03-slow0.9|hidden": {
+"v": [],
+"placed": null,
+"wrong": [],
+"t": 53.6,
+"end": 53.6,
+"fam": "speed",
+"var": "slow0.9",
+"err": null
+},
+"h03-tempo0.8": {
+"v": [
+"confirmed"
+],
+"placed": true,
+"wrong": [],
+"t": 3.2,
+"end": 4.3,
+"fam": "speed",
+"var": "tempo0.8",
+"err": null
+},
+"h04-room_phone_crowd": {
+"v": [
+"confirmed"
+],
+"placed": true,
+"wrong": [],
+"t": 2.7,
+"end": 3.6,
+"fam": "phone in a room",
+"var": "room_phone_crowd",
+"err": null
+},
+"h04-short5": {
+"v": [
+"confirmed"
+],
+"placed": true,
+"wrong": [],
+"t": 11.3,
+"end": 11.3,
+"fam": "plain",
+"var": "short5",
+"err": null
+},
+"h04-tempo1.25": {
+"v": [
+"confirmed"
+],
+"placed": true,
+"wrong": [],
+"t": 1.9,
+"end": 3.9,
+"fam": "speed",
+"var": "tempo1.25",
+"err": null
+},
+"h04-tempo1.25|hidden": {
+"v": [],
+"placed": null,
+"wrong": [],
+"t": 29.9,
+"end": 29.9,
+"fam": "speed",
+"var": "tempo1.25",
+"err": null
+},
+"h04-tt_pt1.2": {
+"v": [
+"confirmed"
+],
+"placed": true,
+"wrong": [],
+"t": 6.2,
+"end": 7.3,
+"fam": "speed and pitch, shared video",
+"var": "tt_pt1.2",
+"err": null
+},
+"h04-tt_res1.15": {
+"v": [
+"confirmed"
+],
+"placed": true,
+"wrong": [],
+"t": 6.5,
+"end": 7.5,
+"fam": "speed and pitch, shared video",
+"var": "tt_res1.15",
+"err": null
+},
+"h04-tt_res1.15|hidden": {
+"v": [],
+"placed": null,
+"wrong": [],
+"t": 39.7,
+"end": 39.7,
+"fam": "speed and pitch, shared video",
+"var": "tt_res1.15",
+"err": null
+},
+"h05-clean": {
+"v": [
+"confirmed"
+],
+"placed": true,
+"wrong": [],
+"t": 0.5,
+"end": 1.0,
+"fam": "plain",
+"var": "clean",
+"err": null
+},
+"h05-clean|hidden": {
+"v": [],
+"placed": null,
+"wrong": [
+[
+"possible",
+"k:k-mfs:8",
+77.4
+],
+[
+"possible",
+"k:k-mfs:8",
+77.4
+]
+],
+"t": 35.8,
+"end": 35.8,
+"fam": "plain",
+"var": "clean",
+"err": null
+},
+"h05-phone": {
+"v": [
+"confirmed"
+],
+"placed": true,
+"wrong": [],
+"t": 3.7,
+"end": 4.6,
+"fam": "phone in a room",
+"var": "phone",
+"err": null
+},
+"h05-phone|hidden": {
+"v": [],
+"placed": null,
+"wrong": [],
+"t": 51.8,
+"end": 51.8,
+"fam": "phone in a room",
+"var": "phone",
+"err": null
+},
+"h05-pitch+6": {
+"v": [
+"confirmed"
+],
+"placed": true,
+"wrong": [],
+"t": 13.4,
+"end": 14.1,
+"fam": "pitch",
+"var": "pitch+6",
+"err": null
+},
+"h05-short8": {
+"v": [
+"confirmed"
+],
+"placed": true,
+"wrong": [],
+"t": 0.3,
+"end": 0.7,
+"fam": "plain",
+"var": "short8",
+"err": null
+},
+"h05-tiktok_fast": {
+"v": [
+"miss"
+],
+"placed": null,
+"wrong": [],
+"t": 26.3,
+"end": 26.3,
+"fam": "speed and pitch, shared video",
+"var": "tiktok_fast",
+"err": null
+},
+"h06-clipping": {
+"v": [
+"confirmed"
+],
+"placed": true,
+"wrong": [],
+"t": 0.5,
+"end": 1.2,
+"fam": "bad sound",
+"var": "clipping",
+"err": null
+},
+"h06-echo_pitch-4": {
+"v": [
+"confirmed"
+],
+"placed": true,
+"wrong": [],
+"t": 4.0,
+"end": 5.7,
+"fam": "echo and pitch",
+"var": "echo_pitch-4",
+"err": null
+},
+"h06-lowbit8k": {
+"v": [
+"confirmed"
+],
+"placed": true,
+"wrong": [],
+"t": 0.5,
+"end": 0.9,
+"fam": "bad sound",
+"var": "lowbit8k",
+"err": null
+},
+"h06-lowbit8k|hidden": {
+"v": [],
+"placed": null,
+"wrong": [],
+"t": 25.3,
+"end": 25.3,
+"fam": "bad sound",
+"var": "lowbit8k",
+"err": null
+},
+"h06-pitch-5": {
+"v": [
+"confirmed"
+],
+"placed": true,
+"wrong": [],
+"t": 3.5,
+"end": 4.0,
+"fam": "pitch",
+"var": "pitch-5",
+"err": null
+},
+"h06-social_slow_music": {
+"v": [
+"confirmed"
+],
+"placed": true,
+"wrong": [],
+"t": 2.8,
+"end": 3.7,
+"fam": "speed and pitch, shared video",
+"var": "social_slow_music",
+"err": null
+},
+"h06-social_slow_music|hidden": {
+"v": [],
+"placed": null,
+"wrong": [],
+"t": 43.3,
+"end": 43.3,
+"fam": "speed and pitch, shared video",
+"var": "social_slow_music",
+"err": null
+},
+"h07-crowd5": {
+"v": [
+"confirmed"
+],
+"placed": true,
+"wrong": [],
+"t": 0.7,
+"end": 1.6,
+"fam": "bad sound",
+"var": "crowd5",
+"err": null
+},
+"h07-hall_rt2": {
+"v": [
+"confirmed"
+],
+"placed": true,
+"wrong": [],
+"t": 2.5,
+"end": 3.8,
+"fam": "echo and hall",
+"var": "hall_rt2",
+"err": null
+},
+"h07-hall_rt2|hidden": {
+"v": [],
+"placed": null,
+"wrong": [],
+"t": 30.8,
+"end": 30.8,
+"fam": "echo and hall",
+"var": "hall_rt2",
+"err": null
+},
+"h07-mix_echo_pitch": {
+"v": [
+"confirmed"
+],
+"placed": true,
+"wrong": [],
+"t": 2.4,
+"end": 4.2,
+"fam": "echo and pitch",
+"var": "mix_echo_pitch",
+"err": null
+},
+"h07-pitch+3": {
+"v": [
+"confirmed"
+],
+"placed": true,
+"wrong": [],
+"t": 13.6,
+"end": 14.3,
+"fam": "pitch",
+"var": "pitch+3",
+"err": null
+},
+"h07-pitch+3|hidden": {
+"v": [],
+"placed": null,
+"wrong": [],
+"t": 28.9,
+"end": 28.9,
+"fam": "pitch",
+"var": "pitch+3",
+"err": null
+},
+"h07-social_pt": {
+"v": [
+"confirmed"
+],
+"placed": true,
+"wrong": [],
+"t": 5.0,
+"end": 6.7,
+"fam": "speed and pitch, shared video",
+"var": "social_pt",
+"err": null
+},
+"h08-chipmunk1.3": {
+"v": [
+"confirmed"
+],
+"placed": true,
+"wrong": [],
+"t": 32.9,
+"end": 33.4,
+"fam": "speed",
+"var": "chipmunk1.3",
+"err": null
+},
+"h08-hall": {
+"v": [
+"confirmed"
+],
+"placed": true,
+"wrong": [],
+"t": 2.5,
+"end": 3.9,
+"fam": "echo and hall",
+"var": "hall",
+"err": null
+},
+"h08-nasheed3": {
+"v": [
+"confirmed"
+],
+"placed": true,
+"wrong": [],
+"t": 1.2,
+"end": 1.8,
+"fam": "music",
+"var": "nasheed3",
+"err": null
+},
+"h08-noise0": {
+"v": [
+"confirmed"
+],
+"placed": true,
+"wrong": [],
+"t": 1.8,
+"end": 2.5,
+"fam": "bad sound",
+"var": "noise0",
+"err": null
+},
+"h08-noise0|hidden": {
+"v": [],
+"placed": null,
+"wrong": [],
+"t": 49.5,
+"end": 49.5,
+"fam": "bad sound",
+"var": "noise0",
+"err": null
+},
+"h08-slow0.9": {
+"v": [
+"confirmed"
+],
+"placed": true,
+"wrong": [],
+"t": 5.3,
+"end": 6.4,
+"fam": "speed",
+"var": "slow0.9",
+"err": null
+},
+"h08-slow0.9|hidden": {
+"v": [],
+"placed": null,
+"wrong": [],
+"t": 68.7,
+"end": 68.7,
+"fam": "speed",
+"var": "slow0.9",
+"err": null
+},
+"h09-echo_strong": {
+"v": [
+"confirmed"
+],
+"placed": true,
+"wrong": [],
+"t": 0.5,
+"end": 1.5,
+"fam": "echo and hall",
+"var": "echo_strong",
+"err": null
+},
+"h09-music0": {
+"v": [
+"confirmed"
+],
+"placed": true,
+"wrong": [],
+"t": 0.9,
+"end": 1.7,
+"fam": "music",
+"var": "music0",
+"err": null
+},
+"h09-music0|hidden": {
+"v": [],
+"placed": null,
+"wrong": [],
+"t": 32.4,
+"end": 32.4,
+"fam": "music",
+"var": "music0",
+"err": null
+},
+"h09-quiet30": {
+"v": [
+"confirmed"
+],
+"placed": true,
+"wrong": [],
+"t": 0.7,
+"end": 1.6,
+"fam": "plain",
+"var": "quiet30",
+"err": null
+},
+"h09-quiet30|hidden": {
+"v": [],
+"placed": null,
+"wrong": [],
+"t": 46.4,
+"end": 46.4,
+"fam": "plain",
+"var": "quiet30",
+"err": null
+},
+"h09-tempo0.8": {
+"v": [
+"confirmed"
+],
+"placed": true,
+"wrong": [],
+"t": 14.9,
+"end": 15.8,
+"fam": "speed",
+"var": "tempo0.8",
+"err": null
+},
+"h09-tt_pt1.2": {
+"v": [
+"confirmed"
+],
+"placed": true,
+"wrong": [],
+"t": 10.0,
+"end": 11.6,
+"fam": "speed and pitch, shared video",
+"var": "tt_pt1.2",
+"err": null
+},
+"h10-room_phone_crowd": {
+"v": [
+"confirmed"
+],
+"placed": true,
+"wrong": [],
+"t": 3.2,
+"end": 4.1,
+"fam": "phone in a room",
+"var": "room_phone_crowd",
+"err": null
+},
+"h10-short5": {
+"v": [
+"confirmed"
+],
+"placed": true,
+"wrong": [],
+"t": 0.2,
+"end": 0.4,
+"fam": "plain",
+"var": "short5",
+"err": null
+},
+"h10-short5|hidden": {
+"v": [],
+"placed": null,
+"wrong": [],
+"t": 8.8,
+"end": 8.8,
+"fam": "plain",
+"var": "short5",
+"err": null
+},
+"h10-short8": {
+"v": [
+"confirmed"
+],
+"placed": true,
+"wrong": [],
+"t": 0.3,
+"end": 0.7,
+"fam": "plain",
+"var": "short8",
+"err": null
+},
+"h10-tempo1.25": {
+"v": [
+"confirmed"
+],
+"placed": true,
+"wrong": [],
+"t": 3.3,
+"end": 4.6,
+"fam": "speed",
+"var": "tempo1.25",
+"err": null
+},
+"h10-tempo1.25|hidden": {
+"v": [],
+"placed": null,
+"wrong": [],
+"t": 41.6,
+"end": 41.6,
+"fam": "speed",
+"var": "tempo1.25",
+"err": null
+},
+"h10-tt_res1.15": {
+"v": [
+"confirmed"
+],
+"placed": true,
+"wrong": [],
+"t": 4.0,
+"end": 5.1,
+"fam": "speed and pitch, shared video",
+"var": "tt_res1.15",
+"err": null
+},
+"h11-clean": {
+"v": [
+"confirmed"
+],
+"placed": true,
+"wrong": [],
+"t": 0.7,
+"end": 1.4,
+"fam": "plain",
+"var": "clean",
+"err": null
+},
+"h11-clean|hidden": {
+"v": [],
+"placed": null,
+"wrong": [],
+"t": 37.6,
+"end": 37.6,
+"fam": "plain",
+"var": "clean",
+"err": null
+},
+"h11-clipping": {
+"v": [
+"confirmed"
+],
+"placed": true,
+"wrong": [],
+"t": 0.9,
+"end": 1.9,
+"fam": "bad sound",
+"var": "clipping",
+"err": null
+},
+"h11-phone": {
+"v": [
+"confirmed"
+],
+"placed": true,
+"wrong": [],
+"t": 0.5,
+"end": 1.4,
+"fam": "phone in a room",
+"var": "phone",
+"err": null
+},
+"h11-phone|hidden": {
+"v": [],
+"placed": null,
+"wrong": [],
+"t": 36.6,
+"end": 36.6,
+"fam": "phone in a room",
+"var": "phone",
+"err": null
+},
+"h11-pitch+6": {
+"v": [
+"confirmed"
+],
+"placed": true,
+"wrong": [],
+"t": 18.1,
+"end": 19.1,
+"fam": "pitch",
+"var": "pitch+6",
+"err": null
+},
+"h11-tiktok_fast": {
+"v": [
+"confirmed"
+],
+"placed": true,
+"wrong": [],
+"t": 1.3,
+"end": 1.5,
+"fam": "speed and pitch, shared video",
+"var": "tiktok_fast",
+"err": null
+},
+"h12-echo_pitch-4": {
+"v": [
+"confirmed"
+],
+"placed": true,
+"wrong": [],
+"t": 6.5,
+"end": 10.8,
+"fam": "echo and pitch",
+"var": "echo_pitch-4",
+"err": null
+},
+"h12-lowbit8k": {
+"v": [
+"confirmed"
+],
+"placed": true,
+"wrong": [],
+"t": 2.1,
+"end": 2.9,
+"fam": "bad sound",
+"var": "lowbit8k",
+"err": null
+},
+"h12-lowbit8k|hidden": {
+"v": [],
+"placed": null,
+"wrong": [],
+"t": 27.3,
+"end": 27.3,
+"fam": "bad sound",
+"var": "lowbit8k",
+"err": null
+},
+"h12-pitch+3": {
+"v": [
+"confirmed"
+],
+"placed": true,
+"wrong": [],
+"t": 13.0,
+"end": 13.9,
+"fam": "pitch",
+"var": "pitch+3",
+"err": null
+},
+"h12-pitch-5": {
+"v": [
+"confirmed"
+],
+"placed": true,
+"wrong": [],
+"t": 21.0,
+"end": 24.0,
+"fam": "pitch",
+"var": "pitch-5",
+"err": null
+},
+"h12-social_slow_music": {
+"v": [
+"confirmed"
+],
+"placed": true,
+"wrong": [],
+"t": 10.9,
+"end": 11.7,
+"fam": "speed and pitch, shared video",
+"var": "social_slow_music",
+"err": null
+},
+"h12-social_slow_music|hidden": {
+"v": [],
+"placed": null,
+"wrong": [],
+"t": 32.6,
+"end": 32.6,
+"fam": "speed and pitch, shared video",
+"var": "social_slow_music",
+"err": null
+},
+"h13-chipmunk1.3": {
+"v": [
+"confirmed"
+],
+"placed": true,
+"wrong": [],
+"t": 14.4,
+"end": 14.8,
+"fam": "speed",
+"var": "chipmunk1.3",
+"err": null
+},
+"h13-chipmunk1.3|hidden": {
+"v": [],
+"placed": null,
+"wrong": [],
+"t": 25.4,
+"end": 25.4,
+"fam": "speed",
+"var": "chipmunk1.3",
+"err": null
+},
+"h13-crowd5": {
+"v": [
+"confirmed"
+],
+"placed": true,
+"wrong": [],
+"t": 0.8,
+"end": 1.7,
+"fam": "bad sound",
+"var": "crowd5",
+"err": null
+},
+"h13-hall_rt2": {
+"v": [
+"confirmed"
+],
+"placed": true,
+"wrong": [],
+"t": 2.9,
+"end": 4.2,
+"fam": "echo and hall",
+"var": "hall_rt2",
+"err": null
+},
+"h13-hall_rt2|hidden": {
+"v": [],
+"placed": null,
+"wrong": [],
+"t": 38.2,
+"end": 38.2,
+"fam": "echo and hall",
+"var": "hall_rt2",
+"err": null
+},
+"h13-mix_echo_pitch": {
+"v": [
+"confirmed"
+],
+"placed": true,
+"wrong": [],
+"t": 8.6,
+"end": 12.3,
+"fam": "echo and pitch",
+"var": "mix_echo_pitch",
+"err": null
+},
+"h13-social_pt": {
+"v": [
+"confirmed"
+],
+"placed": true,
+"wrong": [],
+"t": 16.2,
+"end": 16.9,
+"fam": "speed and pitch, shared video",
+"var": "social_pt",
+"err": null
+},
+"h14-hall": {
+"v": [
+"confirmed"
+],
+"placed": true,
+"wrong": [],
+"t": 2.9,
+"end": 4.0,
+"fam": "echo and hall",
+"var": "hall",
+"err": null
+},
+"h14-music0": {
+"v": [
+"confirmed"
+],
+"placed": true,
+"wrong": [],
+"t": 0.8,
+"end": 1.4,
+"fam": "music",
+"var": "music0",
+"err": null
+},
+"h14-music0|hidden": {
+"v": [],
+"placed": null,
+"wrong": [],
+"t": 25.8,
+"end": 25.8,
+"fam": "music",
+"var": "music0",
+"err": null
+},
+"h14-nasheed3": {
+"v": [
+"confirmed"
+],
+"placed": true,
+"wrong": [],
+"t": 0.6,
+"end": 1.3,
+"fam": "music",
+"var": "nasheed3",
+"err": null
+},
+"h14-noise0": {
+"v": [
+"confirmed"
+],
+"placed": true,
+"wrong": [],
+"t": 0.8,
+"end": 1.5,
+"fam": "bad sound",
+"var": "noise0",
+"err": null
+},
+"h14-noise0|hidden": {
+"v": [],
+"placed": null,
+"wrong": [],
+"t": 24.6,
+"end": 24.6,
+"fam": "bad sound",
+"var": "noise0",
+"err": null
+},
+"h14-slow0.9": {
+"v": [
+"confirmed"
+],
+"placed": true,
+"wrong": [],
+"t": 16.5,
+"end": 17.2,
+"fam": "speed",
+"var": "slow0.9",
+"err": null
+},
+"h15-echo_strong": {
+"v": [
+"confirmed"
+],
+"placed": true,
+"wrong": [],
+"t": 0.7,
+"end": 1.8,
+"fam": "echo and hall",
+"var": "echo_strong",
+"err": null
+},
+"h15-quiet30": {
+"v": [
+"confirmed"
+],
+"placed": true,
+"wrong": [],
+"t": 0.5,
+"end": 1.0,
+"fam": "plain",
+"var": "quiet30",
+"err": null
+},
+"h15-quiet30|hidden": {
+"v": [],
+"placed": null,
+"wrong": [],
+"t": 29.5,
+"end": 29.5,
+"fam": "plain",
+"var": "quiet30",
+"err": null
+},
+"h15-short5": {
+"v": [
+"confirmed"
+],
+"placed": true,
+"wrong": [],
+"t": 0.3,
+"end": 0.7,
+"fam": "plain",
+"var": "short5",
+"err": null
+},
+"h15-short5|hidden": {
+"v": [],
+"placed": null,
+"wrong": [],
+"t": 12.8,
+"end": 12.8,
+"fam": "plain",
+"var": "short5",
+"err": null
+},
+"h15-tempo0.8": {
+"v": [
+"confirmed"
+],
+"placed": true,
+"wrong": [],
+"t": 21.6,
+"end": 22.7,
+"fam": "speed",
+"var": "tempo0.8",
+"err": null
+},
+"h15-tt_pt1.2": {
+"v": [
+"confirmed"
+],
+"placed": true,
+"wrong": [],
+"t": 5.8,
+"end": 6.2,
+"fam": "speed and pitch, shared video",
+"var": "tt_pt1.2",
+"err": null
+},
+"h16-phone": {
+"v": [
+"confirmed"
+],
+"placed": true,
+"wrong": [],
+"t": 0.7,
+"end": 1.6,
+"fam": "phone in a room",
+"var": "phone",
+"err": null
+},
+"h16-room_phone_crowd": {
+"v": [
+"confirmed"
+],
+"placed": true,
+"wrong": [],
+"t": 1.1,
+"end": 1.6,
+"fam": "phone in a room",
+"var": "room_phone_crowd",
+"err": null
+},
+"h16-room_phone_crowd|hidden": {
+"v": [],
+"placed": null,
+"wrong": [],
+"t": 31.0,
+"end": 31.0,
+"fam": "phone in a room",
+"var": "room_phone_crowd",
+"err": null
+},
+"h16-short8": {
+"v": [
+"confirmed"
+],
+"placed": true,
+"wrong": [],
+"t": 0.3,
+"end": 0.7,
+"fam": "plain",
+"var": "short8",
+"err": null
+},
+"h16-tempo1.25": {
+"v": [
+"confirmed"
+],
+"placed": true,
+"wrong": [],
+"t": 5.0,
+"end": 6.5,
+"fam": "speed",
+"var": "tempo1.25",
+"err": null
+},
+"h16-tempo1.25|hidden": {
+"v": [],
+"placed": null,
+"wrong": [],
+"t": 50.3,
+"end": 50.3,
+"fam": "speed",
+"var": "tempo1.25",
+"err": null
+},
+"h16-tt_res1.15": {
+"v": [
+"confirmed"
+],
+"placed": true,
+"wrong": [],
+"t": 4.6,
+"end": 6.2,
+"fam": "speed and pitch, shared video",
+"var": "tt_res1.15",
+"err": null
+},
+"h17-clean": {
+"v": [
+"confirmed"
+],
+"placed": true,
+"wrong": [],
+"t": 0.6,
+"end": 1.3,
+"fam": "plain",
+"var": "clean",
+"err": null
+},
+"h17-clean|hidden": {
+"v": [],
+"placed": null,
+"wrong": [],
+"t": 37.7,
+"end": 37.7,
+"fam": "plain",
+"var": "clean",
+"err": null
+},
+"h17-clipping": {
+"v": [
+"confirmed"
+],
+"placed": true,
+"wrong": [],
+"t": 0.7,
+"end": 1.4,
+"fam": "bad sound",
+"var": "clipping",
+"err": null
+},
+"h17-pitch+6": {
+"v": [
+"confirmed"
+],
+"placed": true,
+"wrong": [],
+"t": 14.4,
+"end": 15.4,
+"fam": "pitch",
+"var": "pitch+6",
+"err": null
+},
+"h17-pitch-5": {
+"v": [
+"confirmed"
+],
+"placed": true,
+"wrong": [],
+"t": 2.7,
+"end": 3.6,
+"fam": "pitch",
+"var": "pitch-5",
+"err": null
+},
+"h17-pitch-5|hidden": {
+"v": [],
+"placed": null,
+"wrong": [],
+"t": 49.5,
+"end": 49.5,
+"fam": "pitch",
+"var": "pitch-5",
+"err": null
+},
+"h17-tiktok_fast": {
+"v": [
+"confirmed"
+],
+"placed": true,
+"wrong": [],
+"t": 1.8,
+"end": 2.1,
+"fam": "speed and pitch, shared video",
+"var": "tiktok_fast",
+"err": null
+},
+"h18-echo_pitch-4": {
+"v": [
+"confirmed"
+],
+"placed": true,
+"wrong": [],
+"t": 20.9,
+"end": 25.4,
+"fam": "echo and pitch",
+"var": "echo_pitch-4",
+"err": null
+},
+"h18-lowbit8k": {
+"v": [
+"confirmed"
+],
+"placed": true,
+"wrong": [],
+"t": 0.8,
+"end": 1.4,
+"fam": "bad sound",
+"var": "lowbit8k",
+"err": null
+},
+"h18-lowbit8k|hidden": {
+"v": [],
+"placed": null,
+"wrong": [],
+"t": 34.9,
+"end": 34.9,
+"fam": "bad sound",
+"var": "lowbit8k",
+"err": null
+},
+"h18-pitch+3": {
+"v": [
+"confirmed"
+],
+"placed": true,
+"wrong": [],
+"t": 3.3,
+"end": 3.8,
+"fam": "pitch",
+"var": "pitch+3",
+"err": null
+},
+"h18-social_pt": {
+"v": [
+"confirmed"
+],
+"placed": true,
+"wrong": [],
+"t": 3.5,
+"end": 5.3,
+"fam": "speed and pitch, shared video",
+"var": "social_pt",
+"err": null
+},
+"h18-social_slow_music": {
+"v": [
+"confirmed"
+],
+"placed": true,
+"wrong": [],
+"t": 13.7,
+"end": 15.6,
+"fam": "speed and pitch, shared video",
+"var": "social_slow_music",
+"err": null
+},
+"h18-social_slow_music|hidden": {
+"v": [],
+"placed": null,
+"wrong": [],
+"t": 24.0,
+"end": 24.0,
+"fam": "speed and pitch, shared video",
+"var": "social_slow_music",
+"err": null
+},
+"h19-chipmunk1.3": {
+"v": [
+"confirmed"
+],
+"placed": true,
+"wrong": [],
+"t": 29.2,
+"end": 29.8,
+"fam": "speed",
+"var": "chipmunk1.3",
+"err": null
+},
+"h19-chipmunk1.3|hidden": {
+"v": [],
+"placed": null,
+"wrong": [],
+"t": 34.2,
+"end": 34.2,
+"fam": "speed",
+"var": "chipmunk1.3",
+"err": null
+},
+"h19-crowd5": {
+"v": [
+"confirmed"
+],
+"placed": true,
+"wrong": [],
+"t": 1.0,
+"end": 1.6,
+"fam": "bad sound",
+"var": "crowd5",
+"err": null
+},
+"h19-crowd5|hidden": {
+"v": [],
+"placed": null,
+"wrong": [],
+"t": 40.0,
+"end": 40.0,
+"fam": "bad sound",
+"var": "crowd5",
+"err": null
+},
+"h19-hall_rt2": {
+"v": [
+"confirmed"
+],
+"placed": true,
+"wrong": [],
+"t": 14.3,
+"end": 14.3,
+"fam": "echo and hall",
+"var": "hall_rt2",
+"err": null
+},
+"h19-mix_echo_pitch": {
+"v": [
+"confirmed"
+],
+"placed": true,
+"wrong": [],
+"t": 10.1,
+"end": 13.7,
+"fam": "echo and pitch",
+"var": "mix_echo_pitch",
+"err": null
+},
+"h19-nasheed3": {
+"v": [
+"confirmed"
+],
+"placed": true,
+"wrong": [],
+"t": 0.7,
+"end": 1.5,
+"fam": "music",
+"var": "nasheed3",
+"err": null
+},
+"h20-hall": {
+"v": [
+"confirmed"
+],
+"placed": true,
+"wrong": [],
+"t": 12.5,
+"end": 12.5,
+"fam": "echo and hall",
+"var": "hall",
+"err": null
+},
+"h20-music0": {
+"v": [
+"confirmed"
+],
+"placed": true,
+"wrong": [],
+"t": 0.8,
+"end": 1.7,
+"fam": "music",
+"var": "music0",
+"err": null
+},
+"h20-noise0": {
+"v": [
+"confirmed"
+],
+"placed": true,
+"wrong": [],
+"t": 0.7,
+"end": 2.2,
+"fam": "bad sound",
+"var": "noise0",
+"err": null
+},
+"h20-quiet30": {
+"v": [
+"confirmed"
+],
+"placed": true,
+"wrong": [],
+"t": 1.7,
+"end": 3.0,
+"fam": "plain",
+"var": "quiet30",
+"err": null
+},
+"h20-quiet30|hidden": {
+"v": [],
+"placed": null,
+"wrong": [],
+"t": 42.8,
+"end": 42.8,
+"fam": "plain",
+"var": "quiet30",
+"err": null
+},
+"h20-slow0.9": {
+"v": [
+"confirmed"
+],
+"placed": true,
+"wrong": [],
+"t": 4.3,
+"end": 5.8,
+"fam": "speed",
+"var": "slow0.9",
+"err": null
+},
+"h20-slow0.9|hidden": {
+"v": [],
+"placed": null,
+"wrong": [],
+"t": 24.6,
+"end": 24.6,
+"fam": "speed",
+"var": "slow0.9",
+"err": null
+},
+"h21-echo_strong": {
+"v": [
+"confirmed"
+],
+"placed": true,
+"wrong": [],
+"t": 1.4,
+"end": 2.5,
+"fam": "echo and hall",
+"var": "echo_strong",
+"err": null
+},
+"h21-echo_strong|hidden": {
+"v": [],
+"placed": null,
+"wrong": [],
+"t": 44.2,
+"end": 44.2,
+"fam": "echo and hall",
+"var": "echo_strong",
+"err": null
+},
+"h21-room_phone_crowd": {
+"v": [
+"confirmed"
+],
+"placed": true,
+"wrong": [],
+"t": 0.6,
+"end": 1.0,
+"fam": "phone in a room",
+"var": "room_phone_crowd",
+"err": null
+},
+"h21-short5": {
+"v": [
+"confirmed"
+],
+"placed": true,
+"wrong": [],
+"t": 0.2,
+"end": 0.6,
+"fam": "plain",
+"var": "short5",
+"err": null
+},
+"h21-short5|hidden": {
+"v": [],
+"placed": null,
+"wrong": [],
+"t": 9.1,
+"end": 9.1,
+"fam": "plain",
+"var": "short5",
+"err": null
+},
+"h21-tempo0.8": {
+"v": [
+"confirmed"
+],
+"placed": true,
+"wrong": [],
+"t": 4.0,
+"end": 5.3,
+"fam": "speed",
+"var": "tempo0.8",
+"err": null
+},
+"h21-tt_pt1.2": {
+"v": [
+"confirmed"
+],
+"placed": true,
+"wrong": [],
+"t": 4.5,
+"end": 6.1,
+"fam": "speed and pitch, shared video",
+"var": "tt_pt1.2",
+"err": null
+},
+"h22-phone": {
+"v": [
+"confirmed"
+],
+"placed": true,
+"wrong": [],
+"t": 2.3,
+"end": 4.1,
+"fam": "phone in a room",
+"var": "phone",
+"err": null
+},
+"h22-phone|hidden": {
+"v": [],
+"placed": null,
+"wrong": [],
+"t": 46.5,
+"end": 46.5,
+"fam": "phone in a room",
+"var": "phone",
+"err": null
+},
+"h22-pitch+6": {
+"v": [
+"confirmed"
+],
+"placed": true,
+"wrong": [],
+"t": 1.9,
+"end": 2.5,
+"fam": "pitch",
+"var": "pitch+6",
+"err": null
+},
+"h22-pitch+6|hidden": {
+"v": [],
+"placed": null,
+"wrong": [],
+"t": 51.3,
+"end": 51.3,
+"fam": "pitch",
+"var": "pitch+6",
+"err": null
+},
+"h22-short8": {
+"v": [
+"confirmed"
+],
+"placed": true,
+"wrong": [],
+"t": 0.3,
+"end": 0.6,
+"fam": "plain",
+"var": "short8",
+"err": null
+},
+"h22-tempo1.25": {
+"v": [
+"confirmed"
+],
+"placed": true,
+"wrong": [],
+"t": 3.3,
+"end": 5.0,
+"fam": "speed",
+"var": "tempo1.25",
+"err": null
+},
+"h22-tt_res1.15": {
+"v": [
+"confirmed"
+],
+"placed": true,
+"wrong": [],
+"t": 2.8,
+"end": 3.8,
+"fam": "speed and pitch, shared video",
+"var": "tt_res1.15",
+"err": null
+},
+"h23-clean": {
+"v": [
+"confirmed"
+],
+"placed": true,
+"wrong": [],
+"t": 0.4,
+"end": 0.9,
+"fam": "plain",
+"var": "clean",
+"err": null
+},
+"h23-clean|hidden": {
+"v": [],
+"placed": null,
+"wrong": [],
+"t": 30.7,
+"end": 30.7,
+"fam": "plain",
+"var": "clean",
+"err": null
+},
+"h23-clipping": {
+"v": [
+"confirmed"
+],
+"placed": true,
+"wrong": [],
+"t": 1.1,
+"end": 2.1,
+"fam": "bad sound",
+"var": "clipping",
+"err": null
+},
+"h23-pitch-5": {
+"v": [
+"confirmed"
+],
+"placed": true,
+"wrong": [],
+"t": 4.7,
+"end": 6.0,
+"fam": "pitch",
+"var": "pitch-5",
+"err": null
+},
+"h23-social_slow_music": {
+"v": [
+"confirmed"
+],
+"placed": true,
+"wrong": [],
+"t": 29.3,
+"end": 32.3,
+"fam": "speed and pitch, shared video",
+"var": "social_slow_music",
+"err": null
+},
+"h23-social_slow_music|hidden": {
+"v": [],
+"placed": null,
+"wrong": [],
+"t": 30.8,
+"end": 30.8,
+"fam": "speed and pitch, shared video",
+"var": "social_slow_music",
+"err": null
+},
+"h23-tiktok_fast": {
+"v": [
+"confirmed"
+],
+"placed": true,
+"wrong": [],
+"t": 2.4,
+"end": 2.6,
+"fam": "speed and pitch, shared video",
+"var": "tiktok_fast",
+"err": null
+},
+"h24-echo_pitch-4": {
+"v": [
+"confirmed"
+],
+"placed": true,
+"wrong": [],
+"t": 6.6,
+"end": 7.9,
+"fam": "echo and pitch",
+"var": "echo_pitch-4",
+"err": null
+},
+"h24-lowbit8k": {
+"v": [
+"confirmed"
+],
+"placed": true,
+"wrong": [],
+"t": 0.6,
+"end": 1.0,
+"fam": "bad sound",
+"var": "lowbit8k",
+"err": null
+},
+"h24-lowbit8k|hidden": {
+"v": [],
+"placed": null,
+"wrong": [],
+"t": 15.1,
+"end": 15.1,
+"fam": "bad sound",
+"var": "lowbit8k",
+"err": null
+},
+"h24-mix_echo_pitch": {
+"v": [
+"high"
+],
+"placed": true,
+"wrong": [],
+"t": 46.1,
+"end": 46.1,
+"fam": "echo and pitch",
+"var": "mix_echo_pitch",
+"err": null
+},
+"h24-pitch+3": {
+"v": [
+"confirmed"
+],
+"placed": true,
+"wrong": [],
+"t": 3.9,
+"end": 4.3,
+"fam": "pitch",
+"var": "pitch+3",
+"err": null
+},
+"h24-social_pt": {
+"v": [
+"miss"
+],
+"placed": null,
+"wrong": [],
+"t": 25.1,
+"end": 25.1,
+"fam": "speed and pitch, shared video",
+"var": "social_pt",
+"err": null
+},
+"h24-social_pt|hidden": {
+"v": [],
+"placed": null,
+"wrong": [],
+"t": 27.1,
+"end": 27.1,
+"fam": "speed and pitch, shared video",
+"var": "social_pt",
+"err": null
+},
+"h25-chipmunk1.3": {
+"v": [
+"confirmed"
+],
+"placed": true,
+"wrong": [],
+"t": 4.5,
+"end": 4.8,
+"fam": "speed",
+"var": "chipmunk1.3",
+"err": null
+},
+"h25-crowd5": {
+"v": [
+"confirmed"
+],
+"placed": true,
+"wrong": [],
+"t": 0.8,
+"end": 2.0,
+"fam": "bad sound",
+"var": "crowd5",
+"err": null
+},
+"h25-crowd5|hidden": {
+"v": [],
+"placed": null,
+"wrong": [],
+"t": 43.5,
+"end": 43.5,
+"fam": "bad sound",
+"var": "crowd5",
+"err": null
+},
+"h25-hall_rt2": {
+"v": [
+"confirmed"
+],
+"placed": true,
+"wrong": [],
+"t": 3.0,
+"end": 4.3,
+"fam": "echo and hall",
+"var": "hall_rt2",
+"err": null
+},
+"h25-nasheed3": {
+"v": [
+"confirmed"
+],
+"placed": true,
+"wrong": [],
+"t": 0.8,
+"end": 1.4,
+"fam": "music",
+"var": "nasheed3",
+"err": null
+},
+"h25-noise0": {
+"v": [
+"confirmed"
+],
+"placed": true,
+"wrong": [],
+"t": 0.8,
+"end": 1.6,
+"fam": "bad sound",
+"var": "noise0",
+"err": null
+},
+"h25-noise0|hidden": {
+"v": [],
+"placed": null,
+"wrong": [],
+"t": 26.7,
+"end": 26.7,
+"fam": "bad sound",
+"var": "noise0",
+"err": null
+},
+"h26-echo_strong": {
+"v": [
+"confirmed"
+],
+"placed": true,
+"wrong": [],
+"t": 1.7,
+"end": 2.1,
+"fam": "echo and hall",
+"var": "echo_strong",
+"err": null
+},
+"h26-hall": {
+"v": [
+"miss"
+],
+"placed": null,
+"wrong": [],
+"t": 22.0,
+"end": 22.0,
+"fam": "echo and hall",
+"var": "hall",
+"err": null
+},
+"h26-music0": {
+"v": [
+"confirmed"
+],
+"placed": true,
+"wrong": [],
+"t": 0.7,
+"end": 1.3,
+"fam": "music",
+"var": "music0",
+"err": null
+},
+"h26-quiet30": {
+"v": [
+"confirmed"
+],
+"placed": true,
+"wrong": [],
+"t": 0.6,
+"end": 1.2,
+"fam": "plain",
+"var": "quiet30",
+"err": null
+},
+"h26-quiet30|hidden": {
+"v": [],
+"placed": null,
+"wrong": [],
+"t": 20.2,
+"end": 20.2,
+"fam": "plain",
+"var": "quiet30",
+"err": null
+},
+"h26-slow0.9": {
+"v": [
+"confirmed"
+],
+"placed": true,
+"wrong": [],
+"t": 12.0,
+"end": 12.7,
+"fam": "speed",
+"var": "slow0.9",
+"err": null
+},
+"h26-slow0.9|hidden": {
+"v": [],
+"placed": null,
+"wrong": [],
+"t": 18.5,
+"end": 18.5,
+"fam": "speed",
+"var": "slow0.9",
+"err": null
+},
+"h27-room_phone_crowd": {
+"v": [
+"confirmed"
+],
+"placed": true,
+"wrong": [],
+"t": 0.8,
+"end": 1.5,
+"fam": "phone in a room",
+"var": "room_phone_crowd",
+"err": null
+},
+"h27-short5": {
+"v": [
+"confirmed"
+],
+"placed": true,
+"wrong": [],
+"t": 0.2,
+"end": 0.5,
+"fam": "plain",
+"var": "short5",
+"err": null
+},
+"h27-short5|hidden": {
+"v": [],
+"placed": null,
+"wrong": [],
+"t": 11.0,
+"end": 11.0,
+"fam": "plain",
+"var": "short5",
+"err": null
+},
+"h27-tempo0.8": {
+"v": [
+"confirmed"
+],
+"placed": true,
+"wrong": [],
+"t": 2.6,
+"end": 3.9,
+"fam": "speed",
+"var": "tempo0.8",
+"err": null
+},
+"h27-tempo1.25": {
+"v": [
+"confirmed"
+],
+"placed": true,
+"wrong": [],
+"t": 3.0,
+"end": 4.3,
+"fam": "speed",
+"var": "tempo1.25",
+"err": null
+},
+"h27-tempo1.25|hidden": {
+"v": [],
+"placed": null,
+"wrong": [],
+"t": 31.6,
+"end": 31.6,
+"fam": "speed",
+"var": "tempo1.25",
+"err": null
+},
+"h27-tt_pt1.2": {
+"v": [
+"confirmed"
+],
+"placed": true,
+"wrong": [],
+"t": 5.5,
+"end": 7.1,
+"fam": "speed and pitch, shared video",
+"var": "tt_pt1.2",
+"err": null
+},
+"h28-phone": {
+"v": [
+"confirmed"
+],
+"placed": true,
+"wrong": [],
+"t": 1.0,
+"end": 1.9,
+"fam": "phone in a room",
+"var": "phone",
+"err": null
+},
+"h28-pitch+6": {
+"v": [
+"confirmed"
+],
+"placed": true,
+"wrong": [],
+"t": 5.2,
+"end": 5.7,
+"fam": "pitch",
+"var": "pitch+6",
+"err": null
+},
+"h28-pitch+6|hidden": {
+"v": [],
+"placed": null,
+"wrong": [],
+"t": 39.6,
+"end": 39.6,
+"fam": "pitch",
+"var": "pitch+6",
+"err": null
+},
+"h28-short8": {
+"v": [
+"confirmed"
+],
+"placed": true,
+"wrong": [],
+"t": 0.3,
+"end": 0.7,
+"fam": "plain",
+"var": "short8",
+"err": null
+},
+"h28-tiktok_fast": {
+"v": [
+"miss"
+],
+"placed": null,
+"wrong": [],
+"t": 27.2,
+"end": 27.2,
+"fam": "speed and pitch, shared video",
+"var": "tiktok_fast",
+"err": null
+},
+"h28-tiktok_fast|hidden": {
+"v": [],
+"placed": null,
+"wrong": [],
+"t": 16.3,
+"end": 16.3,
+"fam": "speed and pitch, shared video",
+"var": "tiktok_fast",
+"err": null
+},
+"h28-tt_res1.15": {
+"v": [
+"confirmed"
+],
+"placed": true,
+"wrong": [],
+"t": 7.3,
+"end": 8.2,
+"fam": "speed and pitch, shared video",
+"var": "tt_res1.15",
+"err": null
+},
+"joined-0": {
+"v": [
+"confirmed",
+"confirmed"
+],
+"placed": true,
+"wrong": [],
+"t": 1.5,
+"end": 2.4,
+"fam": "joined and lead-in",
+"var": "joined",
+"err": null
+},
+"joined-1": {
+"v": [
+"confirmed",
+"confirmed"
+],
+"placed": true,
+"wrong": [],
+"t": 5.4,
+"end": 6.9,
+"fam": "joined and lead-in",
+"var": "joined",
+"err": null
+},
+"joined-2": {
+"v": [
+"confirmed",
+"confirmed"
+],
+"placed": true,
+"wrong": [],
+"t": 1.7,
+"end": 2.9,
+"fam": "joined and lead-in",
+"var": "joined",
+"err": null
+},
+"joined-3": {
+"v": [
+"confirmed",
+"confirmed"
+],
+"placed": true,
+"wrong": [],
+"t": 2.3,
+"end": 3.7,
+"fam": "joined and lead-in",
+"var": "joined",
+"err": null
+},
+"joined-4": {
+"v": [
+"confirmed",
+"confirmed"
+],
+"placed": true,
+"wrong": [],
+"t": 4.1,
+"end": 5.1,
+"fam": "joined and lead-in",
+"var": "joined",
+"err": null
+},
+"joined-5": {
+"v": [
+"confirmed",
+"confirmed"
+],
+"placed": true,
+"wrong": [],
+"t": 2.3,
+"end": 4.1,
+"fam": "joined and lead-in",
+"var": "joined",
+"err": null
+},
+"lead-0": {
+"v": [
+"confirmed"
+],
+"placed": true,
+"wrong": [],
+"t": 1.0,
+"end": 2.8,
+"fam": "joined and lead-in",
+"var": "lead_noise",
+"err": null
+},
+"lead-1": {
+"v": [
+"confirmed"
+],
+"placed": true,
+"wrong": [],
+"t": 1.9,
+"end": 25.0,
+"fam": "joined and lead-in",
+"var": "lead_silence",
+"err": null
+},
+"lead-2": {
+"v": [
+"confirmed"
+],
+"placed": true,
+"wrong": [],
+"t": 0.7,
+"end": 15.6,
+"fam": "joined and lead-in",
+"var": "lead_noise",
+"err": null
+},
+"lead-3": {
+"v": [
+"confirmed"
+],
+"placed": true,
+"wrong": [],
+"t": 1.0,
+"end": 17.8,
+"fam": "joined and lead-in",
+"var": "lead_silence",
+"err": null
+},
+"lead-4": {
+"v": [
+"confirmed"
+],
+"placed": true,
+"wrong": [],
+"t": 1.1,
+"end": 2.2,
+"fam": "joined and lead-in",
+"var": "lead_noise",
+"err": null
+},
+"lead-5": {
+"v": [
+"confirmed"
+],
+"placed": true,
+"wrong": [],
+"t": 0.8,
+"end": 18.2,
+"fam": "joined and lead-in",
+"var": "lead_silence",
+"err": null
+},
+"none-music": {
+"v": [],
+"placed": null,
+"wrong": [],
+"t": 22.0,
+"end": 22.0,
+"fam": "no recitation",
+"var": "music",
+"err": null
+},
+"none-noise": {
+"v": [],
+"placed": null,
+"wrong": [],
+"t": 31.2,
+"end": 31.2,
+"fam": "no recitation",
+"var": "noise",
+"err": null
+},
+"none-silence": {
+"v": [],
+"placed": null,
+"wrong": [],
+"t": 20.1,
+"end": 20.1,
+"fam": "no recitation",
+"var": "silence",
+"err": null
+},
+"other-008": {
+"v": [],
+"placed": null,
+"wrong": [],
+"t": 40.2,
+"end": 40.2,
+"fam": "not Abdul Basit",
+"var": "other_reciter",
+"err": null
+},
+"other-066": {
+"v": [],
+"placed": null,
+"wrong": [],
+"t": 40.2,
+"end": 40.2,
+"fam": "not Abdul Basit",
+"var": "other_reciter",
+"err": null
+},
+"other-068": {
+"v": [],
+"placed": null,
+"wrong": [],
+"t": 30.7,
+"end": 30.7,
+"fam": "not Abdul Basit",
+"var": "other_reciter",
+"err": null
+},
+"other-069": {
+"v": [],
+"placed": null,
+"wrong": [],
+"t": 55.4,
+"end": 55.4,
+"fam": "not Abdul Basit",
+"var": "other_reciter",
+"err": null
+},
+"other-109": {
+"v": [],
+"placed": null,
+"wrong": [],
+"t": 37.9,
+"end": 37.9,
+"fam": "not Abdul Basit",
+"var": "other_reciter",
+"err": null
+},
+"other-156": {
+"v": [],
+"placed": null,
+"wrong": [],
+"t": 34.9,
+"end": 34.9,
+"fam": "not Abdul Basit",
+"var": "other_reciter",
+"err": null
+},
+"other-176": {
+"v": [],
+"placed": null,
+"wrong": [],
+"t": 63.8,
+"end": 63.8,
+"fam": "not Abdul Basit",
+"var": "other_reciter",
+"err": null
+},
+"other-193": {
+"v": [],
+"placed": null,
+"wrong": [],
+"t": 36.5,
+"end": 36.5,
+"fam": "not Abdul Basit",
+"var": "other_reciter",
+"err": null
+},
+"other-201": {
+"v": [],
+"placed": null,
+"wrong": [],
+"t": 31.1,
+"end": 31.1,
+"fam": "not Abdul Basit",
+"var": "other_reciter",
+"err": null
+},
+"other-216": {
+"v": [],
+"placed": null,
+"wrong": [],
+"t": 26.7,
+"end": 26.7,
+"fam": "not Abdul Basit",
+"var": "other_reciter",
+"err": null
+},
+"other-248": {
+"v": [],
+"placed": null,
+"wrong": [],
+"t": 56.6,
+"end": 56.6,
+"fam": "not Abdul Basit",
+"var": "other_reciter",
+"err": null
+},
+"other-257": {
+"v": [],
+"placed": null,
+"wrong": [],
+"t": 38.2,
+"end": 38.2,
+"fam": "not Abdul Basit",
+"var": "other_reciter",
+"err": null
+},
+"other-261": {
+"v": [],
+"placed": null,
+"wrong": [],
+"t": 31.0,
+"end": 31.0,
+"fam": "not Abdul Basit",
+"var": "other_reciter",
+"err": null
+},
+"other-273": {
+"v": [],
+"placed": null,
+"wrong": [],
+"t": 52.6,
+"end": 52.6,
+"fam": "not Abdul Basit",
+"var": "other_reciter",
+"err": null
+}
+}
+}
