@@ -142,9 +142,9 @@ The request: "Increase the speed of how fast the recitation finder works".
 | | Clips | Before | After |
 |---|---|---|---|
 | Recording in the library | 30 | 27.3 s | 19.0 s |
-| Recording hidden (no match) | 6 | 56.9 s | 40.1 s |
+| Recording hidden | 5 | 66.3 s | 45.5 s |
 
 - Phone recordings gained most (23.9 -> 5.1 s, 34.9 -> 4.2 s, 19.7 -> 3.2 s). A few clips were 1-2 s slower.
 - Nothing found before was lost. Two cards changed: one starts 2 s earlier in the same recording, one names a copy of the same audio first (k-arb2:224) and lists the original with it.
-- Hidden runs of the new version (30 clips): every confirmed card was another copy of the same audio.
+- Hidden runs of the new version (23 clips): 0 wrong confirmed cards; the 4 confirmed all name k-arb2:224, a copy of the same audio. (7 more runs, of arb-003, were not really hidden: it is in the index as k-arb2:2, not under the name the test hid.)
 - Still slow: hall reverb, and sped-up clips with music (25-55 s). Music reads as an echo there, so 17 echo searches run first.
