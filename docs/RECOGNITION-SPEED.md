@@ -126,3 +126,25 @@ Real-world set: 144 clips, present and hidden, without network delay. Found 149 
 **Accuracy limits.** The clips still missed (phone-mic recordings and 8-second clips with heavy noise) were re-tested with denser sound points. The right recording scored about 5, and chance matches scored 3–4. That is too close to show a card without risking wrong ones, so the "confirmed" bar is not lowered.
 
 Tests: `test_edits`, `test_verify`, `test_candidates`, `test_match`, `test_subtitles`, `test_rows`, `test_playlists` and `test_autonext` all pass. Service worker v105.
+
+## Update: about a third faster on edited clips (24 Dec 2026)
+
+The request: "Increase the speed of how fast the recitation finder works".
+
+**What changed**
+1. **Matching** (`finderVote`, `js/fp.js`): votes are counted in flat number tables, and a clip's spectrum is computed once for all pitch, tempo and echo searches. About 8-10 times faster, with the same landmarks and candidates in 560 searches (`test_speed.mjs`).
+2. **No idle wait for the verses:** the melody guide, time-neighbour, echo and two 1.5 % searches run while the speech model listens. The first confirmed answer ends the wait; the confirmation bar is unchanged.
+3. **Speech model:** made ready during the first search (only if already on the phone), and stopped when it repeats itself (a hall clip: 31 s -> 8 s).
+4. **Downloads:** melody parts 48 at a time, melody windows together, the next two searches' index parts ahead; parts are saved on the phone after the search.
+
+**Results** (old and new run the same way, two at a time, 80 ms per index part)
+
+| | Clips | Before | After |
+|---|---|---|---|
+| Recording in the library | 30 | 27.3 s | 19.0 s |
+| Recording hidden (no match) | 6 | 56.9 s | 40.1 s |
+
+- Phone recordings gained most (23.9 -> 5.1 s, 34.9 -> 4.2 s, 19.7 -> 3.2 s). A few clips were 1-2 s slower.
+- Nothing found before was lost. Two cards changed: one starts 2 s earlier in the same recording, one names a copy of the same audio first (k-arb2:224) and lists the original with it.
+- Hidden runs of the new version (30 clips): every confirmed card was another copy of the same audio.
+- Still slow: hall reverb, and sped-up clips with music (25-55 s). Music reads as an echo there, so 17 echo searches run first.
