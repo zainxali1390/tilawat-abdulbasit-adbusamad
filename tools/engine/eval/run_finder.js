@@ -41,7 +41,7 @@ const cases=JSON.parse(fs.readFileSync(path.join(DIR,'cases.json'))).filter((c,i
  if(process.env.RECBASE)await p.evaluate(x=>{FINDER_REC.base=x},process.env.RECBASE);await p.waitForTimeout(1500);
  const man=await p.evaluate(async()=>(await finderManifest()).recs.map(r=>r[0]));
  fs.writeFileSync(OUT,'');
- for(const c of cases)for(const hide of (process.env.HIDE==='0'?[false]:process.env.HIDE==='only'?[true]:[false,true])){
+ for(const c of cases)for(const hide of (c.runs?c.runs.map(x=>x==='hidden'):process.env.HIDE==='0'?[false]:process.env.HIDE==='only'?[true]:[false,true])){
   const ex=hide?[c.code,...c.copies].map(x=>man.indexOf(x)).filter(i=>i>=0):[];
   /* a card's verses still being added in the background (finder.js FINDER.bg): let it finish first, not counted */
   await p.evaluate(()=>FINDER.bg).catch(()=>{});
@@ -75,7 +75,7 @@ const cases=JSON.parse(fs.readFileSync(path.join(DIR,'cases.json'))).filter((c,i
    /* the card once its verses are added in the background (if they were) */
    res.bgText=await p.evaluate(async()=>{if(!FINDER.bg)return null;await FINDER.bg;return document.querySelector('#fResults').innerText.slice(0,600)});
   }catch(e){res={error:String(e.message).slice(0,200),list:[]}}
-  fs.appendFileSync(OUT,JSON.stringify({name:c.name,variant:c.variant,hide,code:c.code,copies:c.copies,segments:c.segments,other_copies:c.other_copies,...res,ms:res.cardMs||Date.now()-t0})+'\n');
+  fs.appendFileSync(OUT,JSON.stringify({name:c.name,variant:c.variant,family:c.family,hide,code:c.code,copies:c.copies,segments:c.segments,other_copies:c.other_copies,...res,ms:res.cardMs||Date.now()-t0})+'\n');
   console.log(c.name,hide?'hidden':'',res.list.slice(0,2).map(r=>(r.code===c.code?'RIGHT ':'')+r.level+' '+(r.start!=null?r.start.toFixed(1):'')).join(' | '),Math.round((Date.now()-t0)/1000)+'s');
  }
  console.log('done; page errors',errs.slice(0,5));await b.close();

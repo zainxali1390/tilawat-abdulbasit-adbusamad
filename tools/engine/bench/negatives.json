@@ -1,0 +1,120 @@
+{
+"note": "Quran recitation by other reciters (test only, never in the app): rows of a public dataset at a fixed revision",
+"repo": "MoneerProject/diverse_quran_reciters_wav",
+"rev": "890f0694a3e50e72f5723362b89a733b53ce72d0",
+"file": "data/train-00001-of-00012.parquet",
+"rows": [
+{
+"row": 8,
+"len": 18.7,
+"verse": [
+73,
+15
+]
+},
+{
+"row": 66,
+"len": 17.6,
+"verse": [
+71,
+25
+]
+},
+{
+"row": 68,
+"len": 16.4,
+"verse": [
+71,
+21
+]
+},
+{
+"row": 69,
+"len": 45.7,
+"verse": [
+59,
+9
+]
+},
+{
+"row": 109,
+"len": 25.0,
+"verse": [
+71,
+4
+]
+},
+{
+"row": 156,
+"len": 14.1,
+"verse": [
+69,
+25
+]
+},
+{
+"row": 176,
+"len": 32.0,
+"verse": [
+66,
+10
+]
+},
+{
+"row": 193,
+"len": 20.1,
+"verse": [
+72,
+13
+]
+},
+{
+"row": 201,
+"len": 20.4,
+"verse": [
+64,
+7
+]
+},
+{
+"row": 216,
+"len": 14.1,
+"verse": [
+67,
+30
+]
+},
+{
+"row": 248,
+"len": 27.7,
+"verse": [
+66,
+4
+]
+},
+{
+"row": 257,
+"len": 18.3,
+"verse": [
+89,
+15
+]
+},
+{
+"row": 261,
+"len": 14.9,
+"verse": [
+76,
+13
+]
+},
+{
+"row": 273,
+"len": 30.0,
+"verse": [
+98,
+5
+]
+}
+]
+}

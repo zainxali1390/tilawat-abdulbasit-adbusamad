@@ -153,9 +153,12 @@ cases = []
 for ri, r in enumerate(recs):
     for j in range(PER):
         at = round(rng.uniform(60, r['len'] - 90), 2)
+        at = r.get('at', at)               # LIST may name the place, and only some of the edits (tools/engine/bench)
         base = os.path.join(OUT, 'tmp-%d-%d.wav' % (ri, j))
         ff(['-ss', str(at), '-t', '40', '-i', r['file'], '-vn', '-ac', '1', '-ar', str(SR), base])
         for name, (chain, ex) in V.items():
+            if r.get('only') and name not in r['only']:
+                continue
             k = ex.get('k', 1)
             D = ex.get('dur', 20)
             ext = ex.get('ext') or ('.ogg' if 'libopus' in ex.get('codec', []) else '.mp3')

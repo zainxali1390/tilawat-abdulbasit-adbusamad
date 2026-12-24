@@ -1,0 +1,54 @@
+# The finder's permanent benchmark (tools/engine/bench/README.md): every change to the finder's code runs the same fixed clips
+# through the real app and is compared, clip by clip, with the saved baseline. Red = something got worse.
+name: Finder benchmark
+on:
+  workflow_dispatch:
+  push:
+    paths: ['js/finder.js', 'js/fp.js', 'js/ayah.js', 'js/engine/**', 'tools/engine/bench/**', '.github/workflows/finder-benchmark.yml']
+permissions:
+  contents: read
+concurrency:
+  group: finder-benchmark
+  cancel-in-progress: true
+env:
+  PARTS: 12
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v4
+        with: {sparse-checkout: "tools"}
+      - run: (sudo rm -f /etc/apt/sources.list.d/microsoft-prod.list*; for i in 1 2 3; do sudo apt-get update -qq || true; sudo apt-get install -y -qq ffmpeg && break; sleep 15; done; command -v ffmpeg) && pip install -q pyarrow
+      - run: python3 tools/engine/bench/test_score.py
+      - run: python3 tools/engine/bench/make_bench.py set --cache src
+      - uses: actions/upload-artifact@v4
+        with: {name: set, path: set/, retention-days: 7}
+  run:
+    needs: build
+    runs-on: ubuntu-latest
+    timeout-minutes: 120
+    strategy:
+      fail-fast: false
+      matrix: {part: [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11]}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with: {name: set, path: set}
+      - run: npm i -q --no-save playwright@1.49.1 && npx playwright install --with-deps chrome
+      - run: (python3 -m http.server 8765 >/dev/null 2>&1 &) && sleep 2 && LAT=80 RECBASE="https://raw.githubusercontent.com/${GITHUB_REPOSITORY}/finder-recs/" CHANNEL=chrome PART=${{ matrix.part }} OF=$PARTS node tools/engine/eval/run_finder.js set run-${{ matrix.part }}.jsonl
+      - if: always()
+        uses: actions/upload-artifact@v4
+        with: {name: 'run-${{ matrix.part }}', path: 'run-*.jsonl', retention-days: 30}
+  score:
+    needs: run
+    if: ${{ !cancelled() }}
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with: {sparse-checkout: "tools"}
+      - uses: actions/download-artifact@v4
+        with: {pattern: 'run-*', path: res, merge-multiple: true}
+      - run: |
+          set -o pipefail
+          echo '```' >> "$GITHUB_STEP_SUMMARY"; python3 tools/engine/bench/score.py res/run-*.jsonl | tee -a "$GITHUB_STEP_SUMMARY"; r=$?; echo '```' >> "$GITHUB_STEP_SUMMARY"; exit $r
