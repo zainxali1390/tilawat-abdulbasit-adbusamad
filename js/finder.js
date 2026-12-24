@@ -716,7 +716,8 @@ function finderCardHTML(r,i,n){
         <a class="fbtnlink" href="${fEsc(r.tr.url)}" target="_blank" rel="noopener">${ic("upload")}${t("fOrig")}</a>
         <button data-fact="save" data-fi="${i}">${ic("heart")}${t("fSave")}</button>
       </div>
-      ${(u=>u?`<div class="facts fyt"><a class="fbtnlink" href="${fEsc(u)}" target="_blank" rel="noopener">${ic("yt")}${t("fYt")}</a><button data-fact="ytsend" data-fi="${i}">${ic("share")}${t(navigator.share?"fYtSend":"fYtCopy")}</button></div>`:"")(finderYt(r))}
+      ${(u=>u?`<div class="facts fyt"><a class="fbtnlink" href="${fEsc(u)}" target="_blank" rel="noopener">${ic("yt")}${t("fYt")}</a><button data-fact="ytsend" data-fi="${i}">${ic("share")}${t(navigator.share?"fYtSend":"fYtCopy")}</button></div>
+        <a class="fytlink" dir="ltr" href="${fEsc(u)}" target="_blank" rel="noopener">${fEsc(u.replace("https://",""))}</a>`:"")(finderYt(r))}
       ${su?`<div class="facts fmorebtns">${vp?`<button data-fact="sameayah" data-fi="${i}">${ic("list")}${t("fSameAyah")}</button>`:""}<button data-fact="surahrecs" data-fi="${i}" data-su="${su}">${ic("list")}${t("fSurahRecs")}</button></div><div class="fmorebox" hidden></div>`:""}
       ${r.copies.length?`<div class="fcopies"><small>${t("fSame")}</small>${r.copies.map((c,j)=>finderRowHTML(c,i,j)).join("")}</div>`:""}
       ${typeof learnRowHTML==="function"?learnRowHTML(r,i):""}
