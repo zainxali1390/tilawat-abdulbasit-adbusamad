@@ -70,7 +70,7 @@ for (const s of [5, 6, 8, -6]) {
 /* the finder's search plan contains the new steps (source check: the plan is inside finderRun) */
 const src = fs.readFileSync(path.join(ROOT, 'js/finder.js'), 'utf8');
 ok(/\["p",8\]/.test(src) && /\["p",-8\]/.test(src) && /\["r",1\/1\.5\]/.test(src), 'the finder tries pitch ±5…±8 and speed ×1.33/×1.5');
-ok(/tries\.unshift\(\["e",/.test(src), 'the finder tries an echo-removed search early');
+ok(/tries\.unshift\(\["ef",g\?\[g\.semis,g\.k\]:\[0,1\]\],\["e",/.test(src), 'the finder tries an echo-removed search early');
 ok(/engLog\.filter\(x=>x\.mel>=0\.8&&Math\.abs\(x\.k-1\)>=0\.008&&Math\.abs\(x\.k-1\)<0\.04/.test(src) && /finderSearch\(dec\.x,\([^)]*\)=>[^,]*,"",a\/b\),f,"r"\)/.test(src), 'a small speed-up measured by the engine (1-4 %) gets one search at that speed, with all the sound points');
 ok(/finderGuide\(blob(,\s*\w+)?\)/.test(src), 'the finder tries the melody-guided pitch/speed search first');
 /* the echo detector (Dec 2026): a slap-back echo is seen, plain speech-like sound is not. A quickly changing line of short
@@ -81,8 +81,12 @@ ok(/finderGuide\(blob(,\s*\w+)?\)/.test(src), 'the finder tries the melody-guide
     for (let i = 0; i < d && t + i < n; i++) { ph += 2 * Math.PI * f0 / SR; let v = 0; for (let h = 1; h <= 10; h++) v += Math.sin(h * ph) * (h === k ? 1 : 0.25 / h); y[t + i] = 0.3 * v * Math.min(1, i / 80, (d - i) / 80); }
     t += d + (r2() < 0.15 ? Math.round(SR * 0.1) : 0); }
   const e0 = F.echoScore(y), e1 = F.echoScore(echo(y, [[0.18, 0.7], [0.36, 0.5], [0.54, 0.35]])), e2 = F.echoScore(echo(y, [[0.25, 0.8]]));
-  ok(e0 < 0.06 && e1 >= 0.06 && e2 >= 0.06, `echo detector: plain ${e0.toFixed(3)}, repeated echo ${e1.toFixed(3)}, single echo ${e2.toFixed(3)} (threshold 0.06)`); }
-ok(/echo>=0\.06\)for\(const s of \[1,-1,2,-2/.test(src), 'with an echo, the finder runs the echo search at every whole semitone -8..+8');
+  ok(e0 < 0.06 && e1 >= 0.06 && e2 >= 0.06, `echo detector: plain ${e0.toFixed(3)}, repeated echo ${e1.toFixed(3)}, single echo ${e2.toFixed(3)} (threshold 0.06)`);
+  /* the same bump at every repeat (a beat), against repeats that fade (an echo) */
+  const st = [0, 2, 3, 5, 7, 5, 3, 2], pad = Float32Array.from(y, (v, i) => { const t = i / SR, f = 196 * 2 ** (st[Math.floor(t * 1.6) % 8] / 12) * (1 + 0.006 * Math.sin(2 * Math.PI * 5.5 * t));
+    return 0.3 * v + (0.35 * Math.sin(2 * Math.PI * f * t) + 0.2 * Math.sin(4 * Math.PI * f * t) + 0.12 * Math.sin(6 * Math.PI * f * t) + 0.07 * Math.sin(8 * Math.PI * f * t)) * (0.7 + 0.3 * Math.sin(2 * Math.PI * 1.7 * t)) + 0.5 * Math.exp(-30 * (t % 0.75)) * Math.sin(2 * Math.PI * 90 * t); });
+  ok(F.echoLook(pad).beat && !F.echoLook(echo(y, [[0.18, 0.7], [0.36, 0.5], [0.54, 0.35]])).beat && !F.echoLook(y).beat, `a beat under the voice is not taken for an echo (${JSON.stringify(F.echoLook(pad))})`); }
+ok(/!lookOf\(\)\.beat&&lookOf\(\)\.score>=0\.06\)for\(const s of \[1,-1,2,-2/.test(src), 'with an echo, the finder runs the echo search at every whole semitone -8..+8');
 /* the dense echo search (Dec 2026): picked from the semitone echo searches where one recording led clearly */
 { const m = src.match(/function finderEchoBest\([\s\S]*?\n}\n/); ok(!!m, 'finderEchoBest exists');
   const eb = new Function(m[0] + 'return finderEchoBest;')();
@@ -117,17 +121,17 @@ ok(/finderSearch\(x,onStep,factor,mode,budget,dens\)/.test(src) && /tries\.splic
   const short = lms.map(([h, t]) => [h, t / 10]);
   ok(vote(short, shards, 1, true).length === 0, 'time neighbours: not used for under 10 s of audio'); }
 ok(/\(x\.vexact\|\|\(x\.agree&&x\.inl>=4\)\)&&x\.verse!=="contradict"&&\(x\.mel>=0\.55\|\|\(x\.vexact&&x\.verse==="agree"&&x\.mel>=0\.5\)\)/.test(src) && src.includes('const fs=m==="pt"?[0,0.04,-0.04,0.08,-0.08]') && /\["pt",\[\+\(-x\.shift\)\.toFixed\(2\),\+x\.k\.toFixed\(4\)\]\]/.test(src) && /TM\.pitchFix=h\.f/.test(src), 'a pitch change the engine measured where the heard ayat are recited gets one search at exactly that pitch and tempo');
-ok(/if\(i===probeAt&&useVerses&&!early&&!probed/.test(src) && /return await fixSearch\(eng\.lineLog\)/.test(src) && /verses=early&&!list\.length&&rate===1\?early:/.test(src), 'early verse check after the 12 common edit searches runs the exact search at once; its verses are reused');
-ok(/if\(!list\.some\(r=>r\.level==="confirmed"\)&&!part&&useVerses\)\{/.test(src) && /verseProbe\(\)\.then\(/.test(src) && src.indexOf('mark("vfirst")')<src.indexOf('const tries=finderEditList(dur);\n      /* a melody-guided'), 'verse-first: the verses heard, then only the recordings reciting them, before the fixed edit searches');
+ok(/if\(i===probeAt&&useVerses&&!early&&!probed/.test(src) && /return await fixSearch\(eng\.lineLog\)/.test(src) && /verses=hv\?hv:early&&!list\.length&&rate===1\?early:/.test(src), 'early verse check after the 12 common edit searches runs the exact search at once; its verses are reused');
+ok(/if\(!list\.some\(r=>r\.level==="confirmed"\)&&!part&&useVerses\)\{/.test(src) && /verseProbe\(\)\.then\(/.test(src) && src.indexOf('mark("vfirst")')<src.indexOf('const all=finderEditList(dur),tries='), 'verse-first: the verses heard, then only the recordings reciting them, before the fixed edit searches');
 ok(/if\(finderSections\(r,true\)\.some\(r=>r\.level==="confirmed"\)\)return true/.test(src) && /ahead\.get\(aKey\(m,f,dn\)\)\|\|await finderSearch/.test(src) && src.includes('for(const [m,f,dn] of l){if(stopAhead)return false'), 'while the verses are heard, the first edit searches run; only a confirmed one ends the wait, and the list below reuses them');
 ok(/const xs=dur>60\?\[dec\.x,dec\.x\.subarray\(0,35\*FPRINT\.FP\.sr\)\]:\[dec\.x\]/.test(src) && /blob:vb,pre:!long/.test(src), 'a long clip: verse-first measures the edit on its first 35 s and also searches them');
 ok(/const FINDER_ALGO="v\d+"/.test(src) && /hit\.algo!==FINDER_ALGO&&!\(hit\.list\|\|\[\]\)\.some\(r=>r\.level==="confirmed"\)\)hit=null/.test(src) && (src.match(/algo:FINDER_ALGO\}/g)||[]).length===3, 'a remembered weak answer is reused only by the finder version that gave it');
 ok(src.includes('for(const x of [["r",1/1.15,1],["r",1/1.2,1],["t",1.15,1],["t",1.2,1],["pt",[3,1.2],1],["pt",[2,1.15],1]]){x.own=1;tries.push(x)}'), 'TikTok speeds: x1.15 and x1.2 (pitch with it, kept, or +2/+3 semitones) among the fixed searches, dense, marked own');
 ok(src.includes('tries[i].own&&!conf?{...res2,blocks:[]}:res2'), 'TikTok steps give the engine candidates only when they confirmed themselves');
 ok(/const \[m,f\]=tape\?\["r",\+\(1\/x\.k\)\.toFixed\(4\)\]:tempo\?\["t",\+x\.k\.toFixed\(4\)\]/.test(src), 'a speed change the engine measured (up to 30 %) is searched as a tape speed-up, a tempo change or pitch and tempo');
-ok(/const FINDER_FUZZ=\[0,1,-1\],FINDER_FUZZ_MIN=10;/.test(src) && /tries\.unshift\(\["f",1\]\)/.test(src), 'time neighbours: one extra plain search (mode "f"), for clips of 10 s or more');
-ok(/function finderVote\(lms,shards,tunit,fuzz\)/.test(src) && /const fuzz=mode==="f";if\(fuzz\)mode="r";/.test(src), 'time neighbours only in the "f" search (every other search votes on exact landmarks)');
-ok(src.includes('searches.push(m==="f"?{...res2,blocks:conf?res2.blocks.map(b=>({...b,lms:[]})):[]}:'), 'the "f" search keeps its place in searches, gives the engine candidates only when confirmed, never points twice');
+ok(/const FINDER_FUZZ=\[0,1,-1\],FINDER_FUZZ_MIN=10;/.test(src) && src.includes('tries.unshift(...mus,["f",1])'), 'time neighbours: one extra plain search (mode "f"), for clips of 10 s or more');
+ok(/function finderVote\(lms,shards,tunit,fuzz\)/.test(src) && src.includes('const fuzz=mode==="f"||mode==="ef"||!!(dens&&dens[3]);if(mode==="f")mode="r";else if(mode==="ef")mode="e";'), 'time neighbours only in the "f" and "ef" searches and the light edit searches (dens[3])');
+ok(src.includes('searches.push(m==="f"||m==="ef"?{...res2,blocks:conf?res2.blocks.map(b=>({...b,lms:[]})):[]}:'), 'the "f" and "ef" searches keep their place in searches, gives the engine candidates only when confirmed, never points twice');
 ok(/needVerses=!\(quick\|\|confCover>=0\.8\*dur\)/.test(src), 'the speech model is skipped only when the sound confirmed >= 80 % of the clip');
 ok(/1\.5,1\.56\]/.test(src), 'the melody guide reads tempi up to 1.56 (chipmunk clips)');
 ok(/fEchoNote:"Found after/.test(src) && /fEchoNote:"وُجد/.test(src), 'the echo note exists in English and Arabic');

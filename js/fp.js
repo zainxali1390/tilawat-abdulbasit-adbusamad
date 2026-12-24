@@ -125,15 +125,18 @@ function fingerprintShift(x,density,semis,k){
    alone does not (its similarity falls off smoothly). Measured on the hard-edit set (Dec 2026): every clip with the strong
    echo 0.10-0.21; clean, noisy, low bit rate, pitch-shifted, sped-up, hall-reverb and light-echo clips 0.024 or less.
    Reads the first 60 s at most. */
-function echoScore(x){
-  const S=spectrogram(x.length>FP.sr*60?x.subarray(0,FP.sr*60):x,0),T=S.T,L=S.L;if(T<60)return 0;
+function echoLook(x){
+  const S=spectrogram(x.length>FP.sr*60?x.subarray(0,FP.sr*60):x,0),T=S.T,L=S.L;if(T<60)return {score:0,beat:false};
   const mean=new Float64Array(NB);for(let t=0;t<T;t++)for(let f=0;f<NB;f++)mean[f]+=L[t*NB+f]/T;
   const Z=new Float32Array(T*NB);
   for(let t=0;t<T;t++){let m=0,v=0;for(let f=0;f<NB;f++){const a=L[t*NB+f]-mean[f];Z[t*NB+f]=a;m+=a}m/=NB;
     for(let f=0;f<NB;f++){Z[t*NB+f]-=m;v+=Z[t*NB+f]*Z[t*NB+f]}v=Math.sqrt(v)||1;for(let f=0;f<NB;f++)Z[t*NB+f]/=v}
   const Sd=[0];for(let d=1;d<=28;d++){let s=0,n=0;for(let t=0;t+d<T;t++){let c=0;const a=t*NB,b=(t+d)*NB;for(let f=0;f<NB;f++)c+=Z[a+f]*Z[b+f];s+=c;n++}Sd.push(n?s/n:0)}
-  let bump=0;for(let d=4;d<=26;d++){const v=Sd[d]-(Sd[d-2]+Sd[d+2])/2;if(v>bump)bump=v}
-  return bump;
+  let early=0,late=0;for(let d=4;d<=26;d++){const v=Sd[d]-(Sd[d-2]+Sd[d+2])/2;if(d<=13){if(v>early)early=v}else if(d>=15&&v>late)late=v;else if(d===14&&v>early)early=v}
+  /* an echo fades with each repeat (after 0.5 s under 0.3 of its first bump); a beat or a swelling pad under the voice
+     comes back as strong each time (0.8 and more): music, not an echo (24 Dec 2026) */
+  return {score:Math.max(early,late),beat:early>=0.06&&late>=0.6*early};
 }
-G.FPRINT={FP,spectrogram,peaks,landmarks,fingerprint,fingerprintTempo,fingerprintShift,fingerprintDerev,dereverb,resample,echoScore,release,QUERY:[10,4],INDEX:[6,3]};
+const echoScore=x=>echoLook(x).score;
+G.FPRINT={FP,spectrogram,peaks,landmarks,fingerprint,fingerprintTempo,fingerprintShift,fingerprintDerev,dereverb,resample,echoScore,echoLook,release,QUERY:[10,4],INDEX:[6,3]};
 })(typeof window!=="undefined"?window:globalThis);
