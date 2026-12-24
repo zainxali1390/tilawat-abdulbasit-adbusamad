@@ -148,3 +148,22 @@ The request: "Increase the speed of how fast the recitation finder works".
 - Nothing found before was lost. Two cards changed: one starts 2 s earlier in the same recording, one names a copy of the same audio first (k-arb2:224) and lists the original with it.
 - Hidden runs of the new version (23 clips): 0 wrong confirmed cards; the 4 confirmed all name k-arb2:224, a copy of the same audio. (7 more runs, of arb-003, were not really hidden: it is in the index as k-arb2:2, not under the name the test hid.)
 - Still slow: hall reverb, and sped-up clips with music (25-55 s). Music reads as an echo there, so 17 echo searches run first.
+
+## Update: music and hall echo (24 Dec 2026, v206)
+
+1. **Search "ef":** echo removal and time neighbours together. One search, 28 hall clips: 13 confirmed, against 6 (neighbours) and 4 (echo removal).
+2. **Music is not an echo** (`FPRINT.echoLook`): an echo fades with each repeat, a beat does not. Right on 152 test clips (made with one synthetic music bed). Music clips skip the 16 semitone echo searches and try the 4 usual music-video changes first.
+3. **Light edit searches** (type 3: 900 points with neighbours): 40 of 44 clips against 36 with all points, for about half the parts. Hidden: 0 wrong in 3,300 searches. The heavy ones run last, only with music.
+4. Echo clips run the semitone echo searches while the verses are heard. A confirmed card is shown at once from 50 % of the clip (was 80 %).
+
+**In the app, v205 against v206** (24 clips from 4 recordings; seconds until the card)
+
+| | Clips | v205 | v206 |
+|---|---|---|---|
+| Music, sped up | 8 | 18.7 | 6.6 |
+| Hall echo | 8 | 23.2 | 21.2 |
+| Echo + raised voice | 4 | 21.7 | 17.8 |
+| Slap-back echo | 4 | 2.3 | 1.9 |
+| Recording hidden | 24 | 40.7 | 43.4 (slower) |
+
+Found: 20 of 24 with both. Hidden: 0 cards of any kind with both. Hall clips it cannot find still take 30-46 s.
