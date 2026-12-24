@@ -537,6 +537,7 @@ body.light #mushaf{--mp-bg:color-mix(in srgb,var(--bg) 62%,#fff);--mp-ink:#2b261
 .fwarn{color:#e0a060}
 .facts .fbtnlink{display:inline-flex;align-items:center;gap:6px;height:36px;padding:0 13px;border-radius:18px;border:1px solid var(--line);font-size:13px;color:var(--text);text-decoration:none}
 .facts .fbtnlink svg{width:15px;height:15px;color:var(--gold);transform:rotate(45deg)}
+.fyt .fbtnlink svg{width:17px;height:17px;transform:none}
 .fcopy{display:flex;align-items:center;gap:10px;padding:6px 0}
 .fcopy .tx{flex:1;min-width:0;display:flex;flex-direction:column}
 .fcopy .tx span{font-size:13px}

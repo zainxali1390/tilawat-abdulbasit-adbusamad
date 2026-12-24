@@ -678,6 +678,19 @@ function finderRowHTML(c,i,j){
 }
 /* said only when it helps: a very noisy clip (below 8 dB signal-to-noise, measured reliable: docs/RECOGNITION-UPGRADE.md) */
 function finderQualityTx(q){return q&&q.snr<8?t("fQNoisy"):""}
+Object.assign(I18N.en,{fYt:"Watch on YouTube",fYtSend:"Send YouTube link",fYtCopy:"Copy YouTube link"});
+Object.assign(I18N.ar,{fYt:"شاهد على يوتيوب",fYtSend:"أرسل رابط يوتيوب",fYtCopy:"انسخ رابط يوتيوب"});
+Object.assign(I18N.ur,{fYt:"یوٹیوب پر دیکھیں",fYtSend:"یوٹیوب لنک بھیجیں",fYtCopy:"یوٹیوب لنک کاپی کریں"});
+Object.assign(I18N.fr,{fYt:"Voir sur YouTube",fYtSend:"Envoyer le lien YouTube",fYtCopy:"Copier le lien YouTube"});
+Object.assign(I18N.de,{fYt:"Auf YouTube ansehen",fYtSend:"YouTube-Link senden",fYtCopy:"YouTube-Link kopieren"});
+Object.assign(I18N.tr,{fYt:"YouTube'da izle",fYtSend:"YouTube bağlantısını gönder",fYtCopy:"YouTube bağlantısını kopyala"});
+/* the video of this recording on the user's YouTube channel, at the moment found; if only a copy of the same audio is
+   posted, that copy's own time is used. null when it isn't posted (data/youtube.js) */
+function finderYt(r){
+  if(typeof YT_VIDEOS==="undefined")return null;
+  const c=[{code:r.code,start:r.start}].concat(r.copies||[]).find(x=>Object.hasOwn(YT_VIDEOS,x.code));
+  return c?"https://youtu.be/"+YT_VIDEOS[c.code]+(c.start>=1?"?t="+Math.floor(c.start):""):null;
+}
 function finderCardHTML(r,i,n){
   const sub=trSub(r.tr),su=r.verse&&r.verse.place?r.verse.place.surah:finderSurah(r.tr),cat=finderCat(r.tr),riw=finderRiwaya(r.tr);
   const vp=r.verse?r.verse.place:null;
@@ -703,6 +716,7 @@ function finderCardHTML(r,i,n){
         <a class="fbtnlink" href="${fEsc(r.tr.url)}" target="_blank" rel="noopener">${ic("upload")}${t("fOrig")}</a>
         <button data-fact="save" data-fi="${i}">${ic("heart")}${t("fSave")}</button>
       </div>
+      ${(u=>u?`<div class="facts fyt"><a class="fbtnlink" href="${fEsc(u)}" target="_blank" rel="noopener">${ic("yt")}${t("fYt")}</a><button data-fact="ytsend" data-fi="${i}">${ic("share")}${t(navigator.share?"fYtSend":"fYtCopy")}</button></div>`:"")(finderYt(r))}
       ${su?`<div class="facts fmorebtns">${vp?`<button data-fact="sameayah" data-fi="${i}">${ic("list")}${t("fSameAyah")}</button>`:""}<button data-fact="surahrecs" data-fi="${i}" data-su="${su}">${ic("list")}${t("fSurahRecs")}</button></div><div class="fmorebox" hidden></div>`:""}
       ${r.copies.length?`<div class="fcopies"><small>${t("fSame")}</small>${r.copies.map((c,j)=>finderRowHTML(c,i,j)).join("")}</div>`:""}
       ${typeof learnRowHTML==="function"?learnRowHTML(r,i):""}
@@ -830,6 +844,9 @@ $("#fResults").addEventListener("click",async e=>{
     if(navigator.share){const vp=r.verse&&r.verse.place?r.verse.place:r.mapVerse,sx=vp?(R=>R[isAr()?"ar":"en"]+" · "+R.ayat)(ayahRange(vp)):trTitle(r.tr).replace(/<[^>]*>/g,"");
       try{await navigator.share({title:t("fShare"),text:fx("fShareTx",{s:sx,t:fmtT(r.start)}),url});return}catch(err){if(err&&err.name==="AbortError")return}}
     try{await navigator.clipboard.writeText(url);toast(fx("fLinkCopied",{t:fmtT(r.start)}))}catch(err){toast(url)}}
+  else if(a==="ytsend"){const url=finderYt(r);if(!url)return;
+    if(navigator.share){try{await navigator.share({title:trTitle(r.tr).replace(/<[^>]*>/g,""),url});return}catch(err){if(err&&err.name==="AbortError")return}}
+    try{await navigator.clipboard.writeText(url);toast(t("linkCopied"))}catch(err){toast(url)}}
   else if(a==="save"){
     if(!S.favs.some(x=>x&&x.k===r.tr.k))S.favs.unshift(r.tr);
     if(S.pins){const at=Math.floor(r.start),e2=S.pins[r.tr.k]||{tr:r.tr,m:[]};if(!e2.m.some(x=>Math.abs(x-at)<=3))e2.m=e2.m.concat(at).sort((x,y)=>x-y);S.pins[r.tr.k]=e2}
