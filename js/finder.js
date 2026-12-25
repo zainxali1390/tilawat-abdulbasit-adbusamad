@@ -1336,7 +1336,7 @@ async function finderRun(blob,part){
       else{const h=await fixSearch(engLog);
         if(h){searches.push(h.res2);list=h.r2;res=h.res2;edit={mode:h.m,f:h.f};TM.pitchFix=h.f;notes.push(h.note);await runEngine()}}
     }
-    if(!list.length&&!part)try{const p=await finderSpots(dec.x,dur,votes,man,(verses||[]).map(v=>v&&v.place).filter(Boolean).map(p=>({su:p.surah,ay:p.ayah,su2:p.surah2,ay2:p.ayah2,level:p.level})),TM);
+    if(!list.length&&!part)try{const s0=performance.now(),p=await finderSpots(dec.x,dur,votes,man,(verses||[]).map(v=>v&&v.place).filter(Boolean).map(p=>({su:p.surah,ay:p.ayah,su2:p.surah2,ay2:p.ayah2,level:p.level})),TM);TM.spotMs=Math.round(performance.now()-s0);
       if(p){list=finderFromEngine([p],[]);for(const r of list)await finderMapVerse(r).catch(()=>{})}}catch(e){console.warn("spots",e)}
     mark("engine");
     /* a long clip (over 60 s) with nothing confirmed: its first 35 s searched again as a clip of its own, and that answer
