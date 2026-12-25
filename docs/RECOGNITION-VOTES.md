@@ -17,7 +17,7 @@ semitone), with a score of 0.7 or more, does the recording get a card, and only 
 (benchmark clip h05, recording hidden: x0.77 and x1.15).
 
 **Still not found**
-- `h26-hall` (strong hall echo): the sound points at the right place, but the melody is lost in the echo.
+- `h26-hall` (strong hall echo): the sound points at the right place, but the melody is lost in the echo (found from v211 on).
 - `h28-tiktok_fast`, `h05-tiktok_fast`: 8 s clips, too short for this check.
 
 **Tried on saved runs and left out**
@@ -30,3 +30,24 @@ semitone), with a score of 0.7 or more, does the recording get a card, and only 
 - 60 new hard clips from 12 recordings not used for tuning (24 more runs with the recording hidden): 50 found, all at the right second,
   no wrong card. The check named a recording 3 times, right each time. v209 on those 3 clips found 1; the other 57 were not run on v209.
 - Weakest there: strong hall echo 8 of 12, singing in the background (nasheed3) 8 of 12.
+
+# The close check of single seconds (v211)
+
+**The weakness.** Under strong hall echo or background singing the searches often rank the right second first, but with only 4-7 points, as
+many as chance gives somewhere among 1,829 recordings. The melody is lost too, so the v210 check cannot help.
+
+**The idea.** `finderSpots` (js/finder.js) runs only when nothing at all was found. It takes up to 60 of the seconds with 4+ points and
+compares each with ALL the clip's sound points, as it sounds and with the echo removed, against that one recording. Accepted as **Possible**
+from 9 different moments over 5 different seconds of the clip, and three times the best of the other places within 45 s.
+
+**Measured**
+- Design: 123 runs with nothing right to find, 2,431 such seconds: none accepted. 4 missed clips recovered.
+- In the app, all 112 runs that v210 ended without a card: 4 more found at the right second (benchmark: h26-hall; first new set: 3), no wrong card.
+- A second set, 36 clips (hall echo, singing) from 12 recordings not used before, 24 more runs with the recording hidden: 35 of 36 found, 4 of
+  them only by this check and 1 only by the v210 check; every start right. The 3 cards in the hidden runs named true copies of the same performance
+  with its pauses cut (eg60-125 = k-arb2:89, eg60-048 = k-arb2:54: 13-43 shared points in nearly every 30 s, an unrelated pair 1).
+- Cost: 0.4 s on this computer (1.8 s at most), only when nothing was found.
+
+**Tried and changed.** With the sound as it is only: 3 clips recovered at the same safety; with the echo removed as well: 4.
+
+**Still not found:** 8 s TikTok clips, and clips where no search pointed at the right second.

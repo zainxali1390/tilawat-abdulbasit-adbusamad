@@ -28,3 +28,6 @@ See [docs/RECOGNITION-VOTES.md](../../../docs/RECOGNITION-VOTES.md) for details 
 |---|---|---|---|---|---|
 | v209 | baseline | 157 | 156 | 0 | 2 |
 | v210 | weak votes checked by the melody; contradicting cards dropped | 160 | 156 | 0 | 0 |
+| v211 | close check of single seconds when nothing was found | 161 * | 156 | 0 | 0 |
+
+\* Only the runs v210 ended without a card were run again (the change acts on no others); the full run follows on GitHub.
