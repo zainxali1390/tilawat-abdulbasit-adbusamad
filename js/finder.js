@@ -81,7 +81,7 @@ Object.assign(I18N.fr,{fTitle:"Retrouver une récitation"});Object.assign(I18N.d
    Yanbou Majlis bot. Empty: every search runs on the phone. When the server can't be reached the phone searches. */
 const FINDER_SERVER="";
 /* the finder's own version: change it with every change to how clips are searched (remembered weak answers are dropped) */
-const FINDER_ALGO="v210";
+const FINDER_ALGO="v211";
 const FINDER_EDIT_SECS=25;
 const FINDER={base:"fp/",man:null,manErr:null,shards:new Map(),busy:false,cache:null,exclude:null};
 const fx=(k,o)=>t(k).replace(/\{(\w)\}/g,(_,x)=>o[x]);
@@ -316,6 +316,54 @@ function finderEditNote(m,f){
   if(m==="pt"&&Math.abs(f[1]-1)>=0.04&&Math.abs(f[0]-12*Math.log2(f[1]))<0.6)return fx("fSpeedNote",{n:numFmt(Math.round(Math.abs(f[1]-1)*100))});
   return fx("fPitchNote",{n:(sm>0?"+":"−")+numFmt(Math.abs(sm))})+(m==="pt"&&Math.abs(f[1]-1)>=0.02?" "+fx("fSpeedTempo",{n:numFmt(Math.round(Math.abs(f[1]-1)*100))}):"");
 }
+async function finderRecOk(){
+  if(FINDER.recOk===undefined){try{const r=await fetch(FINDER_REC.base+"manifest.json?b="+FINDER.build);FINDER.recOk=r.ok&&(await r.json()).build===FINDER.build}catch(e){FINDER.recOk=false}}
+  return FINDER.recOk;
+}
+/* nothing found: the seconds the searches pointed at most (4+ points), each checked closely (docs/RECOGNITION-VOTES.md).
+   Hall echo or singing under the voice leaves the right second 4-7 points, too few to tell from chance among 1,829
+   recordings. Against ONE recording and ONE second, all the clip's sound points can be used, both as it sounds and with the
+   echo removed (the searches must thin them), and the seconds around show what chance gives there. Accepted from 9
+   different moments over 5 different seconds of the clip, three times the best of the other places within 45 s.
+   123 runs with nothing right to find, 2,431 such seconds: none passes. Returns an engine part ("possible") or null */
+const FINDER_SPOT={max:60,votes:4,pts:9,secs:5,lead:3,around:45};
+/* the change a search undoes, as [semitones, tempo] of the echo search */
+const finderSpotEdit=(m,f)=>m==="f"?[0,1]:m==="r"?[f===1?0:-12*Math.log2(f),1/f]:m==="t"?[0,f]:m==="p"?[f,1]:f;
+/* hits: [[cell, clip moment]] (cell 0: the second pointed at; 2 frames each); half: the cells looked at on either side */
+function finderSpotScore(hits,half){
+  const cells=new Map();for(const [k,tq] of hits){let q=cells.get(k);if(!q)cells.set(k,q=new Set());q.add(tq)}
+  const at=k=>{const s=new Set();for(let d=-1;d<=1;d++)for(const t of cells.get(k+d)||[])s.add(t);return s};
+  let top=new Set(),cell=0;for(let k=-5;k<=5;k++){const s=at(k);if(s.size>top.size){top=s;cell=k}}
+  let other=0;for(const k of cells.keys())if(Math.abs(k-cell)>=30&&Math.abs(k)<half)other=Math.max(other,at(k).size);
+  const secs=new Set([...top].map(t=>Math.floor(t/31))).size,R=FINDER_SPOT;
+  return {n:top.size,secs,cell,other,ok:top.size>=R.pts&&secs>=R.secs&&top.size>=R.lead*other};
+}
+async function finderSpots(x,dur,votes,man,places,TM){
+  const R=FINDER_SPOT;if(dur>90||dur<FINDER_FUZZ_MIN||typeof MATCH==="undefined")return null;
+  const H=new Map();
+  for(const v of votes){const e=finderSpotEdit(v.mode,v.f);
+    for(const b of v.blocks)for(const c of (b.c||[]).slice(0,6)){if(c.s<R.votes)continue;
+      const k=c.rec+"|"+Math.round(c.off/31)+"|"+e.map(y=>y.toFixed(2)).join(),h=H.get(k);if(!h||c.s>h.s)H.set(k,{rec:c.rec,off:c.off,s:c.s,sp:c.sp,e,mode:v.mode,f:v.f})}}
+  const L=[...H.values()].sort((a,b)=>b.s-a.s||b.sp-a.sp).slice(0,R.max);TM.spots=L.length;
+  if(!L.length||!await finderRecOk())return null;
+  const S=Math.round(R.around/SEC_PER_FRAME),half=S>>1,by=new Map();for(const h of L){const k=JSON.stringify(h.e);if(!by.has(k))by.set(k,[]);by.get(k).push(h)}
+  const part=h=>{const a=Math.max(0,Math.floor((h.off-S)*SEC_PER_FRAME/FINDER_REC.chunk)),b=Math.floor(((h.off+S)*SEC_PER_FRAME+dur*1.6)/FINDER_REC.chunk);return Array.from({length:Math.max(0,b-a+1)},(_,i)=>a+i)};
+  await Promise.all(L.map(h=>Promise.all(part(h).map(c=>finderRecChunk(h.rec,c).catch(()=>null)))));
+  let best=null,i=0;const D=[20,8],tu=man.tunit||1;
+  for(const g of by.values()){const [sm,k]=g[0].e,m=g[0].mode,f=g[0].f;
+    finderStatus(t("fChecking"),"",i++/by.size);await new Promise(r=>setTimeout(r,0));
+    const plain=m==="r"&&f!==1?FPRINT.fingerprint(FPRINT.resample(x,f),D):sm?FPRINT.fingerprintShift(x,D,sm,k):k!==1?FPRINT.fingerprintTempo(x,D,k):FPRINT.fingerprint(x,D);
+    const Q=new Map();for(const l of [plain,FPRINT.fingerprintDerev(x,D,sm,k)])for(const [h0,tq] of l)for(const d of FINDER_FUZZ){const h=finderNb(h0,d);if(h<0)continue;const q=Q.get(h);if(q)q.push(tq);else Q.set(h,[tq])}
+    for(const h of g){const hits=[];
+      for(const c of part(h)){const u=await finderRecChunk(h.rec,c).catch(()=>null);if(!u)continue;const t0=c*FINDER_REC.piece;
+        for(let j=0;j<u.length;j++){const q=Q.get(u[j]>>>11);if(!q)continue;const d0=(t0+(u[j]&2047))*tu-h.off;for(const tq of q)if(Math.abs(d0-tq)<S)hits.push([Math.round((d0-tq)/2),tq])}}
+      const r=finderSpotScore(hits,half);if(r.ok&&(!best||r.n>best.n))best={...r,h,k,sm}}}
+  if(!best)return null;
+  const code=man.recs[best.h.rec][0],start=Math.max(0,(best.h.off+best.cell*2)*SEC_PER_FRAME),end=Math.min(man.recs[best.h.rec][1],start+dur*best.k);
+  if(MATCH.verseCheck(await vmOf(code),start,end,places)==="contradict")return null;
+  TM.spot=[code,best.n,best.secs,best.other];
+  return {level:"possible",code,clipA:0,clipB:dur,start,end,k:best.k,shift:-best.sm,reasons:[{k:"points",inl:best.n}],copies:[]};
+}
 /* places: the ayat heard [{su, ay, su2, ay2, level}]; returns {res2, r2, m, f, note} like the ladder's exact search, or
    null. TM: narrow (pieces downloaded), narrowTried, narrowReal */
 async function finderNarrow(x,dur,places,TM){
@@ -324,8 +372,7 @@ async function finderNarrow(x,dur,places,TM){
   for(const su of sus)vis[su]=await ARCHIVE.verses(su);
   const cands=CAND.verses(places,su=>vis[su],2).slice(0,FINDER_REC.maxCands);if(!cands.length)return null;
   /* only files made from this very index (their recording numbers follow its list) */
-  if(FINDER.recOk===undefined){try{const r=await fetch(FINDER_REC.base+"manifest.json?b="+FINDER.build);FINDER.recOk=r.ok&&(await r.json()).build===FINDER.build}catch(e){FINDER.recOk=false}}
-  if(!FINDER.recOk){TM.narrow=-1;return null}
+  if(!await finderRecOk()){TM.narrow=-1;return null}
   const loc=await finderNarrowShards(cands,dur);if(!loc)return null;TM.narrow=loc.pieces;
   const tries=finderEditList(dur);let real=0;
   const bud=dn=>dn===3?900:dn===2?1800:dn?4000:600;
@@ -1289,6 +1336,8 @@ async function finderRun(blob,part){
       else{const h=await fixSearch(engLog);
         if(h){searches.push(h.res2);list=h.r2;res=h.res2;edit={mode:h.m,f:h.f};TM.pitchFix=h.f;notes.push(h.note);await runEngine()}}
     }
+    if(!list.length&&!part)try{const p=await finderSpots(dec.x,dur,votes,man,(verses||[]).map(v=>v&&v.place).filter(Boolean).map(p=>({su:p.surah,ay:p.ayah,su2:p.surah2,ay2:p.ayah2,level:p.level})),TM);
+      if(p){list=finderFromEngine([p],[]);for(const r of list)await finderMapVerse(r).catch(()=>{})}}catch(e){console.warn("spots",e)}
     mark("engine");
     /* a long clip (over 60 s) with nothing confirmed: its first 35 s searched again as a clip of its own, and that answer
        used only when it is confirmed. Over a long clip each 15 s block keeps only about 90 sound points (the budget is
