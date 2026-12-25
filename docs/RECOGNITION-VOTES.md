@@ -23,3 +23,10 @@ semitone), with a score of 0.7 or more, does the recording get a card, and only 
 **Tried on saved runs and left out**
 - Accepting any long, strong melody with 3 points (without the vote's speed and pitch): 29 runs with wrong lines for 1 clip gained.
 - Accepting 12 or more sound points without melody: 1 clip gained, but chance matches reached 10 points. Too close.
+
+**Measured in the app**
+- Full benchmark (232 runs): 157 -> 160 of 163 parts found, none lost, Confirmed unchanged (156), wrong cards 2 -> 0. Mean time until the
+  card 15.5 -> 16.1 s (other work ran on the computer for part of the run).
+- 60 new hard clips from 12 recordings not used for tuning (24 more runs with the recording hidden): 50 found, all at the right second,
+  no wrong card. The check named a recording 3 times, right each time. v209 on those 3 clips found 1; the other 57 were not run on v209.
+- Weakest there: strong hall echo 8 of 12, singing in the background (nasheed3) 8 of 12.

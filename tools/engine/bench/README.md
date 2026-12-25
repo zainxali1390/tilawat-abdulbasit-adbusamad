@@ -27,3 +27,4 @@ See [docs/RECOGNITION-VOTES.md](../../../docs/RECOGNITION-VOTES.md) for details 
 | version | change | found (163 parts) | Confirmed | wrong Confirmed / High | wrong Possible |
 |---|---|---|---|---|---|
 | v209 | baseline | 157 | 156 | 0 | 2 |
+| v210 | weak votes checked by the melody; contradicting cards dropped | 160 | 156 | 0 | 0 |
