@@ -123,7 +123,7 @@ at 6 % pointed at the right second with 4 points; `finderSpots` then counted 6 p
 about 0.4 % of the true speed. The speech model heard no ayah at the clip's own speed.
 
 **The change.** A second found by a speed search that has 5+ points and 1.5 times the other places, but doesn't pass, is checked again at speeds
-0.4, 0.8 and 1.2 % either side (at most 8 such seconds). Higher bar: 12 points, 4 times the other places, 5 seconds. Shown as Possible.
+0.4, 0.8 and 1.2 % either side (at most 8 such seconds; 16 since v218). Higher bar: 12 points, 4 times the other places, 5 seconds. Shown as Possible.
 
 **Measured**
 - The user's clip: 29 points over 11 s, 2 elsewhere; hidden: nothing.
@@ -147,3 +147,33 @@ to the engine only when the search itself confirms; what they point at is checke
 - 24 new clips, not used for choosing the steps: 22 found (18 Confirmed) against 18 (11 Confirmed) with v216; none lost.
 - Nothing right to find: 90 runs. 3 cards, all true copies with pauses cut (by melody at the same speed and key): `eg60-048` = `k-arb2:54` (twice),
   `eg60-125` = `k-arb2:89`.
+
+# Echo and a changed speed together; long clips at finer speeds (v218)
+
+**Problem.** After v217 five test clips and one long clip (105 s, slowed to 0.925, echo) were still missed. At their exact speed most of
+them point clearly at the right recording, but the searches pass 0.5-1 % beside it, and echo hides half of the ordinary sound points.
+
+**Changes** (js/finder.js)
+- The own speed searches use half ordinary and half echo-removed sound points (`finderMix`, density 4). On 48 short echo clips searched
+  0.5 / 0.75 / 1 % off their speed, the right second was pointed at for 96 / 85 / 67 % (ordinary points only: 88 / 70 / 48 %).
+- `FINDER_FINE`: the same 12 steps, spaced evenly (about 1.6 %).
+- The close check runs from 7 s of clip (was 10), and tries near speeds at up to 16 seconds (was 8).
+- `FINDER_LONG`: a clip over 90 s that nothing else found tries 16 finer speeds on 22 s from its middle; the whole clip is then searched
+  only at a speed that confirms there, and that search decides by the usual bar.
+
+**Measured** on this machine, v217 -> v218
+
+| set | v217 found | v218 found |
+|---|---|---|
+| 40 clips of 7-9.5 s | 24 | 32 |
+| 24 new short echo clips | 21 | 22 |
+| 24 new long echo clips (84-147 s, random speeds) | 22 | 24 |
+
+- Wrong cards with the recording hidden: V23 (another occasion of the same surah, "Possible") and nothing else; v217 shows the same card.
+  The other flags (E31, V02, V18, M07, M20, T16) are the same recitation under another name (eg60-048 = k-arb2:54, eg60-125 = k-arb2:89).
+- 42 clips with nothing to find: 0 wrong, median 62 -> 66 s. Long clips with nothing to find: median 170 -> 197 s.
+- One new short clip (V04) went from Confirmed to Possible.
+- Still missed: S01 (slowed to 0.86, heavy echo) and h05-tiktok_fast (8 s; too few sound points even at its exact speed).
+- Tried and dropped: 6 more speed steps (found the same clips, but 30 % slower when nothing is found).
+- Memory: a heap snapshot after 5 searches holds only a few MB more than after 1. The growth of the test browser's process in long test
+  runs is the same with v217 and is not data the app keeps.
