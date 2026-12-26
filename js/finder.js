@@ -81,7 +81,7 @@ Object.assign(I18N.fr,{fTitle:"Retrouver une récitation"});Object.assign(I18N.d
    Yanbou Majlis bot. Empty: every search runs on the phone. When the server can't be reached the phone searches. */
 const FINDER_SERVER="";
 /* the finder's own version: change it with every change to how clips are searched (remembered weak answers are dropped) */
-const FINDER_ALGO="v215";
+const FINDER_ALGO="v217";
 const FINDER_EDIT_SECS=25;
 const FINDER={base:"fp/",man:null,manErr:null,shards:new Map(),busy:false,cache:null,exclude:null};
 const fx=(k,o)=>t(k).replace(/\{(\w)\}/g,(_,x)=>o[x]);
@@ -326,6 +326,7 @@ async function finderRecOk(){
    echo removed (the searches must thin them), and the seconds around show what chance gives there. Accepted from 9
    different moments over 5 different seconds of the clip, three times the best of the other places within 45 s.
    123 runs with nothing right to find, 2,431 such seconds: none passes. Returns an engine part ("possible") or null */
+const FINDER_FINE=[1.05,0.95,1.035,0.965,1.065,0.935,1.1,0.88,1.115,1.13,0.865,1.17];
 const FINDER_SPOT={max:60,votes:4,pts:9,secs:5,lead:3,around:45,
   near:[-0.012,-0.008,-0.004,0.004,0.008,0.012],nearPts:12,nearLead:4,nearMax:8};
 /* the change a search undoes, as [semitones, tempo] of the echo search */
@@ -438,7 +439,12 @@ function finderEditList(dur){
      whose recording was hidden */
   const PRIO=[["r",1/1.15],["r",1/0.92],["pt",[3,1.2]],["pt",[2,1.1]],["r",1/1.25],["p",4],["t",1.25],["r",1/0.9],["p",-3],["p",7],["t",1.15],["p",5]],
     same=(x,y)=>x[0]===y[0]&&JSON.stringify(x[1])===JSON.stringify(y[1]);
-  if(dur<=90){const pr=[];for(const q of PRIO){const j=tries.findIndex((x,k)=>k>=tries.common&&same(x,q));if(j>=0){const x=tries.splice(j,1)[0];x.own=1;x[2]=3;pr.push(x)}}tries.splice(tries.common,0,...pr)}
+  if(dur<=90){const pr=[];for(const q of PRIO){const j=tries.findIndex((x,k)=>k>=tries.common&&same(x,q));if(j>=0){const x=tries.splice(j,1)[0];x.own=1;x[2]=3;pr.push(x)}}
+    /* the speeds between the steps above (26 Dec 2026): a search still sees the recording up to about 0.7 % from the clip's true
+       speed, and the steps were 2-5 % apart. 9 of 24 short echo clips (13-17 s) at chance speeds were missed; at its true speed
+       each had the right recording first, with 5-30 points against 4. What these point at is checked by finderSpots */
+    for(const r of FINDER_FINE){const x=["r",1/r,3];x.own=1;pr.push(x)}
+    tries.splice(tries.common,0,...pr)}
   return tries;
 }
 /* search: the whole clip if short, otherwise 15 s blocks every 7.5 s (to find several sections in a long video).
