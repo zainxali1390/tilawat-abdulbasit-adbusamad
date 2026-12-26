@@ -96,3 +96,22 @@ several clips with three searches at once, which is closer to a busy phone.
 0 wrong either way. The 6 runs with nothing to find: 1,117 s → 994 s together (11 %; from 56 s shorter to 10 s longer). But in one of those 6
 the verses (Ash-Shūrā 52) were no longer heard at all, and in others fewer of them, so the "not found" answer could no longer say what is recited.
 Not found either way: K10-slow_echo, K15-fast_echo, L12-fast_echo.
+
+# Long clips under heavy echo (v214)
+
+**The changes**
+- `E.TUNE.top` 20 → 60 places checked per piece (K15: the right recording was 24th). About 3 times as many melody windows read, 1-2 s more.
+- `E.STRETCH.guide`: when two pieces that don't overlap agree but there are too few for High, the other pieces are aligned once more, only
+  where that agreement puts them. The bars for Possible and High are unchanged.
+- `verify.js`: the sound search's own weak "possible" (under 12 points) is dropped when its best line needs a speed and a pitch change that
+  don't belong together (`oddEdit`). Found in this test, and v213 shows the same wrong card.
+
+**Measured**
+- Chance, offline: 1,166 pairs of a passage and another recording of the same ayat (half with rough melody): 1 pair passed only with the second
+  look (`k-arb2:77` / `eg60-036`) and 1 rose to High (`k-m69:33` / `s:mujawwad:9`), both from sets known to share recordings, at the same speed.
+  72 library passages with their own recording hidden: 25 named, all from such sets.
+- In the app: 41 long cut clips, 40 found (18 hard ones: 15 → 17). 28 runs with nothing to find: one card for a true copy
+  (`k-arb2:54`, K09) and the wrong K12 card, gone after the verify.js change (that clip re-run; the other 27 were not repeated).
+- 5 clips rose from Possible to High; L11 went from Confirmed (3 cards) to High (1 card), same recording and place.
+
+**Not solved.** K10-slow_echo: long silences, and several pieces fit other phrases better.

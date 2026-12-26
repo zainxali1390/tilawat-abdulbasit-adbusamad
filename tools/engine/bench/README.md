@@ -30,6 +30,7 @@ See [docs/RECOGNITION-VOTES.md](../../../docs/RECOGNITION-VOTES.md) for details 
 | v210 | weak votes checked by the melody; contradicting cards dropped | 160 | 156 | 0 | 0 |
 | v211 | close check of single seconds when nothing was found | 161 * | 156 | 0 | 0 |
 | v212 | long cut clips piece by piece; faster melody comparison | 161 | 157 | 0 | 0 |
-| v213 | long clips first by their tune | see GitHub | | | |
+| v213 | long clips first by their tune | 161 | 157 | 0 | 0 |
+| v214 | long clips under heavy echo; one kind of weak possible card dropped | see GitHub | | | |
 
 \* Only the runs v210 ended without a card were run again (the change acts on no others); the full run on GitHub then gave the same 161.
