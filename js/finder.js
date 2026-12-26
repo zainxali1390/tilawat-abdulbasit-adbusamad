@@ -81,7 +81,7 @@ Object.assign(I18N.fr,{fTitle:"Retrouver une récitation"});Object.assign(I18N.d
    Yanbou Majlis bot. Empty: every search runs on the phone. When the server can't be reached the phone searches. */
 const FINDER_SERVER="";
 /* the finder's own version: change it with every change to how clips are searched (remembered weak answers are dropped) */
-const FINDER_ALGO="v217";
+const FINDER_ALGO="v218";
 const FINDER_EDIT_SECS=25;
 const FINDER={base:"fp/",man:null,manErr:null,shards:new Map(),busy:false,cache:null,exclude:null};
 const fx=(k,o)=>t(k).replace(/\{(\w)\}/g,(_,x)=>o[x]);
@@ -326,8 +326,8 @@ async function finderRecOk(){
    echo removed (the searches must thin them), and the seconds around show what chance gives there. Accepted from 9
    different moments over 5 different seconds of the clip, three times the best of the other places within 45 s.
    123 runs with nothing right to find, 2,431 such seconds: none passes. Returns an engine part ("possible") or null */
-const FINDER_FINE=[1.05,0.95,1.035,0.965,1.065,0.935,1.1,0.88,1.115,1.13,0.865,1.17];
-const FINDER_SPOT={max:60,votes:4,pts:9,secs:5,lead:3,around:45,
+const FINDER_FINE=[1.05,0.95,1.035,0.965,1.065,0.935,1.1,0.88,1.115,1.13,0.865,1.17,1.09,1.14,0.91,0.89,1.025,0.975];
+const FINDER_SPOT={minDur:7,max:60,votes:4,pts:9,secs:5,lead:3,around:45,
   near:[-0.012,-0.008,-0.004,0.004,0.008,0.012],nearPts:12,nearLead:4,nearMax:8};
 /* the change a search undoes, as [semitones, tempo] of the echo search */
 const finderSpotEdit=(m,f)=>m==="f"?[0,1]:m==="r"?[f===1?0:-12*Math.log2(f),1/f]:m==="t"?[0,f]:m==="p"?[f,1]:f;
@@ -341,7 +341,7 @@ function finderSpotScore(hits,half){
   return {n:top.size,secs,cell,other,ok:top.size>=R.pts&&secs>=R.secs&&top.size>=R.lead*other};
 }
 async function finderSpots(x,dur,votes,man,places,TM){
-  const R=FINDER_SPOT;if(dur>90||dur<FINDER_FUZZ_MIN||typeof MATCH==="undefined")return null;
+  const R=FINDER_SPOT;if(dur>90||dur<R.minDur||typeof MATCH==="undefined")return null;
   const H=new Map();
   for(const v of votes){const e=finderSpotEdit(v.mode,v.f);
     for(const b of v.blocks)for(const c of (b.c||[]).slice(0,6)){if(c.s<R.votes)continue;
@@ -384,12 +384,12 @@ async function finderNarrow(x,dur,places,TM){
   if(!await finderRecOk()){TM.narrow=-1;return null}
   const loc=await finderNarrowShards(cands,dur);if(!loc)return null;TM.narrow=loc.pieces;
   const tries=finderEditList(dur);let real=0;
-  const bud=dn=>dn===3?900:dn===2?1800:dn?4000:600;
+  const bud=dn=>dn>=3?900:dn===2?1800:dn?4000:600;
   /* on the phone the neighbours cost nothing, so every edit uses them */
   for(let i=0;i<tries.length;i++){const [m,f]=tries[i],dn=tries[i][2]||3;
     if(i%4===0){finderStatus(t("fChecking"),"",i/tries.length);await new Promise(r=>setTimeout(r,0))}
     const {blocks}=finderPlan(x,f,m,bud(dn),finderEditDens(dn));
-    for(const b of blocks)b.c=finderVote(b.lms,loc.shards,loc.man.tunit||1,dn===3);
+    for(const b of blocks)b.c=finderVote(b.lms,loc.shards,loc.man.tunit||1,dn>=3);
     if(!finderSections({man:loc.man,blocks,whole:dn===2&&dur>25},true).some(r=>r.level==="confirmed"))continue;
     TM.narrowTried=i+1;
     /* the full index decides */
@@ -404,7 +404,10 @@ async function finderNarrow(x,dur,places,TM){
    piece, with all its ordinary sound points (finderPlan dens[2]); 3: 900 ordinary sound points, each also looked up with its
    time neighbours (dens[3]). Measured 24 Dec 2026 on 44 edited clips, mostly with music: 40 found by 3 against 36 by 1, for
    half the index parts, and none wrong in 3,300 searches with the recording hidden. So 3 runs first and 1 only at the end */
-const finderEditDens=dn=>dn===3?[...FPRINT.QUERY,0,1]:dn===2?[...FPRINT.QUERY,1]:dn?[20,8]:null;
+/* 4 (26 Dec 2026): as 3 at a changed speed, half of the 900 points from the clip as it sounds and half with its echo removed. On 48 short
+   echo clips searched 0.5 % / 0.75 % from their true speed, the right second was pointed at for 96 % / 85 % of them (3: 88 % / 70 %;
+   echo removed only: 89 % / 64 %), with 1.5 times the points and the same number looked up */
+const finderEditDens=dn=>dn===4?[...FPRINT.QUERY,0,1,1]:dn===3?[...FPRINT.QUERY,0,1]:dn===2?[...FPRINT.QUERY,1]:dn?[20,8]:null;
 /* the fixed edit searches, in order (finderRun's ladder, and the verse-narrowed search finderNarrow) */
 function finderEditList(dur){
   const tries=[["r",1/1.03],["t",1.03],["r",1/0.97],["t",0.97],["p",1],["p",-1],["r",1/1.06],["t",1.06],["r",1/0.94],["t",0.94],["p",2],["p",-2]];
@@ -439,17 +442,23 @@ function finderEditList(dur){
      whose recording was hidden */
   const PRIO=[["r",1/1.15],["r",1/0.92],["pt",[3,1.2]],["pt",[2,1.1]],["r",1/1.25],["p",4],["t",1.25],["r",1/0.9],["p",-3],["p",7],["t",1.15],["p",5]],
     same=(x,y)=>x[0]===y[0]&&JSON.stringify(x[1])===JSON.stringify(y[1]);
-  if(dur<=90){const pr=[];for(const q of PRIO){const j=tries.findIndex((x,k)=>k>=tries.common&&same(x,q));if(j>=0){const x=tries.splice(j,1)[0];x.own=1;x[2]=3;pr.push(x)}}
+  if(dur<=90){const pr=[];for(const q of PRIO){const j=tries.findIndex((x,k)=>k>=tries.common&&same(x,q));if(j>=0){const x=tries.splice(j,1)[0];x.own=1;x[2]=x[0]==="r"?4:3;pr.push(x)}}
     /* the speeds between the steps above (26 Dec 2026): a search still sees the recording up to about 0.7 % from the clip's true
        speed, and the steps were 2-5 % apart. 9 of 24 short echo clips (13-17 s) at chance speeds were missed; at its true speed
        each had the right recording first, with 5-30 points against 4. What these point at is checked by finderSpots */
-    for(const r of FINDER_FINE){const x=["r",1/r,3];x.own=1;pr.push(x)}
+    for(const r of FINDER_FINE){const x=["r",1/r,4];x.own=1;pr.push(x)}
     tries.splice(tries.common,0,...pr)}
   return tries;
 }
 /* search: the whole clip if short, otherwise 15 s blocks every 7.5 s (to find several sections in a long video).
    mode "r": the clip resampled by factor (speed and pitch changed together); mode "t": times stretched by factor
    (speed changed, pitch kept) */
+/* two lists of sound points of the same clip, taken in turns (by time), without repeats */
+function finderMix(a,b){
+  const thin=(l,n)=>l.length<=n?l:Array.from({length:n},(_,i)=>l[Math.floor(i*l.length/n)]),n=Math.min(a.length,b.length),seen=new Set(),o=[];
+  for(const l of [n?thin(a,n):a,n?thin(b,n):b])for(const y of l){const k=y[0]*65536+y[1];if(!seen.has(k)){seen.add(k);o.push(y)}}
+  return o.sort((p,q)=>p[1]-q[1]);
+}
 function finderPlan(x,factor,mode,budget,dens){
   const sr=FPRINT.FP.sr,dur=x.length/sr;
   let all,ydur,T;
@@ -460,7 +469,8 @@ function finderPlan(x,factor,mode,budget,dens){
   if(mode==="e"){all=FPRINT.fingerprintDerev(x,dens||FPRINT.QUERY,ps,pk);ydur=dur*pk;T=Math.ceil(x.length/FPRINT.FP.hop*pk)}
   else if(ps){all=FPRINT.fingerprintShift(x,FPRINT.QUERY,ps,pk);ydur=dur*pk;T=Math.ceil(x.length/FPRINT.FP.hop*pk)}
   else if(mode==="t"&&factor!==1){all=FPRINT.fingerprintTempo(x,FPRINT.QUERY,factor);ydur=dur*factor;T=Math.ceil(x.length/FPRINT.FP.hop*factor)}
-  else{const y=factor&&factor!==1?FPRINT.resample(x,factor):x;all=FPRINT.fingerprint(y,FPRINT.QUERY);ydur=y.length/sr;T=Math.ceil(y.length/FPRINT.FP.hop)}
+  else{const y=factor&&factor!==1?FPRINT.resample(x,factor):x;all=FPRINT.fingerprint(y,FPRINT.QUERY);ydur=y.length/sr;T=Math.ceil(y.length/FPRINT.FP.hop);
+    if(dens&&dens[4]&&mode==="r"&&factor!==1)all=finderMix(all,FPRINT.fingerprintDerev(x,FPRINT.QUERY,-12*Math.log2(factor),1/factor))}
   const blocks=[];
   const whole=!!(dens&&dens[2]);
   if(ydur<=25||whole)blocks.push({t0:0,t1:Infinity,lms:all});
@@ -1150,7 +1160,7 @@ async function finderRun(blob,part){
       TM.stretch2Ms=(TM.stretch2Ms||0)+Math.round(performance.now()-s0);if(stretch)TM.stretch=[stretch.code,stretch.n,stretch.of,stretch.win,"votes"];return stretch};
     mark("search");TM.tries=0;
     const ahead=new Map(),aKey=(m,f,dn)=>m+":"+JSON.stringify(f)+":"+(dn||0);   // edit searches run while the verses were heard
-    const budOf=(dn,m)=>m==="ef"||dn===3?(dur>90?1800:900):dn===2?1800:dn?(dur>90?4800:4000):(dur>90?1200:600);
+    const budOf=(dn,m)=>m==="ef"||dn>=3?(dur>90?1800:900):dn===2?1800:dn?(dur>90?4800:4000):(dur>90?1200:600);
     /* every search's votes, also of those the engine's shortlist leaves out (js/engine/pipeline.js ENGINE.votes) */
     const votes=[],keepVotes=(r,mode,f)=>votes.push({mode,f,man,spf:SEC_PER_FRAME,blocks:r.blocks.map(b=>({c:b.c}))});keepVotes(res,"r",1);
     const searches=[res];   // every search, for the recognition engine (js/engine/pipeline.js)
