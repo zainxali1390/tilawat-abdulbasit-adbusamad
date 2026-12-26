@@ -326,9 +326,10 @@ async function finderRecOk(){
    echo removed (the searches must thin them), and the seconds around show what chance gives there. Accepted from 9
    different moments over 5 different seconds of the clip, three times the best of the other places within 45 s.
    123 runs with nothing right to find, 2,431 such seconds: none passes. Returns an engine part ("possible") or null */
-const FINDER_FINE=[1.05,0.95,1.035,0.965,1.065,0.935,1.1,0.88,1.115,1.13,0.865,1.17,1.09,1.14,0.91,0.89,1.025,0.975];
+/* evenly spaced (about 1.6 %) between the other speed searches: 0.92-0.985, 1.015-1.08, 1.08-1.15 */
+const FINDER_FINE=[1.047,0.952,1.031,0.968,1.0635,0.936,1.097,0.88,1.1145,1.132,0.865,1.175];
 const FINDER_SPOT={minDur:7,max:60,votes:4,pts:9,secs:5,lead:3,around:45,
-  near:[-0.012,-0.008,-0.004,0.004,0.008,0.012],nearPts:12,nearLead:4,nearMax:8};
+  near:[-0.012,-0.008,-0.004,0.004,0.008,0.012],nearPts:12,nearLead:4,nearMax:16};
 /* the change a search undoes, as [semitones, tempo] of the echo search */
 const finderSpotEdit=(m,f)=>m==="f"?[0,1]:m==="r"?[f===1?0:-12*Math.log2(f),1/f]:m==="t"?[0,f]:m==="p"?[f,1]:f;
 /* hits: [[cell, clip moment]] (cell 0: the second pointed at; 2 frames each); half: the cells looked at on either side */
@@ -432,7 +433,7 @@ function finderEditList(dur){
     /* larger edits, last: a voice raised or lowered 5-8 semitones, and "chipmunk" videos sped up 1.33-1.5 times
        (pitch and speed together) */
     tries.push(["p",5],["p",6],["p",-5],["p",-6],["p",7],["p",8],["p",-7],["p",-8],["r",1/1.33],["r",1/1.5]);
-    for(const x of tries.filter(x=>x[2]===1)){x[2]=3;const y=[x[0],x[1],1];y.own=1;tries.push(y)}}
+    for(const x of tries.filter(x=>x[2]===1)){x[2]=x[0]==="r"?4:3;const y=[x[0],x[1],1];y.own=1;tries.push(y)}}
   /* the edits that found the most heavily edited social-media clips run first after the 12 common ones (Dec 2026). In
      the saved runs of the earlier edited sets, 76 of 87 clips found only by the later searches were found by one of the
      first 8 (sped up 15 % or 25 %, slowed to 92 %, +3 semitones and 20 % faster, +2 and 10 % faster, +4 or +7
