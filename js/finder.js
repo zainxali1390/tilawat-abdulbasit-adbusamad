@@ -1018,7 +1018,7 @@ async function finderGuide(blob,ingP){
 /* part: a second search of a long clip's first 35 s (below); it neither shows nor remembers anything, and returns its answer.
    It is a function: given the votes so far, it compares the whole clip piece by piece at the seconds they point at */
 async function finderRun(blob,part){
-  if(!part){if(FINDER.busy)return;FINDER.busy=true;FINDER.last=blob;FINDER.run=(FINDER.run||0)+1;FINDER.bg=null;
+  if(!part){if(FINDER.busy)return;FINDER.busy=true;FINDER.last=blob;FINDER.run=(FINDER.run||0)+1;FINDER.bg=null;FINDER.partAhead=null;
   finderHold("run",true)}
   /* how long each stage took (ms), for measurement only (tools/engine/eval/run_finder.js) */
   const T0=performance.now(),TM=part?{}:(FINDER.times={}),mark=k=>{TM[k]=Math.round(performance.now()-T0)};FINDER_PLANS.clear();
@@ -1135,7 +1135,7 @@ async function finderRun(blob,part){
       try{stretch=await ENGINE.stretches({blob,pre:FINDER.pre&&FINDER.pre.blob===blob?FINDER.pre:null,votes:vs||votes,ex:exCodes()})}catch(e){console.warn("stretches",e)}
       TM.stretch2Ms=(TM.stretch2Ms||0)+Math.round(performance.now()-s0);if(stretch)TM.stretch=[stretch.code,stretch.n,stretch.of,stretch.win,"votes"];return stretch};
     mark("search");TM.tries=0;
-    const ahead=new Map(),aKey=(m,f,dn)=>m+":"+JSON.stringify(f)+":"+(dn||0);   // edit searches run while the verses were heard
+    const ahead=part&&FINDER.partAhead||new Map(),aKey=(m,f,dn)=>m+":"+JSON.stringify(f)+":"+(dn||0);   // edit searches run while the verses were heard
     const budOf=(dn,m)=>m==="ef"||dn===3?(dur>90?1800:900):dn===2?1800:dn?(dur>90?4800:4000):(dur>90?1200:600);
     /* every search's votes, also of those the engine's shortlist leaves out (js/engine/pipeline.js ENGINE.votes) */
     const votes=[],keepVotes=(r,mode,f)=>votes.push({mode,f,man,spf:SEC_PER_FRAME,blocks:r.blocks.map(b=>({c:b.c}))});keepVotes(res,"r",1);
@@ -1152,7 +1152,7 @@ async function finderRun(blob,part){
          for it. Now the first edit searches of the list below run meanwhile (the melody guide and the change it measured,
          the time-neighbour search, the echo search, the two 1.5 % searches). Whichever confirms first ends it; what they
          found is used by the list below, which then doesn't repeat them */
-      let stopAhead=false;
+      let stopAhead=false,probeDone=false;
       const run=async()=>{
         ahead.g=await finderGuide(blob,ingP);ahead.guided=true;const g=ahead.g;
         const l=[...(g?[g.r?["r",g.r]:["pt",[g.semis,g.k]]]:[]),...musOf(finderEditList(dur)),["f",1],["ef",g?[g.semis,g.k]:[0,1]],["e",g?[g.semis,g.k]:[0,1]]];
@@ -1162,9 +1162,17 @@ async function finderRun(blob,part){
           const r=await finderSearch(dec.x,null,f,m,budOf(dn,m),finderEditDens(dn));ahead.set(aKey(m,f,dn),r);
           if(finderSections(r,true).some(r=>r.level==="confirmed"))return true;
           await new Promise(r=>setTimeout(r,0))}
+        /* a long clip, still listening: the edit searches of its first 35 s, which would follow at the end (the second
+           chance below), run in that waiting time and are kept for it (26 Dec 2026) */
+        if(dur>60){const px=dec.x.subarray(0,35*FPRINT.FP.sr),pa=FINDER.partAhead=new Map(),pv=[];
+          for(const [m,f,dn] of [["f",1],["ef",[0,1]],["e",[0,1]],...finderEditList(35).filter(x=>x[2]!==1||lookOf().beat)]){if(stopAhead||probeDone)break;
+            const r=await finderSearch(px,null,f,m,m==="ef"||dn===3?900:dn===2?1800:dn?4000:600,finderEditDens(dn));pa.set(aKey(m,f,dn),r);
+            pv.push({mode:m,f,man,spf:SEC_PER_FRAME,blocks:r.blocks.map(b=>({c:b.c}))});
+            if(pv.length%6===0&&!stretch&&await voteStretch(pv))return true;
+            await new Promise(r=>setTimeout(r,0))}}
         return false};
       const h=await new Promise(res=>{let n=2;const end=v=>{if(v)res(v);else if(!--n)res(null)};
-        verseProbe().then(h=>{if(h)stopAhead=true;end(h)},()=>end(null));
+        verseProbe().then(h=>{probeDone=true;if(h)stopAhead=true;end(h)},()=>{probeDone=true;end(null)});
         run().then(w=>{if(w){vstop=true;AYAH.onModel=null;TM.ahead=1}if(w)res(null);else end(null)},()=>end(null))});mark("vfirst");
       if(h&&!h.stretch){TM.vfirst=1;searches.push(h.res2);list=h.r2;res=h.res2;edit={mode:h.m,f:h.f};TM.pitchFix=h.f;notes.push(h.note)}}
     if(!list.some(r=>r.level==="confirmed")&&!stretch){
@@ -1276,7 +1284,9 @@ async function finderRun(blob,part){
         /* an edit search answered while the model was still listening to the whole clip: what it hears then is used when it
            is clear, and it listens again (the edit undone) only when it is not */
         let hv=null;if(vstop&&hearing&&list.length===1){try{const h=await hearing;if(h[0]&&h[0].place&&h[0].place.level==="confirmed")hv=h}catch(e){}}
-        verses=hv?hv:early&&!list.length&&rate===1?early:await ayahRecognise(dec.ab,wins,(i,n)=>{if(AYAH.ready)finderStatus(t("fVersesStep"),"",n>1?i/n:null)},rate);
+        /* the second chance of a long clip: what was heard in these seconds is used again, not listened to twice */
+        const again=part&&part.heard&&!list.length&&rate===1?part.heard():[];
+        verses=hv?hv:again.length?again:early&&!list.length&&rate===1?early:await ayahRecognise(dec.ab,wins,(i,n)=>{if(AYAH.ready)finderStatus(t("fVersesStep"),"",n>1?i/n:null)},rate);
         AYAH.onModel=null;
         if(list.length){
           let dropped=false;
@@ -1372,7 +1382,8 @@ async function finderRun(blob,part){
        found; its first 35 s was confirmed in 20 s (Dec 2026). Searching only the 35 s instead of the whole clip lost 5 of 25
        long clips the whole clip finds, so it runs after, and only when nothing was confirmed */
     if(!part&&dur>60&&!list.some(r=>r.level==="confirmed")){
-      try{finderStatus(t("fSpeed"));const p=await finderRun(new Blob([await finderWav(dec.ab,35)],{type:"audio/wav"}),voteStretch);TM.part=p?1:0;
+      try{finderStatus(t("fSpeed"));voteStretch.heard=()=>(early||[]).filter(v=>v&&v.t0<=7);
+        const p=await finderRun(new Blob([await finderWav(dec.ab,35)],{type:"audio/wav"}),voteStretch);TM.part=p?1:0;
         if(stretch)return await showStretch(stretch);
         if(p&&p.list.some(r=>r.level==="confirmed")){TM.part=2;list=p.list;verses=p.verses;notes.length=0;notes.push(...p.notes,t("fPart"))}}catch(e){}
       mark("partEnd")}
@@ -1408,7 +1419,7 @@ async function finderRun(blob,part){
     finderStatus();
     const k=e&&e.code==="noindex"?"fNoIndex":(e&&e.code==="net"?"fNet":"fOffline");
     $("#fResults").innerHTML=`<div class="card fres fnone"><p>${t(k)}</p>${k!=="fNoIndex"?`<div class="facts"><button class="btn-gold" data-fretry>${ic("repeat")}${t("fRetry")}</button></div>`:""}</div>`;
-  }finally{if(!part){FINDER.busy=false;
+  }finally{if(!part){FINDER.busy=false;FINDER.partAhead=null;
     /* the screen may turn off again once the verses have been added (or a newer search has taken over) */
     const me=FINDER.run;Promise.resolve(FINDER.bg).catch(()=>{}).then(()=>{if(!FINDER.busy&&FINDER.run===me){finderHold("run",false);finderRelease()}})}}
 }
