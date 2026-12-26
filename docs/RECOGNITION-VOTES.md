@@ -51,3 +51,24 @@ from 9 different moments over 5 different seconds of the clip, and three times t
 **Tried and changed.** With the sound as it is only: 3 clips recovered at the same safety; with the echo removed as well: 4.
 
 **Still not found:** 8 s TikTok clips, and clips where no search pointed at the right second.
+
+# Long clips compared piece by piece (v212)
+
+**The weakness.** A user's 124 s TikTok (ar-Raʿd 4, Souq Mosque Kuwait 1964, `LV:kw-022`): 7.5 % faster, echo, pauses cut out. The right
+recording was ranked first at the right second with 4-6 points, but no single timeline fits a clip with cuts, and the speech model heard
+another ayah (al-Aḥzāb 27).
+
+**The idea.** `ENGINE.stretches` (js/engine/pipeline.js), clips of 50 s or more: the melody is cut into pieces (20 s, and 12 s overlapping).
+Each is aligned on its own in the recordings of the ayat heard, and at the seconds the sound searches pointed at. Pieces of the true
+recording agree on one speed (1.5 %) and pitch change (0.4 semitone) and follow in order. 20 s pieces: 3 agree = Possible, 4 = High. 12 s: 5 and 7.
+
+**Measured**
+- Chance, offline: 110 s passages against other recordings of the same ayat, 1,156 pairs with 20 s pieces and about 1,900 with 12 s pieces:
+  every pair with 3 or more agreeing pieces was judged (one steady speed and key throughout, mostly khatma copies) to be one recording stored twice.
+- In the app: the user's clip and 16 made clips (80-130 s, a cut every 12-25 s, speed or pitch changed, echo): 16 of 17 found, 14 of them by
+  this check. No card in 17 runs with the recording hidden and 4 clips of other reciters. These made clips were also used to choose the 12 s pieces.
+- 3 of the 17 show Possible, 11 High, 2 Confirmed. v211 was not run on the 16 made clips; it missed the user's.
+
+**Also.** `MELODY.match` gives the same answers 2-4 times faster (tools/engine/eval/test_melody_fast.mjs).
+
+**Not solved.** A long clip that is not in the library still takes 2-3 minutes on the test machine with three searches at once.
