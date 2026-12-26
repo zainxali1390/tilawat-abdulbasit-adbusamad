@@ -33,5 +33,6 @@ See [docs/RECOGNITION-VOTES.md](../../../docs/RECOGNITION-VOTES.md) for details 
 | v213 | long clips first by their tune | 161 | 157 | 0 | 0 |
 | v214 | long clips under heavy echo; one kind of weak possible card dropped | 161 | 157 | 0 | 0 |
 | v215 | close check repeated at slightly other speeds | 161 | 157 | 0 | 0 |
+| v217 | 12 finer speed steps for clips up to 90 s | see GitHub | | | |
 
 \* Only the runs v210 ended without a card were run again (the change acts on no others); the full run on GitHub then gave the same 161.

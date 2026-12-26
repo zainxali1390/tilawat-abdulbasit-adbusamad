@@ -133,3 +133,17 @@ about 0.4 % of the true speed. The speech model heard no ayah at the clip's own 
 
 **Not solved.** 9 of those 24 short clips. Clips under 10 s don't get this check (too few runs to measure chance), so h28-tiktok_fast stays missed.
 Tried and left out: the same retry for pitch changes (safe, found nothing more).
+
+# Finer speed steps (v217)
+
+**The weakness.** 9 of 24 short clips (13-17 s, echo, 3.5-15 % speed change) were missed. Searched at its true speed, each had the right
+recording first (4-44 points against 0-5), but the points fade 0.5-1 % from it, and the fixed speed steps were 2-5 % apart.
+
+**The change.** `FINDER_FINE`: 12 more speed searches (x0.865 to x1.17) for clips up to 90 s, after the 12 most useful edits. Their candidates go
+to the engine only when the search itself confirms; what they point at is checked by `finderSpots`.
+
+**Measured**
+- The 9 missed clips: 8 found (5 Confirmed, 3 Possible). Not found: S01 (x0.859, heavy echo).
+- 24 new clips, not used for choosing the steps: 22 found (18 Confirmed) against 18 (11 Confirmed) with v216; none lost.
+- Nothing right to find: 90 runs. 3 cards, all true copies with pauses cut (by melody at the same speed and key): `eg60-048` = `k-arb2:54` (twice),
+  `eg60-125` = `k-arb2:89`.
