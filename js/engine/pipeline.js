@@ -164,10 +164,12 @@ E.run=async function(o){
    20 s piece survives all of that, and what the pieces say must fit together: in every recording that recites the ayat
    heard, each piece is aligned on its own (any speed, any key, anywhere near those ayat). Pieces of the true recording
    agree on ONE speed (1.5 %) and ONE pitch change (0.4 semitone) and follow each other in order (cuts only skip ahead).
-   Measured on 110 passages of 110 s against 1,156 other recordings of the same ayat: another performance never had more
-   than 2 such pieces; every pair with 3 or more was one recording stored twice.
+   Measured on 110 passages of 110 s against 1,156 other recordings of the same ayat (20 s pieces): another performance
+   never had more than 2 such pieces; every pair with 3 or more was one recording stored twice.
    o: {blob, pre, places (the ayat heard) or votes (as for ENGINE.votes), ex} → {code, n, clipA, clipB, start, end, k, shift, score, copies} or null */
-E.STRETCH={win:20,hop:15,minDur:50,maxDur:180,min:0.65,dk:0.015,ds:0.4,skip:60,pieces:3,first:4,votes:60};
+/* two lengths of piece: 20 s (under echo) and 12 s, overlapping (a cut spoils fewer of them). n: pieces needed, apart: of
+   them not overlapping; high: the same for "high". 12 s pieces: 1,900 more pairs, again none but one recording stored twice */
+E.STRETCH={sizes:[{win:20,hop:15,n:3,apart:2,high:4,first:3,keep:0.65},{win:12,hop:6,n:5,apart:3,high:7,first:4,keep:0.7}],minDur:50,maxDur:180,min:0.65,dk:0.015,ds:0.4,skip:60,votes:60};
 /* pieces: [{c (clip s), t (recording s), k, sh, s}] → the longest run in order that agrees on speed and pitch change */
 E.chain=function(pieces){
   const R=E.STRETCH,P=pieces.filter(p=>p.s>=R.min);let best=[];
@@ -194,23 +196,28 @@ E.stretches=async function(o){
   const pad=dur*1.3+30;for(const c of cands){const ts=(c.ts&&c.ts.length?c.ts:[c.t]).filter(t=>t!=null).slice(0,6).sort((a,b)=>a-b);c.reg=[];
     for(const t of ts){const l=c.reg[c.reg.length-1];if(l&&t-pad<l[1])l[1]=t+pad;else c.reg.push([Math.max(0,t-pad),t+pad])}}
   if(G.ARCHIVE.melodyAhead)await G.ARCHIVE.melodyAhead(cands.flatMap(c=>c.reg.map(([a,b])=>[c.code,Math.floor(a),Math.ceil(b)])));
-  const at=[];for(let c=0;c+R.win<=dur;c+=R.hop){const w=q.subarray(c*F,(c+R.win)*F);let v=0;for(const x of w)if(!isNaN(x))v++;if(v>=0.4*w.length)at.push([c,w])}
-  if(at.length<R.pieces)return null;
-  /* 4 pieces spread over the clip first; only a recording where at least one fits is compared with the others */
-  const n1=Math.min(R.first,at.length),one=new Set(Array.from({length:n1},(_,i)=>Math.round(i*(at.length-1)/(n1-1||1)))),res=[];
-  let done=0;
-  for(const c of cands){const P=[];if(o.onStep)o.onStep(done++/cands.length);
-    const run=async i=>{const [cs,w]=at[i];let b=null;for(const [a,z] of c.reg){const ref=await G.ARCHIVE.melodyAround(c.code,Math.floor(a),Math.ceil(z)).catch(()=>null);if(!ref)continue;
+  const sets=R.sizes.map(z=>{const at=[];for(let c=0;c+z.win<=dur;c+=z.hop){const w=q.subarray(c*F,(c+z.win)*F);let v=0;for(const x of w)if(!isNaN(x))v++;if(v>=0.4*w.length)at.push([c,w])}
+    /* a few pieces spread over the clip first; only a recording where at least one fits is compared with the others */
+    const n1=Math.min(z.first,at.length);return {z,at,one:new Set(Array.from({length:n1},(_,i)=>Math.round(i*(at.length-1)/(n1-1||1))))}}).filter(x=>x.at.length>=x.z.n);
+  if(!sets.length)return null;
+  const res=[];let done=0;
+  for(const c of cands){if(o.onStep)o.onStep(done++/cands.length);
+    const run=async (S,i)=>{const [cs,w]=S.at[i];let b=null;for(const [a,z] of c.reg){const ref=await G.ARCHIVE.melodyAround(c.code,Math.floor(a),Math.ceil(z)).catch(()=>null);if(!ref)continue;
         const x0=Math.floor(a)*F,x1=Math.min(ref.length,Math.ceil(z)*F);if(x1-x0<w.length*1.4)continue;const g=M.match(w,ref.subarray(x0,x1),{});if(g.score>0&&(!b||g.score>b.s))b={c:cs,t:x0/F+g.at,k:g.k,sh:g.shift,s:g.score}}
-      if(b)P.push(b);await new Promise(r=>setTimeout(r,0));if(o.stop&&o.stop())throw new Error("stopped")};
-    for(const i of one)await run(i);if(!P.some(p=>p.s>=R.min))continue;
-    for(let i=0;i<at.length;i++)if(!one.has(i))await run(i);
-    const ch=E.chain(P);if(ch.length>=R.pieces)res.push({code:c.code,ch,sum:ch.reduce((s,p)=>s+p.s,0)})}
+      if(b)S.P.push(b);await new Promise(r=>setTimeout(r,0));if(o.stop&&o.stop())throw new Error("stopped")};
+    let any=false;for(const S of sets){S.P=[];for(const i of S.one)await run(S,i);if(S.P.some(p=>p.s>=S.z.keep))any=true}
+    if(!any)continue;let best=null;
+    for(const S of sets){for(let i=0;i<S.at.length;i++)if(!S.one.has(i))await run(S,i);
+      const ch=E.chain(S.P),r={code:c.code,ch,z:S.z,of:S.at.length,secs:E.apart(ch,S.z.win)*S.z.win,mel:ch.reduce((s,p)=>s+p.s,0)/(ch.length||1)};
+      if(ch.length>=S.z.n&&E.apart(ch,S.z.win)>=S.z.apart){r.high=ch.length>=S.z.high;r.rank=r.secs*r.mel;if(!best||r.high>best.high||(r.high===best.high&&r.rank>best.rank))best=r}}
+    if(best)res.push(best)}
   if(!res.length)return null;
-  res.sort((a,b)=>b.sum-a.sum);const {code,ch}=res[0],med=f=>ch.map(f).sort((a,b)=>a-b)[ch.length>>1],z=ch[ch.length-1],k=med(p=>p.k);
-  return {code,n:ch.length,of:at.length,clipA:ch[0].c,clipB:z.c+R.win,start:ch[0].t,end:z.t+R.win*k,k,shift:med(p=>p.sh),score:res[0].sum/ch.length,
-    copies:res.slice(1).map(r=>({code:r.code,start:r.ch[0].t,end:r.ch[r.ch.length-1].t+R.win*k}))};
+  res.sort((a,b)=>(b.high-a.high)||(b.rank-a.rank));const {code,ch,z,of}=res[0],med=f=>ch.map(f).sort((a,b)=>a-b)[ch.length>>1],l=ch[ch.length-1],k=med(p=>p.k);
+  return {code,n:ch.length,of,win:z.win,high:res[0].high,clipA:ch[0].c,clipB:l.c+z.win,start:ch[0].t,end:l.t+z.win*k,k,shift:med(p=>p.sh),score:res[0].mel,
+    copies:res.slice(1).map(r=>({code:r.code,start:r.ch[0].t,end:r.ch[r.ch.length-1].t+r.z.win*k}))};
 };
+/* how many pieces of a run don't overlap each other */
+E.apart=(ch,win)=>{let n=0,e=-1;for(const p of ch)if(p.c>=e){n++;e=p.c+win}return n};
 /* The weak votes of the sound searches, each checked by the melody (docs/RECOGNITION-VOTES.md). A heavily changed clip can
    leave its recording only 3 matching points in the one search that undoes the change: far too few to confirm, and it
    then drowns among hundreds of chance votes outside the shortlist. But such a vote is a full statement: this recording,

@@ -1114,16 +1114,16 @@ async function finderRun(blob,part){
         if(!places.length)return null;
         /* a longer clip: its melody piece by piece in the recordings of these ayat (js/engine/pipeline.js ENGINE.stretches) */
         if(dur>=ENGINE.STRETCH.minDur&&!stretch){const s0=performance.now();try{stretch=await ENGINE.stretches({blob,pre:FINDER.pre&&FINDER.pre.blob===blob?FINDER.pre:null,places,ex:exCodes(),stop:()=>vstop,onStep:f=>{if(!vstop)finderStatus(t("fChecking"),"",f)}})}catch(e){if(!vstop)console.warn("stretches",e)}
-          TM.stretchMs=Math.round(performance.now()-s0);if(vstop)return null;if(stretch){TM.stretch=[stretch.code,stretch.n,stretch.of];return {stretch}}}
+          TM.stretchMs=Math.round(performance.now()-s0);if(vstop)return null;if(stretch){TM.stretch=[stretch.code,stretch.n,stretch.of,stretch.win];return {stretch}}}
         /* the recordings that recite these ayat first, every edit tried on them (finderNarrow) */
         if(!S.fNarrowOff){const nr=await finderNarrow(dec.x,dur,places,TM);if(vstop)return null;if(nr)return nr}
         const eng=await ENGINE.run({blob:vb,pre:!long&&FINDER.pre&&FINDER.pre.blob===blob?FINDER.pre:null,searches:long?[]:searches,places,man,echo:TM.echo||0,secPerFrame:SEC_PER_FRAME,vmOf,finder:[],
           exclude:FINDER.exclude?[...FINDER.exclude].map(i=>man.recs[i]&&man.recs[i][0]).filter(Boolean):[],onStep:(k,f)=>finderStatus(t("fChecking"),"",f)});
         return await fixSearch(eng.lineLog);
       }catch(e){if(!vstop)AYAH.onModel=null;return null}finally{if(!vstop)finderStatus(t("fSpeed"))}};
-    /* the answer of ENGINE.stretches as the card (High from 4 pieces, Possible from 3) */
+    /* the answer of ENGINE.stretches as the card (High or Possible, by how many pieces agree) */
     const showStretch=async p=>{
-      list=finderFromEngine([{level:p.n>=4?"high":"possible",code:p.code,clipA:p.clipA,clipB:p.clipB,start:p.start,end:p.end,k:p.k,shift:p.shift,reasons:[{k:"melody",mel:Math.round(p.score*100)}],copies:p.copies}],[]);
+      list=finderFromEngine([{level:p.high?"high":"possible",code:p.code,clipA:p.clipA,clipB:p.clipB,start:p.start,end:p.end,k:p.k,shift:p.shift,reasons:[{k:"melody",mel:Math.round(p.score*100)}],copies:p.copies}],[]);
       for(const r of list)await finderMapVerse(r).catch(()=>{});
       const pct=Math.round(Math.abs(p.k-1)*100),tape=Math.abs(-p.shift-12*Math.log2(p.k))<0.5;
       if(pct>=2)notes.push(fx(tape?"fSpeedNote":"fSpeedTempo",{n:numFmt(pct)}));
@@ -1133,7 +1133,7 @@ async function finderRun(blob,part){
     /* the same from the sound votes so far: cheap (about 0.2 s), so it is asked again every few searches */
     const voteStretch=async(vs)=>{if(typeof part==="function")return part(votes);if(part||dur<ENGINE.STRETCH.minDur)return null;const s0=performance.now();
       try{stretch=await ENGINE.stretches({blob,pre:FINDER.pre&&FINDER.pre.blob===blob?FINDER.pre:null,votes:vs||votes,ex:exCodes()})}catch(e){console.warn("stretches",e)}
-      TM.stretch2Ms=(TM.stretch2Ms||0)+Math.round(performance.now()-s0);if(stretch)TM.stretch=[stretch.code,stretch.n,stretch.of,"votes"];return stretch};
+      TM.stretch2Ms=(TM.stretch2Ms||0)+Math.round(performance.now()-s0);if(stretch)TM.stretch=[stretch.code,stretch.n,stretch.of,stretch.win,"votes"];return stretch};
     mark("search");TM.tries=0;
     const ahead=new Map(),aKey=(m,f,dn)=>m+":"+JSON.stringify(f)+":"+(dn||0);   // edit searches run while the verses were heard
     const budOf=(dn,m)=>m==="ef"||dn===3?(dur>90?1800:900):dn===2?1800:dn?(dur>90?4800:4000):(dur>90?1200:600);
