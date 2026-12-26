@@ -115,3 +115,21 @@ Not found either way: K10-slow_echo, K15-fast_echo, L12-fast_echo.
 - 5 clips rose from Possible to High; L11 went from Confirmed (3 cards) to High (1 card), same recording and place.
 
 **Not solved.** K10-slow_echo: long silences, and several pieces fit other phrases better.
+
+# A close check at slightly other speeds (v215)
+
+**The weakness.** A user's 18 s TikTok (14 s of recitation, echo, 5.2 % faster): al-Ḥashr 21, `RD:kn-023`, Kuwait 1970s, from 250 s. The speed search
+at 6 % pointed at the right second with 4 points; `finderSpots` then counted 6 points there (needs 9), because sound points only line up within
+about 0.4 % of the true speed. The speech model heard no ayah at the clip's own speed.
+
+**The change.** A second found by a speed search that has 5+ points and 1.5 times the other places, but doesn't pass, is checked again at speeds
+0.4, 0.8 and 1.2 % either side (at most 8 such seconds). Higher bar: 12 points, 4 times the other places, 5 seconds. Shown as Possible.
+
+**Measured**
+- The user's clip: 29 points over 11 s, 2 elsewhere; hidden: nothing.
+- Chance, offline: 107 runs with nothing right to find: best 8 points.
+- 24 new short clips (13-17 s, 3.5-15 % speed change, echo, 48 kb/s): 15 found by v214 and the same 15 by v215, so the retry decided none of
+  them. With the recording hidden: one card, `k-arb2:54` for `eg60-048` (S13), the same audio with pauses cut (melody 0.94 at the same speed and key).
+
+**Not solved.** 9 of those 24 short clips. Clips under 10 s don't get this check (too few runs to measure chance), so h28-tiktok_fast stays missed.
+Tried and left out: the same retry for pitch changes (safe, found nothing more).
