@@ -169,7 +169,7 @@ E.run=async function(o){
    o: {blob, pre, places (the ayat heard), votes (as for ENGINE.votes) or seeds (ENGINE.tuneSeeds), ex} → {code, n, clipA, clipB, start, end, k, shift, score, copies} or null */
 /* two lengths of piece: 20 s (under echo) and 12 s, overlapping (a cut spoils fewer of them). n: pieces needed, apart: of
    them not overlapping; high: the same for "high". 12 s pieces: 1,900 more pairs, again none but one recording stored twice */
-E.STRETCH={sizes:[{win:20,hop:15,n:3,apart:2,high:4,first:3,keep:0.65},{win:12,hop:6,n:5,apart:3,high:7,first:4,keep:0.7}],minDur:50,maxDur:180,min:0.65,dk:0.015,ds:0.4,skip:60,votes:60};
+E.STRETCH={guide:true,sizes:[{win:20,hop:15,n:3,apart:2,high:4,first:3,keep:0.65},{win:12,hop:6,n:5,apart:3,high:7,first:4,keep:0.7}],minDur:50,maxDur:180,min:0.65,dk:0.015,ds:0.4,skip:60,votes:60};
 /* pieces: [{c (clip s), t (recording s), k, sh, s}] → the longest run in order that agrees on speed and pitch change */
 E.chain=function(pieces){
   const R=E.STRETCH,P=pieces.filter(p=>p.s>=R.min);let best=[];
@@ -209,7 +209,15 @@ E.stretches=async function(o){
     let any=false;for(const S of sets){S.P=[];for(const i of S.one)await run(S,i);if(S.P.some(p=>p.s>=S.z.keep))any=true}
     if(!any)continue;let best=null;
     for(const S of sets){for(let i=0;i<S.at.length;i++)if(!S.one.has(i))await run(S,i);
-      const ch=E.chain(S.P),r={code:c.code,ch,z:S.z,of:S.at.length,secs:E.apart(ch,S.z.win)*S.z.win,mel:ch.reduce((s,p)=>s+p.s,0)/(ch.length||1)};
+      let ch=E.chain(S.P);
+      /* two pieces agree but too few in all: the others once more, only where that agreement puts them (under echo a piece often
+         fits another phrase of the same ayah slightly better) */
+      if(R.guide&&ch.length>1&&ch.length<S.z.high&&E.apart(ch,S.z.win)>1){const k=ch[ch.length>>1].k,sh=ch[ch.length>>1].sh,on=new Set(ch.map(p=>p.c)),more=[];
+        for(const [cs,w] of S.at){if(on.has(cs))continue;const a=ch.filter(p=>p.c<cs).pop(),b=ch.find(p=>p.c>cs),ta=a?a.t+k*(cs-a.c):null,tb=b?b.t-k*(b.c-cs):null,lo=Math.max(0,a?ta-1.5:tb-15),hi=(b?tb+1.5:ta+15)+S.z.win*k+1;
+          if(hi-lo<S.z.win*k)continue;const ref=await G.ARCHIVE.melodyAround(c.code,Math.floor(lo),Math.ceil(hi)).catch(()=>null);if(!ref)continue;const x0=Math.floor(lo)*F,g=M.match(w,ref.subarray(x0,Math.min(ref.length,Math.ceil(hi)*F)),{});
+          if(g.score>=R.min&&Math.abs(g.k/k-1)<=R.dk&&Math.abs(g.shift-sh)<=R.ds)more.push({c:cs,t:x0/F+g.at,k:g.k,sh:g.shift,s:g.score})}
+        if(more.length)ch=E.chain([...ch,...more])}
+      const r={code:c.code,ch,z:S.z,of:S.at.length,secs:E.apart(ch,S.z.win)*S.z.win,mel:ch.reduce((s,p)=>s+p.s,0)/(ch.length||1)};
       if(ch.length>=S.z.n&&E.apart(ch,S.z.win)>=S.z.apart){r.high=ch.length>=S.z.high;r.rank=r.secs*r.mel;if(!best||r.high>best.high||(r.high===best.high&&r.rank>best.rank))best=r}}
     if(best)res.push(best)}
   if(!res.length)return null;
@@ -221,7 +229,7 @@ E.stretches=async function(o){
    melody index of the whole library (key- and tempo-free), and each of its best places is checked by aligning a 20 s piece just
    there. In 17 long cut clips the right place was among the first 20 of some piece in 14.
    o: {blob, pre, ex} → [{code, ts}] for ENGINE.stretches({seeds}) */
-E.TUNE={win:25,hop:15,top:20,min:0.7,max:12};
+E.TUNE={win:25,hop:15,top:60,min:0.7,max:12};
 E.tuneSeeds=async function(o){
   const R=E.TUNE,M=G.MELODY,F=M.FPS,{ing,q}=await E.clipOf(o),dur=Math.min(ing.dur,E.STRETCH.maxDur);if(ing.dur<E.STRETCH.minDur)return [];
   const mh=await G.ARCHIVE.mhManifest(),qs=q.subarray(0,Math.round(dur*F)),look=await G.ARCHIVE.melodyLookup(M.hashes(qs,{expand:true}).map(x=>x[0])),V=[];
