@@ -81,7 +81,7 @@ Object.assign(I18N.fr,{fTitle:"Retrouver une récitation"});Object.assign(I18N.d
    Yanbou Majlis bot. Empty: every search runs on the phone. When the server can't be reached the phone searches. */
 const FINDER_SERVER="";
 /* the finder's own version: change it with every change to how clips are searched (remembered weak answers are dropped) */
-const FINDER_ALGO="v214";
+const FINDER_ALGO="v215";
 const FINDER_EDIT_SECS=25;
 const FINDER={base:"fp/",man:null,manErr:null,shards:new Map(),busy:false,cache:null,exclude:null};
 const fx=(k,o)=>t(k).replace(/\{(\w)\}/g,(_,x)=>o[x]);
@@ -326,7 +326,8 @@ async function finderRecOk(){
    echo removed (the searches must thin them), and the seconds around show what chance gives there. Accepted from 9
    different moments over 5 different seconds of the clip, three times the best of the other places within 45 s.
    123 runs with nothing right to find, 2,431 such seconds: none passes. Returns an engine part ("possible") or null */
-const FINDER_SPOT={max:60,votes:4,pts:9,secs:5,lead:3,around:45};
+const FINDER_SPOT={max:60,votes:4,pts:9,secs:5,lead:3,around:45,
+  near:[-0.012,-0.008,-0.004,0.004,0.008,0.012],nearPts:12,nearLead:4,nearMax:8};
 /* the change a search undoes, as [semitones, tempo] of the echo search */
 const finderSpotEdit=(m,f)=>m==="f"?[0,1]:m==="r"?[f===1?0:-12*Math.log2(f),1/f]:m==="t"?[0,f]:m==="p"?[f,1]:f;
 /* hits: [[cell, clip moment]] (cell 0: the second pointed at; 2 frames each); half: the cells looked at on either side */
@@ -349,15 +350,22 @@ async function finderSpots(x,dur,votes,man,places,TM){
   const S=Math.round(R.around/SEC_PER_FRAME),half=S>>1,by=new Map();for(const h of L){const k=JSON.stringify(h.e);if(!by.has(k))by.set(k,[]);by.get(k).push(h)}
   const part=h=>{const a=Math.max(0,Math.floor((h.off-S)*SEC_PER_FRAME/FINDER_REC.chunk)),b=Math.floor(((h.off+S)*SEC_PER_FRAME+dur*1.6)/FINDER_REC.chunk);return Array.from({length:Math.max(0,b-a+1)},(_,i)=>a+i)};
   await Promise.all(L.map(h=>Promise.all(part(h).map(c=>finderRecChunk(h.rec,c).catch(()=>null)))));
-  let best=null,i=0;const D=[20,8],tu=man.tunit||1;
-  for(const g of by.values()){const [sm,k]=g[0].e,m=g[0].mode,f=g[0].f;
-    finderStatus(t("fChecking"),"",i++/by.size);await new Promise(r=>setTimeout(r,0));
+  let best=null,i=0;const D=[20,8],tu=man.tunit||1,near=[];
+  const check=async(g,again)=>{const [sm,k]=g[0].e,m=g[0].mode,f=g[0].f;
+    finderStatus(t("fChecking"),"",Math.min(1,i++/by.size));await new Promise(r=>setTimeout(r,0));
     const plain=m==="r"&&f!==1?FPRINT.fingerprint(FPRINT.resample(x,f),D):sm?FPRINT.fingerprintShift(x,D,sm,k):k!==1?FPRINT.fingerprintTempo(x,D,k):FPRINT.fingerprint(x,D);
     const Q=new Map();for(const l of [plain,FPRINT.fingerprintDerev(x,D,sm,k)])for(const [h0,tq] of l)for(const d of FINDER_FUZZ){const h=finderNb(h0,d);if(h<0)continue;const q=Q.get(h);if(q)q.push(tq);else Q.set(h,[tq])}
     for(const h of g){const hits=[];
       for(const c of part(h)){const u=await finderRecChunk(h.rec,c).catch(()=>null);if(!u)continue;const t0=c*FINDER_REC.piece;
         for(let j=0;j<u.length;j++){const q=Q.get(u[j]>>>11);if(!q)continue;const d0=(t0+(u[j]&2047))*tu-h.off;for(const tq of q)if(Math.abs(d0-tq)<S)hits.push([Math.round((d0-tq)/2),tq])}}
-      const r=finderSpotScore(hits,half);if(r.ok&&(!best||r.n>best.n))best={...r,h,k,sm}}}
+      const r=finderSpotScore(hits,half),ok=r.ok&&(!again||(r.n>=R.nearPts&&r.n>=R.nearLead*r.other));if(ok&&(!best||r.n>best.n))best={...r,h,k,sm};
+      if(!ok&&!again&&m==="r"&&f!==1&&r.n>=5&&r.n>=1.5*r.other)near.push([r.n,h])}};
+  for(const g of by.values())await check(g);
+  /* the speed searches step by 2-4 %, but a clip's sound points only line up within about 0.4 % of its true speed: a second that
+     stood out a little is checked again at speeds up to 1.2 % either side, with a higher bar since chance gets more tries
+     (26 Dec 2026: an 18 s TikTok of al-Ḥashr 21, Kuwait 1970s, 5.2 % faster: 6 points at the search's 6 %, 27 at 5.2 %, 2 elsewhere) */
+  if(!best){const G2=new Map();for(const [,h] of near.sort((a,b)=>b[0]-a[0]).slice(0,R.nearMax))for(const d of R.near){const f=+(h.f*(1+d)).toFixed(5);if(!G2.has(f))G2.set(f,[]);G2.get(f).push({...h,f,e:finderSpotEdit("r",f)})}
+    TM.near=near.length;i=0;for(const g of G2.values())await check(g,true);if(best)TM.nearF=best.h.f}
   if(!best)return null;
   const code=man.recs[best.h.rec][0],start=Math.max(0,(best.h.off+best.cell*2)*SEC_PER_FRAME),end=Math.min(man.recs[best.h.rec][1],start+dur*best.k);
   if(MATCH.verseCheck(await vmOf(code),start,end,places)==="contradict")return null;
