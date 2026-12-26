@@ -65,6 +65,8 @@ const cases=JSON.parse(fs.readFileSync(path.join(DIR,'cases.json'))).filter((c,i
        window.__wrapped=true}window.__eng=null});
    await p.setInputFiles('#fFile',path.join(DIR,c.file));
    await p.waitForFunction(()=>window.__started||FINDER.busy,null,{timeout:30000});
+   /* UNTIL=key: stop as soon as that stage's time is known (debugging one stage) */
+   if(process.env.UNTIL){await p.waitForFunction(k=>FINDER.times&&FINDER.times[k]!=null,process.env.UNTIL,{timeout:200000});console.log(c.name,JSON.stringify(await p.evaluate(()=>FINDER.times)));await p.reload();continue}
    await p.waitForFunction(()=>!FINDER.busy&&document.querySelector('#fResults').innerHTML.length>0,null,{timeout:600000});
    res=await p.evaluate(()=>({list:finderLast.map(r=>{const o={};for(const [k,v] of Object.entries(r))if(v===null||['number','string','boolean'].includes(typeof v))o[k]=v;
      o.copies=(r.copies||[]).map(x=>x.code);if(r.verse&&r.verse.place){const q=r.verse.place;o.verse={s:q.surah,a:q.ayah,s2:q.surah2,a2:q.ayah2,l:q.level}}

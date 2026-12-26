@@ -73,35 +73,42 @@ function shape(m,secs){
 }
 function stretch(m,k){const n=Math.max(4,Math.round(m.length*k)),o=new Float32Array(n);for(let i=0;i<n;i++){const p=i/k,a=Math.floor(p),w=p-a;
   const x0=m[Math.min(m.length-1,a)],x1=m[Math.min(m.length-1,a+1)];o[i]=isNaN(x0)||isNaN(x1)?(w<0.5?x0:x1):x0*(1-w)+x1*w}return o}
-/* radix-2 FFT (complex, in place) for the cross-correlation */
-function fft(re,im,inv){const n=re.length;for(let i=1,j=0;i<n;i++){let b=n>>1;for(;j&b;b>>=1)j^=b;j^=b;if(i<j){[re[i],re[j]]=[re[j],re[i]];[im[i],im[j]]=[im[j],im[i]]}}
-  for(let len=2;len<=n;len<<=1){const a=2*Math.PI/len*(inv?1:-1),wr=Math.cos(a),wi=Math.sin(a);
-    for(let i=0;i<n;i+=len){let cr=1,ci=0;for(let j=0;j<len/2;j++){const ur=re[i+j],ui=im[i+j],vr=re[i+j+len/2]*cr-im[i+j+len/2]*ci,vi=re[i+j+len/2]*ci+im[i+j+len/2]*cr;
-      re[i+j]=ur+vr;im[i+j]=ui+vi;re[i+j+len/2]=ur-vr;im[i+j+len/2]=ui-vi;const t=cr*wr-ci*wi;ci=cr*wi+ci*wr;cr=t}}}
-  if(inv)for(let i=0;i<n;i++){re[i]/=n;im[i]/=n}}
 const TEMPI=(()=>{const o=[];for(let i=0;i<19;i++)o.push(Math.exp(Math.log(0.78)+i*(Math.log(1.28)-Math.log(0.78))/18));return o})();
 
+/* speed (26 Dec 2026): the reference's shape and spectrum are kept for the reference used last, the turning factors come from
+   a table, two tempi share one transform (one as the real part, one as the imaginary), and only the best few offsets are
+   picked instead of sorting them all. The same answers (tools/engine/eval/test_melody_fast.mjs), 2 to 4 times faster */
+const TW=new Map();
+function twiddle(n){let t=TW.get(n);if(!t){t={c:new Float64Array(n>>1),s:new Float64Array(n>>1),r:new Uint32Array(n)};for(let i=0;i<n>>1;i++){t.c[i]=Math.cos(2*Math.PI*i/n);t.s[i]=-Math.sin(2*Math.PI*i/n)}
+  const bits=Math.log2(n);for(let i=1;i<n;i++)t.r[i]=(t.r[i>>1]>>1)|((i&1)<<(bits-1));if(TW.size>6)TW.clear();TW.set(n,t)}return t}
+function fftT(re,im){const n=re.length,{c,s,r}=twiddle(n);
+  for(let i=0;i<n;i++){const j=r[i];if(i<j){let t=re[i];re[i]=re[j];re[j]=t;t=im[i];im[i]=im[j];im[j]=t}}
+  for(let h=1,st=n>>1;h<n;h<<=1,st>>=1)for(let i=0;i<n;i+=h<<1)for(let j=0,w=0;j<h;j++,w+=st){const a=i+j,b=a+h,x=re[b]*c[w]-im[b]*s[w],y=re[b]*s[w]+im[b]*c[w];re[b]=re[a]-x;im[b]=im[a]-y;re[a]+=x;im[a]+=y}}
 /* the best place of clip contour q in reference contour ref (both MIDI per frame, NaN = no voice) */
+let lastRef=null;
 function match(q,ref,opts){
-  opts=opts||{};const tempi=opts.tempi||TEMPI,top=opts.top||5;
-  const R=shape(ref),n=ref.length;let best={score:-1};
-  if(!refCache.has(ref)){refCache.clear();const cs=new Float64Array(n+1);for(let i=0;i<n;i++)cs[i+1]=cs[i]+R.h[i]*R.h[i];refCache.set(ref,cs)}
-  const e=refCache.get(ref);
-  for(const k of tempi){
-    const qs=stretch(q,k),Q=shape(qs),L=qs.length;let vq=0;for(let i=0;i<L;i++)vq+=Q.v[i];
-    if(L>=n||vq<0.25*L)continue;
-    let N=1;while(N<n+L)N<<=1;
-    const ar=new Float64Array(N),ai=new Float64Array(N),br=new Float64Array(N),bi=new Float64Array(N);
-    for(let i=0;i<n;i++)ar[i]=R.h[i];for(let i=0;i<L;i++)br[i]=Q.h[i];
-    fft(ar,ai,false);fft(br,bi,false);
-    for(let i=0;i<N;i++){const r=ar[i]*br[i]+ai[i]*bi[i],im=ai[i]*br[i]-ar[i]*bi[i];ar[i]=r;ai[i]=im}
-    fft(ar,ai,true);
-    let qq=0;for(let i=0;i<L;i++)qq+=Q.h[i]*Q.h[i];qq=Math.sqrt(qq)||1;
-    const cand=[];for(let o=0;o+L<=n;o++){const le=Math.sqrt(Math.max(1e-9,e[o+L]-e[o]));cand.push([ar[o]/(le*qq),o])}
-    cand.sort((a,b)=>b[0]-a[0]);
+  opts=opts||{};const tempi=opts.tempi||TEMPI,top=opts.top||5,n=ref.length;let best={score:-1};
+  /* the same stretch of the same recording again (a view on the same memory whose values have not changed) */
+  let C=lastRef;if(!C||C.buf!==ref.buffer||C.off!==ref.byteOffset||C.n!==n||!same(C.copy,ref)){
+    const R=shape(ref),cs=new Float64Array(n+1);for(let i=0;i<n;i++)cs[i+1]=cs[i]+R.h[i]*R.h[i];C=lastRef={buf:ref.buffer,off:ref.byteOffset,n,copy:ref.slice(),h:R.h,e:cs,ft:new Map()}}
+  const e=C.e,J=[];
+  for(const k of tempi){const qs=stretch(q,k),Q=shape(qs),L=qs.length;let vq=0;for(let i=0;i<L;i++)vq+=Q.v[i];
+    if(L>=n||vq<0.25*L)continue;let N=1;while(N<n+L)N<<=1;J.push({k,qs,h:Q.h,L,N})}
+  const ftOf=N=>{let f=C.ft.get(N);if(!f){f={re:new Float64Array(N),im:new Float64Array(N)};f.re.set(C.h);fftT(f.re,f.im);C.ft.set(N,f)}return f};
+  /* the correlation of the reference with x + i·y (two clips): real part x's, imaginary part y's */
+  const corr=(x,y,N)=>{const f=ftOf(N),re=new Float64Array(N),im=new Float64Array(N);re.set(x);if(y)im.set(y);fftT(re,im);
+    /* conj(ref) * clip, transformed once more: that gives conj-ordered correlation at offset o directly */
+    const a=new Float64Array(N),b=new Float64Array(N);for(let i=0;i<N;i++){a[i]=f.re[i]*re[i]+f.im[i]*im[i];b[i]=f.re[i]*im[i]-f.im[i]*re[i]}
+    fftT(a,b);for(let i=0;i<N;i++){a[i]/=N;b[i]/=N}return [a,b]};
+  for(let ji=0;ji<J.length;){const A=J[ji++],B=ji<J.length&&J[ji].N===A.N?J[ji++]:null,[ca,cb]=corr(A.h,B&&B.h,A.N);A.ar=ca;if(B)B.ar=cb}
+  for(const {k,qs,h,L,ar} of J){
+    let qq=0;for(let i=0;i<L;i++)qq+=h[i]*h[i];qq=Math.sqrt(qq)||1;
+    const bs=[],bo=[];
+    for(let o=0;o+L<=n;o++){const v=ar[o]/(Math.sqrt(Math.max(1e-9,e[o+L]-e[o]))*qq);
+      if(bs.length<top||v>bs[bs.length-1]){let i=bs.length;while(i>0&&v>bs[i-1])i--;bs.splice(i,0,v);bo.splice(i,0,o);if(bs.length>top){bs.pop();bo.pop()}}}
     /* re-score the best offsets: one constant pitch difference (the key change), the rest measured in semitones,
        octave errors folded, the error capped so a few bad frames don't dominate */
-    for(const [,o] of cand.slice(0,top)){
+    for(const o of bo){
       const dif=[];for(let i=0;i<L;i++){const a=ref[o+i],b=qs[i];if(!isNaN(a)&&!isNaN(b))dif.push(a-b)}
       if(dif.length<0.3*L)continue;
       dif.sort((a,b)=>a-b);const sh=dif[dif.length>>1];let err=0;
@@ -125,7 +132,7 @@ function robust(ref,qs,o,L){
   for(const dv of dif){let x=dv-sh;while(x>6)x-=12;while(x<-6)x+=12;err+=Math.min(Math.abs(x),2)}
   err/=dif.length;return {score:(1-err/2)*Math.min(1,dif.length/(0.5*L)),shift:sh,cover:dif.length/L};
 }
-const refCache=new Map();
+const same=(a,b)=>{for(let i=0;i<a.length;i++)if(a[i]!==b[i]&&!(a[i]!==a[i]&&b[i]!==b[i]))return false;return true};
 
 /* ---------- melody hashes (Step 8; design §3.2): a search by tune that needs no landmarks ----------
    The pitch line's turning points (peaks and dips that move at least `th` semitones) are found with a zig-zag over the

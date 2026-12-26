@@ -11,6 +11,12 @@
    (VERIFY.decide). The same code as the in-page test (tools/engine/eval/run_exact.js), measured on 640 clips. */
 (function(G){
 const E=G.ENGINE||(G.ENGINE={});
+E.clipOf=async function(o){
+  if(E._clip&&E._clip.blob===o.blob)return E._clip;
+  /* the finder's melody guide decoded the whole clip already (js/finder.js FINDER.pre) */
+  if(o.pre&&o.pre.blob===o.blob&&o.pre.ing&&!o.pre.ing.cut)return E._clip={blob:o.blob,ing:o.pre.ing,q:o.pre.q};
+  const ing=await E.ingest(o.blob,{maxSecs:600});return E._clip={blob:o.blob,ing,q:G.MELODY.unpack(G.MELODY.pack(G.MELODY.f0(ing.pcm)))};
+};
 E.run=async function(o){
   /* from js/finder.js (its top-level constants are not on window, so they are passed in) */
   const step=o.onStep||(()=>{}),secPF=o.secPerFrame,man=o.man,vmOf=o.vmOf||(()=>null);
@@ -20,11 +26,7 @@ E.run=async function(o){
   step("melody",0);
   /* the clip decoded at 16 kHz and its melody are kept for the same clip: the finder may run the engine twice (a quick
      check during the edit searches, then the full run) */
-  let ing,q;
-  if(E._clip&&E._clip.blob===o.blob){({ing,q}=E._clip)}
-  /* the finder's melody guide decoded the whole clip already (js/finder.js FINDER.pre) */
-  else if(o.pre&&o.pre.blob===o.blob&&o.pre.ing&&!o.pre.ing.cut){({ing,q}=o.pre);E._clip={blob:o.blob,ing,q}}
-  else{ing=await E.ingest(o.blob,{maxSecs:600});q=G.MELODY.unpack(G.MELODY.pack(G.MELODY.f0(ing.pcm)));E._clip={blob:o.blob,ing,q}}
+  const {ing,q}=await E.clipOf(o);
   /* the melody window fetched around a suggested place: the clip at any tempo from 0.75, the 15 s search pad, margin */
   const W=ing.dur/0.75+30;
   /* the melody at the sound's own timeline (Dec 2026, real-world set): on a short clip the free alignment can settle on
@@ -156,6 +158,58 @@ E.run=async function(o){
   /* every line compared, for measurement (tools/engine/eval/run_finder.js); not shown */
   const lineLog=lines.map(l=>({code:l.code,inl:l.lm.inl,mel:+(l.mel.score||0).toFixed(3),k:l.mel.k,shift:l.mel.shift,agree:!!l.agree,verse:l.verse,vexact:!!l.vexact,vr:!!l.line._verse,start:l.ts?+l.ts.start.toFixed(2):null,clipA:l.ts?l.ts.clipA:null,clipB:l.ts?l.ts.clipB:null}));
   return {parts,pcm:ing.pcm,dur:ing.dur,skippedMelody:skipMel,lineLog,voted,short:short.map(s=>({code:s.code,t:s.t,src:s.src}))};
+};
+/* A longer clip compared piece by piece (docs/RECOGNITION-VOTES.md). Videos cut out the reciter's pauses, so no single
+   timeline fits the whole clip, and echo with a speed change leaves too few sound points in any one part. The melody of a
+   20 s piece survives all of that, and what the pieces say must fit together: in every recording that recites the ayat
+   heard, each piece is aligned on its own (any speed, any key, anywhere near those ayat). Pieces of the true recording
+   agree on ONE speed (1.5 %) and ONE pitch change (0.4 semitone) and follow each other in order (cuts only skip ahead).
+   Measured on 110 passages of 110 s against 1,156 other recordings of the same ayat: another performance never had more
+   than 2 such pieces; every pair with 3 or more was one recording stored twice.
+   o: {blob, pre, places (the ayat heard) or votes (as for ENGINE.votes), ex} → {code, n, clipA, clipB, start, end, k, shift, score, copies} or null */
+E.STRETCH={win:20,hop:15,minDur:50,maxDur:180,min:0.65,dk:0.015,ds:0.4,skip:60,pieces:3,first:4,votes:60};
+/* pieces: [{c (clip s), t (recording s), k, sh, s}] → the longest run in order that agrees on speed and pitch change */
+E.chain=function(pieces){
+  const R=E.STRETCH,P=pieces.filter(p=>p.s>=R.min);let best=[];
+  for(const p of P){
+    const S=P.filter(x=>Math.abs(x.k/p.k-1)<=R.dk&&Math.abs(x.sh-p.sh)<=R.ds).sort((a,b)=>a.c-b.c),L=S.map(()=>1),pr=S.map(()=>-1);
+    for(let i=0;i<S.length;i++)for(let j=0;j<i;j++){const d=S[i].t-S[j].t-p.k*(S[i].c-S[j].c);if(d>=-1.5&&d<=R.skip&&L[j]+1>L[i]){L[i]=L[j]+1;pr[i]=j}}
+    let i=L.indexOf(Math.max(...L));const run=[];while(i>=0){run.unshift(S[i]);i=pr[i]}
+    if(run.length>best.length)best=run}
+  return best;
+};
+E.stretches=async function(o){
+  const R=E.STRETCH,M=G.MELODY,F=M.FPS,{ing,q}=await E.clipOf(o),dur=Math.min(ing.dur,R.maxDur);if(ing.dur<R.minDur)return null;
+  const vis={};for(const su of new Set((o.places||[]).flatMap(p=>[p.su,p.su2]).filter(Boolean)))vis[su]=await G.ARCHIVE.verses(su);
+  let cands=G.CAND.verses(o.places||[],s=>vis[s],2).filter(c=>!o.ex.has(c.code)).slice(0,60);
+  /* echo and speed can make the speech model hear another ayah (a 124 s TikTok of ar-Raʿd 4: "al-Aḥzāb 27"); the seconds the
+     sound searches pointed at (4+ points) are places to look as well */
+  if(o.votes){const V=new Map();
+    for(const v of o.votes){const [k]=E.voteEdit(v.mode,v.f);for(const b of v.blocks)for(const c of (b.c||[]).slice(0,3)){if(c.s<4)continue;const code=v.man.recs[c.rec][0];if(o.ex.has(code))continue;
+      const t=c.off*v.spf,key=code+"|"+Math.round(t/60),h=V.get(key);if(!h||c.s>h.s||(c.s===h.s&&c.sp>h.sp))V.set(key,{code,t,k,s:c.s,sp:c.sp})}}
+    const by=new Map();for(const h of [...V.values()].sort((a,b)=>b.s-a.s||b.sp-a.sp).slice(0,R.votes)){const c=by.get(h.code);if(c)c.ts.push(h.t);else by.set(h.code,{code:h.code,ts:[h.t]})}
+    cands=[...by.values()]}
+  if(!cands.length)return null;
+  /* where to look: around every start of the ayat heard, places near each other joined */
+  const pad=dur*1.3+30;for(const c of cands){const ts=(c.ts&&c.ts.length?c.ts:[c.t]).filter(t=>t!=null).slice(0,6).sort((a,b)=>a-b);c.reg=[];
+    for(const t of ts){const l=c.reg[c.reg.length-1];if(l&&t-pad<l[1])l[1]=t+pad;else c.reg.push([Math.max(0,t-pad),t+pad])}}
+  if(G.ARCHIVE.melodyAhead)await G.ARCHIVE.melodyAhead(cands.flatMap(c=>c.reg.map(([a,b])=>[c.code,Math.floor(a),Math.ceil(b)])));
+  const at=[];for(let c=0;c+R.win<=dur;c+=R.hop){const w=q.subarray(c*F,(c+R.win)*F);let v=0;for(const x of w)if(!isNaN(x))v++;if(v>=0.4*w.length)at.push([c,w])}
+  if(at.length<R.pieces)return null;
+  /* 4 pieces spread over the clip first; only a recording where at least one fits is compared with the others */
+  const n1=Math.min(R.first,at.length),one=new Set(Array.from({length:n1},(_,i)=>Math.round(i*(at.length-1)/(n1-1||1)))),res=[];
+  let done=0;
+  for(const c of cands){const P=[];if(o.onStep)o.onStep(done++/cands.length);
+    const run=async i=>{const [cs,w]=at[i];let b=null;for(const [a,z] of c.reg){const ref=await G.ARCHIVE.melodyAround(c.code,Math.floor(a),Math.ceil(z)).catch(()=>null);if(!ref)continue;
+        const x0=Math.floor(a)*F,x1=Math.min(ref.length,Math.ceil(z)*F);if(x1-x0<w.length*1.4)continue;const g=M.match(w,ref.subarray(x0,x1),{});if(g.score>0&&(!b||g.score>b.s))b={c:cs,t:x0/F+g.at,k:g.k,sh:g.shift,s:g.score}}
+      if(b)P.push(b);await new Promise(r=>setTimeout(r,0));if(o.stop&&o.stop())throw new Error("stopped")};
+    for(const i of one)await run(i);if(!P.some(p=>p.s>=R.min))continue;
+    for(let i=0;i<at.length;i++)if(!one.has(i))await run(i);
+    const ch=E.chain(P);if(ch.length>=R.pieces)res.push({code:c.code,ch,sum:ch.reduce((s,p)=>s+p.s,0)})}
+  if(!res.length)return null;
+  res.sort((a,b)=>b.sum-a.sum);const {code,ch}=res[0],med=f=>ch.map(f).sort((a,b)=>a-b)[ch.length>>1],z=ch[ch.length-1],k=med(p=>p.k);
+  return {code,n:ch.length,of:at.length,clipA:ch[0].c,clipB:z.c+R.win,start:ch[0].t,end:z.t+R.win*k,k,shift:med(p=>p.sh),score:res[0].sum/ch.length,
+    copies:res.slice(1).map(r=>({code:r.code,start:r.ch[0].t,end:r.ch[r.ch.length-1].t+R.win*k}))};
 };
 /* The weak votes of the sound searches, each checked by the melody (docs/RECOGNITION-VOTES.md). A heavily changed clip can
    leave its recording only 3 matching points in the one search that undoes the change: far too few to confirm, and it
