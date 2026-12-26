@@ -328,6 +328,8 @@ async function finderRecOk(){
    123 runs with nothing right to find, 2,431 such seconds: none passes. Returns an engine part ("possible") or null */
 /* evenly spaced (about 1.6 %) between the other speed searches: 0.92-0.985, 1.015-1.08, 1.08-1.15 */
 const FINDER_FINE=[1.047,0.952,1.031,0.968,1.0635,0.936,1.097,0.88,1.1145,1.132,0.865,1.175];
+/* for clips over 90 s, on 22 s of the clip: about 2 % apart, between and beyond the 3 % steps */
+const FINDER_LONG=[1.015,0.985,1.045,0.955,1.08,0.925,1.1,0.905,1.12,1.14,0.885,1.16,0.865,1.18,1.2,1.22];
 const FINDER_SPOT={minDur:7,max:60,votes:4,pts:9,secs:5,lead:3,around:45,
   near:[-0.012,-0.008,-0.004,0.004,0.008,0.012],nearPts:12,nearLead:4,nearMax:16};
 /* the change a search undoes, as [semitones, tempo] of the echo search */
@@ -1270,6 +1272,19 @@ async function finderRun(blob,part){
            clearly pointed at one recording (4+ votes, twice the next), the echo search once more at that change */
         if(i===tries.length-1&&!followed){followed=true;const fu=finderFollowUp(tries,searches);if(fu)tries.push(["e",fu])}
       }
+    }
+    /* a clip over 90 s gets only the 3 % speed steps above: the speeds between and beyond them are tried on 22 s from its middle, and
+       the whole clip is searched at the one speed that confirms there. That search alone decides, by the usual bar */
+    if(!part&&!stretch&&!quick&&dur>90&&!list.some(r=>r.level==="confirmed")){
+      const sr=FPRINT.FP.sr,a=Math.floor((dur/2-11)*sr),mid=dec.x.slice(a,a+22*sr);let n=0;
+      for(let i=0;i<FINDER_LONG.length;i++){const f=1/FINDER_LONG[i];
+        for(const r of FINDER_LONG.slice(i+1,i+3))finderPrefetch(mid,"r",1/r,budOf(4,"r"),finderEditDens(4));
+        const r1=finderSections(await finderSearch(mid,null,f,"r",budOf(4,"r"),finderEditDens(4)),true);TM.long=++n;finderStatus(t("fSpeed"),"",i/FINDER_LONG.length);
+        if(!r1.some(r=>r.level==="confirmed"))continue;
+        const res2=await finderSearch(dec.x,null,f,"r",budOf(4,"r"),finderEditDens(4)),r2=finderSections(res2,true);keepVotes(res2,"r",f);searches.push(res2);TM.longAt=FINDER_LONG[i];
+        if(r2.some(r=>r.level==="confirmed")){list=r2;res=res2;edit={mode:"r",f};notes.push(fx("fSpeedNote",{n:numFmt(Math.round(Math.abs(FINDER_LONG[i]-1)*100))}));break}
+      }
+      mark("long");
     }
     if(stretch&&!list.some(r=>r.level==="confirmed"))return await showStretch(stretch);
     mark("edits");
