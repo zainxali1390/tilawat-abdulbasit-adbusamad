@@ -72,3 +72,21 @@ recording agree on one speed (1.5 %) and pitch change (0.4 semitone) and follow 
 **Also.** `MELODY.match` gives the same answers 2-4 times faster (tools/engine/eval/test_melody_fast.mjs).
 
 **Not solved.** A long clip that is not in the library still takes 2-3 minutes on the test machine with three searches at once.
+
+# Long clips first by their tune (v213)
+
+**The change.** `ENGINE.tuneSeeds`: right after the first sound search, 25 s pieces of a clip of 50 s or more vote in the melody index of the
+whole library (key- and tempo-free); each place is checked by one short alignment, and `ENGINE.stretches` decides with the same bars as in
+v212. If it answers, the speed searches and the verses are skipped.
+
+**Measured** (three searches at once, 17 long cut clips)
+- Found: the same 16. 12 of them (11 made clips and the user's) now answer in 8-16 s (before: 28-153 s). The user's clip alone on the
+  machine: 93 s → 11 s.
+- The other clips: about the same: 10 slow runs re-timed took 1,248 s together (v212: 1,269 s), one of them 21 s longer.
+- Wrong: the one card with the recording hidden (`k-arb2:54` for `eg60-048`) is another copy of it, checked earlier. 104 passages of the
+  library with their own recording hidden: 44 named, all from sets known to share recordings (e.g. murattal and k-egr); none looked wrong.
+
+**Tried and taken out.** Searching the first 35 s (the second chance) while the speech model listens: 10 % faster alone, but 20-40 % slower on
+several clips with three searches at once, which is closer to a busy phone.
+
+**Not solved.** A long clip that is not in the library is still slow (about 110-120 s alone here): about 46 s is the speech model hearing four parts.
