@@ -148,4 +148,8 @@ d = V.decide([T(6, 0.747, 9)], []);
 ok(d.level === 'confirmed', 'thin: 9 s of the clip still confirms');
 d = V.decide([T(6, 0.747, 4.95)], [{code: 'A', level: 'confirmed', start: 1418}]);
 ok(d.level === 'confirmed', 'thin: the sound search\'s own confirmation is kept');}
+{const o = (inl, k, shift) => [{...C('A', inl, 0.6, false), mel: {score: 0.6, k, at: 100, shift}}], f = [{code: 'A', level: 'possible', start: 50}];
+ok(V.decide(o(6, 1.11, -12.3), f).level === 'none', 'the sound search\'s weak possible with an edit people don\'t make: not shown');
+ok(V.decide(o(6, 1.11, -1.8), f).level === 'possible', 'the same with a plain speed-up stays possible');
+ok(V.decide(o(14, 1.11, -12.3), f).level === 'possible', 'with 14 points it stays possible');}
 console.log(fails ? fails + ' FAILED' : 'all passed'); process.exit(fails ? 1 : 0);

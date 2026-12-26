@@ -88,7 +88,9 @@ V.decide=function(list,finder,opt){
   /* the sound search's own "possible" with no melody at all for that recording (every line under bareMel) needs bareInl
      points: right ones of this kind in the saved runs had 18-32 (crowds, a nasheed), the one wrong one 7 (a TikTok clip,
      tempo 1.15, shown in both the present and hidden runs) */
-  else if((fl==="possible"&&!(L.filter(x=>x.code===top.code).every(x=>x.mel.score<R.bareMel)&&Math.max(...L.filter(x=>x.code===top.code).map(x=>x.lm.inl))<R.bareInl))||(!odd&&top.mel.score>=R.possibleMel&&top.lm.inl>=3&&(top.agree||(spanOf(top)>=R.possibleSpan&&Math.abs(top.mel.shift||0)<=R.possibleShift)))||(strong&&contra&&top.mel.score>=R.possibleMel))level="possible";
+  /* nor a weak one whose best line needs an edit people don't make (oddEdit), under bareInl points (26 Dec 2026: a 99 s echo clip
+     with its recording hidden, 6 points, tempo 1.11 with -12.3 semitones; no right card of this kind among 58 in the saved runs) */
+  else if((fl==="possible"&&!(odd&&top.lm.inl<R.bareInl)&&!(L.filter(x=>x.code===top.code).every(x=>x.mel.score<R.bareMel)&&Math.max(...L.filter(x=>x.code===top.code).map(x=>x.lm.inl))<R.bareInl))||(!odd&&top.mel.score>=R.possibleMel&&top.lm.inl>=3&&(top.agree||(spanOf(top)>=R.possibleSpan&&Math.abs(top.mel.shift||0)<=R.possibleShift)))||(strong&&contra&&top.mel.score>=R.possibleMel))level="possible";
   /* the verse route (Dec 2026): no sound points are needed when the speech model heard the ayat, the recording recites
      exactly those ayat at the matched place (its measured ayah times, vexact), the melody matches strongly over most of
      the clip, and no other recording comes near it. Built for clips whose sound was changed too much for sound points
