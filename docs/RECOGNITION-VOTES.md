@@ -90,3 +90,9 @@ v212. If it answers, the speed searches and the verses are skipped.
 several clips with three searches at once, which is closer to a busy phone.
 
 **Not solved.** A long clip that is not in the library is still slow (about 110-120 s alone here): about 46 s is the speech model hearing four parts.
+
+**Tried, not adopted (26 Dec 2026): the speech model hears the 2 clearest parts of a long clip instead of 4.** 24 runs, three at once: 18 clips
+(13 new with heavy echo, 5 earlier) that mostly miss the tune step, and 6 with nothing to find. The same 15 of 18 found with the same cards,
+0 wrong either way. The 6 runs with nothing to find: 1,117 s → 994 s together (11 %; from 56 s shorter to 10 s longer). But in one of those 6
+the verses (Ash-Shūrā 52) were no longer heard at all, and in others fewer of them, so the "not found" answer could no longer say what is recited.
+Not found either way: K10-slow_echo, K15-fast_echo, L12-fast_echo.
