@@ -166,7 +166,7 @@ E.run=async function(o){
    agree on ONE speed (1.5 %) and ONE pitch change (0.4 semitone) and follow each other in order (cuts only skip ahead).
    Measured on 110 passages of 110 s against 1,156 other recordings of the same ayat (20 s pieces): another performance
    never had more than 2 such pieces; every pair with 3 or more was one recording stored twice.
-   o: {blob, pre, places (the ayat heard) or votes (as for ENGINE.votes), ex} → {code, n, clipA, clipB, start, end, k, shift, score, copies} or null */
+   o: {blob, pre, places (the ayat heard), votes (as for ENGINE.votes) or seeds (ENGINE.tuneSeeds), ex} → {code, n, clipA, clipB, start, end, k, shift, score, copies} or null */
 /* two lengths of piece: 20 s (under echo) and 12 s, overlapping (a cut spoils fewer of them). n: pieces needed, apart: of
    them not overlapping; high: the same for "high". 12 s pieces: 1,900 more pairs, again none but one recording stored twice */
 E.STRETCH={sizes:[{win:20,hop:15,n:3,apart:2,high:4,first:3,keep:0.65},{win:12,hop:6,n:5,apart:3,high:7,first:4,keep:0.7}],minDur:50,maxDur:180,min:0.65,dk:0.015,ds:0.4,skip:60,votes:60};
@@ -191,6 +191,7 @@ E.stretches=async function(o){
       const t=c.off*v.spf,key=code+"|"+Math.round(t/60),h=V.get(key);if(!h||c.s>h.s||(c.s===h.s&&c.sp>h.sp))V.set(key,{code,t,k,s:c.s,sp:c.sp})}}
     const by=new Map();for(const h of [...V.values()].sort((a,b)=>b.s-a.s||b.sp-a.sp).slice(0,R.votes)){const c=by.get(h.code);if(c)c.ts.push(h.t);else by.set(h.code,{code:h.code,ts:[h.t]})}
     cands=[...by.values()]}
+  if(o.seeds)cands=o.seeds.map(c=>({...c,ts:c.ts.slice()}));
   if(!cands.length)return null;
   /* where to look: around every start of the ayat heard, places near each other joined */
   const pad=dur*1.3+30;for(const c of cands){const ts=(c.ts&&c.ts.length?c.ts:[c.t]).filter(t=>t!=null).slice(0,6).sort((a,b)=>a-b);c.reg=[];
@@ -215,6 +216,24 @@ E.stretches=async function(o){
   res.sort((a,b)=>(b.high-a.high)||(b.rank-a.rank));const {code,ch,z,of}=res[0],med=f=>ch.map(f).sort((a,b)=>a-b)[ch.length>>1],l=ch[ch.length-1],k=med(p=>p.k);
   return {code,n:ch.length,of,win:z.win,high:res[0].high,clipA:ch[0].c,clipB:l.c+z.win,start:ch[0].t,end:l.t+z.win*k,k,shift:med(p=>p.sh),score:res[0].mel,
     copies:res.slice(1).map(r=>({code:r.code,start:r.ch[0].t,end:r.ch[r.ch.length-1].t+r.z.win*k}))};
+};
+/* places to look, from the tune alone, before any speed is tried or any verse heard (26 Dec 2026): each 25 s piece votes in the
+   melody index of the whole library (key- and tempo-free), and each of its best places is checked by aligning a 20 s piece just
+   there. In 17 long cut clips the right place was among the first 20 of some piece in 14.
+   o: {blob, pre, ex} → [{code, ts}] for ENGINE.stretches({seeds}) */
+E.TUNE={win:25,hop:15,top:20,min:0.7,max:12};
+E.tuneSeeds=async function(o){
+  const R=E.TUNE,M=G.MELODY,F=M.FPS,{ing,q}=await E.clipOf(o),dur=Math.min(ing.dur,E.STRETCH.maxDur);if(ing.dur<E.STRETCH.minDur)return [];
+  const mh=await G.ARCHIVE.mhManifest(),qs=q.subarray(0,Math.round(dur*F)),look=await G.ARCHIVE.melodyLookup(M.hashes(qs,{expand:true}).map(x=>x[0])),V=[];
+  for(let a=0;a+20<=dur;a+=R.hop){if(o.stop&&o.stop())return [];
+    for(const v of M.hashVote(qs.subarray(a*F,(a+R.win)*F),look,{top:R.top,avgPost:mh.entries/mh.hashes}).list){const code=mh.recs[v.rec];if(!o.ex.has(code))V.push({code,a,t:v.t})}
+    await new Promise(r=>setTimeout(r,0))}
+  const W=v=>[v.code,Math.floor(v.t-20),Math.ceil(v.t+50)];if(G.ARCHIVE.melodyAhead)await G.ARCHIVE.melodyAhead(V.map(W));
+  const by=new Map();let n=0;
+  for(const v of V){if(o.stop&&o.stop())return [];if(n++%10===9)await new Promise(r=>setTimeout(r,0));
+    const ref=await G.ARCHIVE.melodyAround(...W(v)).catch(()=>null);if(!ref)continue;const g=M.alignNear(qs.subarray(v.a*F,(v.a+20)*F),ref,v.t,10,{refine:false});
+    if(!(g.score>=R.min))continue;const c=by.get(v.code)||{code:v.code,ts:[],s:0};c.ts.push(Math.max(0,g.at-g.k*v.a));c.s=Math.max(c.s,g.score);by.set(v.code,c)}
+  return [...by.values()].sort((x,y)=>y.ts.length-x.ts.length||y.s-x.s).slice(0,R.max);
 };
 /* how many pieces of a run don't overlap each other */
 E.apart=(ch,win)=>{let n=0,e=-1;for(const p of ch)if(p.c>=e){n++;e=p.c+win}return n};

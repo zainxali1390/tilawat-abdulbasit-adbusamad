@@ -81,7 +81,7 @@ Object.assign(I18N.fr,{fTitle:"Retrouver une récitation"});Object.assign(I18N.d
    Yanbou Majlis bot. Empty: every search runs on the phone. When the server can't be reached the phone searches. */
 const FINDER_SERVER="";
 /* the finder's own version: change it with every change to how clips are searched (remembered weak answers are dropped) */
-const FINDER_ALGO="v212";
+const FINDER_ALGO="v213";
 const FINDER_EDIT_SECS=25;
 const FINDER={base:"fp/",man:null,manErr:null,shards:new Map(),busy:false,cache:null,exclude:null};
 const fx=(k,o)=>t(k).replace(/\{(\w)\}/g,(_,x)=>o[x]);
@@ -1142,6 +1142,10 @@ async function finderRun(blob,part){
     const searches=[res];   // every search, for the recognition engine (js/engine/pipeline.js)
     /* nothing certain: the clip may have been sped up or slowed down (common on social media), with the pitch
        changed too (resampled) or kept (time-stretched) */
+    /* a long clip first by its tune alone (ENGINE.tuneSeeds): 2-4 s, where the speeds and the verses take a minute or more */
+    if(!part&&dur>=ENGINE.STRETCH.minDur&&!list.some(r=>r.level==="confirmed"))try{const s0=performance.now(),o={blob,pre:null,ex:exCodes(),onStep:f=>finderStatus(t("fChecking"),"",f)};
+      const seeds=await ENGINE.tuneSeeds(o);if(seeds.length)stretch=await ENGINE.stretches({...o,seeds});
+      TM.tuneMs=Math.round(performance.now()-s0);if(stretch){TM.stretch=[stretch.code,stretch.n,stretch.of,stretch.win,"tune"];return await showStretch(stretch)}}catch(e){console.warn("tune",e)}
     /* verse-first (above): when it confirms, the fixed edit searches below are skipped */
     if(!list.some(r=>r.level==="confirmed")&&!part&&useVerses){
       /* speed (24 Dec 2026): the speech model listens in its own worker for 5 s to half a minute, and the phone used to wait
