@@ -81,7 +81,7 @@ Object.assign(I18N.fr,{fTitle:"Retrouver une récitation"});Object.assign(I18N.d
    Yanbou Majlis bot. Empty: every search runs on the phone. When the server can't be reached the phone searches. */
 const FINDER_SERVER="";
 /* the finder's own version: change it with every change to how clips are searched (remembered weak answers are dropped) */
-const FINDER_ALGO="v218";
+const FINDER_ALGO="v219";
 const FINDER_EDIT_SECS=25;
 const FINDER={base:"fp/",man:null,manErr:null,shards:new Map(),busy:false,cache:null,exclude:null};
 const fx=(k,o)=>t(k).replace(/\{(\w)\}/g,(_,x)=>o[x]);
@@ -317,8 +317,11 @@ function finderEditNote(m,f){
   return fx("fPitchNote",{n:(sm>0?"+":"−")+numFmt(Math.abs(sm))})+(m==="pt"&&Math.abs(f[1]-1)>=0.02?" "+fx("fSpeedTempo",{n:numFmt(Math.round(Math.abs(f[1]-1)*100))}):"");
 }
 async function finderRecOk(){
-  if(FINDER.recOk===undefined){try{const r=await fetch(FINDER_REC.base+"manifest.json?b="+FINDER.build);FINDER.recOk=r.ok&&(await r.json()).build===FINDER.build}catch(e){FINDER.recOk=false}}
-  return FINDER.recOk;
+  /* up to three tries, and only a real answer is kept: one failed download used to turn the close checks off for the rest of the visit */
+  for(let k=0;k<3&&FINDER.recOk===undefined;k++){
+    if(k)await new Promise(r=>setTimeout(r,500*2**k));
+    try{const r=await fetch(FINDER_REC.base+"manifest.json?b="+FINDER.build);if(r.ok)FINDER.recOk=(await r.json()).build===FINDER.build;else if(r.status===404)FINDER.recOk=false}catch(e){}}
+  return !!FINDER.recOk;
 }
 /* nothing found: the seconds the searches pointed at most (4+ points), each checked closely (docs/RECOGNITION-VOTES.md).
    Hall echo or singing under the voice leaves the right second 4-7 points, too few to tell from chance among 1,829

@@ -34,6 +34,7 @@ See [docs/RECOGNITION-VOTES.md](../../../docs/RECOGNITION-VOTES.md) for details 
 | v214 | long clips under heavy echo; one kind of weak possible card dropped | 161 | 157 | 0 | 0 |
 | v215 | close check repeated at slightly other speeds | 161 | 157 | 0 | 0 |
 | v217 | 12 finer speed steps for clips up to 90 s | 161 | 157 | 0 | 0 |
-| v218 | speed searches with plain and echo-removed points; finer speeds for clips over 90 s; close check from 7 s | see GitHub | | | |
+| v218 | speed searches with plain and echo-removed points; finer speeds for clips over 90 s; close check from 7 s | 161 | 157 | 0 | 0 |
+| v219 | the close check survives a failed download | see GitHub | | | |
 
 \* Only the runs v210 ended without a card were run again (the change acts on no others); the full run on GitHub then gave the same 161.

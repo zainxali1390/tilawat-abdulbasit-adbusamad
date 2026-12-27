@@ -177,3 +177,10 @@ them point clearly at the right recording, but the searches pass 0.5-1 % beside 
 - Tried and dropped: 6 more speed steps (found the same clips, but 30 % slower when nothing is found).
 - Memory: a heap snapshot after 5 searches holds only a few MB more than after 1. The growth of the test browser's process in long test
   runs is the same with v217 and is not data the app keeps.
+
+# The close check after a failed download (v219)
+
+The first GitHub benchmark of v218 found h28-tiktok_fast but missed h26-hall, which v217 found. Here both versions find h26-hall, with the
+old and the new index, by the close check (10 points). The close check first reads one small file (`finderRecOk`); it was asked for once, and a
+failure turned the check off until the app was reopened. With that download made to fail once, v218 misses h26-hall and v219 finds it. Now it is
+tried up to three times and a failure is not remembered. That this is what happened on GitHub is likely, not proven: its log doesn't say.
