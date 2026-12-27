@@ -81,7 +81,7 @@ Object.assign(I18N.fr,{fTitle:"Retrouver une récitation"});Object.assign(I18N.d
    Yanbou Majlis bot. Empty: every search runs on the phone. When the server can't be reached the phone searches. */
 const FINDER_SERVER="";
 /* the finder's own version: change it with every change to how clips are searched (remembered weak answers are dropped) */
-const FINDER_ALGO="v219";
+const FINDER_ALGO="v220";
 const FINDER_EDIT_SECS=25;
 const FINDER={base:"fp/",man:null,manErr:null,shards:new Map(),busy:false,cache:null,exclude:null};
 const fx=(k,o)=>t(k).replace(/\{(\w)\}/g,(_,x)=>o[x]);
@@ -331,6 +331,7 @@ async function finderRecOk(){
    123 runs with nothing right to find, 2,431 such seconds: none passes. Returns an engine part ("possible") or null */
 /* evenly spaced (about 1.6 %) between the other speed searches: 0.92-0.985, 1.015-1.08, 1.08-1.15 */
 const FINDER_FINE=[1.047,0.952,1.031,0.968,1.0635,0.936,1.097,0.88,1.1145,1.132,0.865,1.175];
+const FINDER_HALF=[3.5,2.5,-2.5,1.5,-1.5,4.5,-3.5,5.5,0.5,-0.5];   // pitch, semitones: between the whole steps
 /* for clips over 90 s, on 22 s of the clip: about 2 % apart, between and beyond the 3 % steps */
 const FINDER_LONG=[1.015,0.985,1.045,0.955,1.08,0.925,1.1,0.905,1.12,1.14,0.885,1.16,0.865,1.18,1.2,1.22];
 const FINDER_SPOT={minDur:7,max:60,votes:4,pts:9,secs:5,lead:3,around:45,
@@ -390,13 +391,13 @@ async function finderNarrow(x,dur,places,TM){
   if(!await finderRecOk()){TM.narrow=-1;return null}
   const loc=await finderNarrowShards(cands,dur);if(!loc)return null;TM.narrow=loc.pieces;
   const tries=finderEditList(dur);let real=0;
-  const bud=dn=>dn>=3?900:dn===2?1800:dn?4000:600;
+  const bud=dn=>dn===5||dn===2?1800:dn>=3?900:dn?4000:600;
   /* on the phone the neighbours cost nothing, so every edit uses them */
   for(let i=0;i<tries.length;i++){const [m,f]=tries[i],dn=tries[i][2]||3;
     if(i%4===0){finderStatus(t("fChecking"),"",i/tries.length);await new Promise(r=>setTimeout(r,0))}
     const {blocks}=finderPlan(x,f,m,bud(dn),finderEditDens(dn));
     for(const b of blocks)b.c=finderVote(b.lms,loc.shards,loc.man.tunit||1,dn>=3);
-    if(!finderSections({man:loc.man,blocks,whole:dn===2&&dur>25},true).some(r=>r.level==="confirmed"))continue;
+    if(!finderSections({man:loc.man,blocks,whole:(dn===2||dn===5)&&dur>25,fuzz:dn===5},true).some(r=>r.level==="confirmed"))continue;
     TM.narrowTried=i+1;
     /* the full index decides */
     const res2=await finderSearch(x,(a,b)=>finderStatus(t("fChecking"),"",a/b),f,m,bud(dn),finderEditDens(dn)),r2=finderSections(res2,true);real++;TM.narrowReal=real;
@@ -413,7 +414,9 @@ async function finderNarrow(x,dur,places,TM){
 /* 4 (26 Dec 2026): as 3 at a changed speed, half of the 900 points from the clip as it sounds and half with its echo removed. On 48 short
    echo clips searched 0.5 % / 0.75 % from their true speed, the right second was pointed at for 96 % / 85 % of them (3: 88 % / 70 %;
    echo removed only: 89 % / 64 %), with 1.5 times the points and the same number looked up */
-const finderEditDens=dn=>dn===4?[...FPRINT.QUERY,0,1,1]:dn===3?[...FPRINT.QUERY,0,1]:dn===2?[...FPRINT.QUERY,1]:dn?[20,8]:null;
+/* 5 (27 Dec 2026): as 4, over the whole clip at once, for clips of 25-90 s. In 15 s blocks 900 points are about 110 a block: a 58 s
+   TikTok of al-Kahf 77, 8 % faster with cuts and noise, had 3 points against 3; 1,800 over the whole clip had 14 against 4 */
+const finderEditDens=dn=>dn===5?[...FPRINT.QUERY,1,1,1]:dn===4?[...FPRINT.QUERY,0,1,1]:dn===3?[...FPRINT.QUERY,0,1]:dn===2?[...FPRINT.QUERY,1]:dn?[20,8]:null;
 /* the fixed edit searches, in order (finderRun's ladder, and the verse-narrowed search finderNarrow) */
 function finderEditList(dur){
   const tries=[["r",1/1.03],["t",1.03],["r",1/0.97],["t",0.97],["p",1],["p",-1],["r",1/1.06],["t",1.06],["r",1/0.94],["t",0.94],["p",2],["p",-2]];
@@ -446,14 +449,18 @@ function finderEditList(dur){
      pitch kept, slowed to 90 %, -3 or +5 semitones) found the rest. Like the TikTok steps, their candidates go to the
      engine only when the step itself confirmed: unconfirmed, they gave the engine 2 wrong confirmed cards on 30 clips
      whose recording was hidden */
-  const PRIO=[["r",1/1.15],["r",1/0.92],["pt",[3,1.2]],["pt",[2,1.1]],["r",1/1.25],["p",4],["t",1.25],["r",1/0.9],["p",-3],["p",7],["t",1.15],["p",5]],
+  const PRIO=[["r",1/1.08],["r",1/1.15],["r",1/0.92],["pt",[3,1.2]],["pt",[2,1.1]],["r",1/1.25],["p",4],["t",1.25],["r",1/0.9],["p",-3],["p",7],["t",1.15],["p",5]],
     same=(x,y)=>x[0]===y[0]&&JSON.stringify(x[1])===JSON.stringify(y[1]);
   if(dur<=90){const pr=[];for(const q of PRIO){const j=tries.findIndex((x,k)=>k>=tries.common&&same(x,q));if(j>=0){const x=tries.splice(j,1)[0];x.own=1;x[2]=x[0]==="r"?4:3;pr.push(x)}}
     /* the speeds between the steps above (26 Dec 2026): a search still sees the recording up to about 0.7 % from the clip's true
        speed, and the steps were 2-5 % apart. 9 of 24 short echo clips (13-17 s) at chance speeds were missed; at its true speed
        each had the right recording first, with 5-30 points against 4. What these point at is checked by finderSpots */
     for(const r of FINDER_FINE){const x=["r",1/r,4];x.own=1;pr.push(x)}
-    tries.splice(tries.common,0,...pr)}
+    /* half semitones (27 Dec 2026), over the whole clip at once: a pitch search finds nothing more than a quarter semitone off, so a
+       TikTok of al-Qaṣaṣ 9 raised by 3.6 fell between 3 and 4 (at 3.5: 9 points against 3) */
+    const hs=FINDER_HALF.map(q=>{const x=["p",q,2];x.own=1;return x});pr.splice(1,0,...hs.slice(0,2));pr.splice(8,0,...hs.slice(2,4));pr.push(...hs.slice(4));
+    tries.splice(tries.common,0,...pr);
+    if(dur>25)for(const x of tries)if(x[2]===3||x[2]===4)x[2]=5}
   return tries;
 }
 /* search: the whole clip if short, otherwise 15 s blocks every 7.5 s (to find several sections in a long video).
@@ -517,7 +524,7 @@ async function finderSearch(x,onStep,factor,mode,budget,dens){
   const dense=()=>mode==="e"?FPRINT.fingerprintDerev(x,[20,8],ps,pk):ps?FPRINT.fingerprintShift(x,[20,8],ps,pk):mode==="t"&&factor!==1?FPRINT.fingerprintTempo(x,[20,8],factor):FPRINT.fingerprint(factor&&factor!==1?FPRINT.resample(x,factor):x,[20,8]);
   /* the signal in the search's time frame (time-stretched clips: times scaled by k), for finding cuts */
   const sig=ps||mode==="e"?{x,k:pk,semis:ps}:mode==="t"&&factor!==1?{x,k:factor}:{x:factor&&factor!==1?FPRINT.resample(x,factor):x,k:1};
-  return {man,blocks,shards,dur,ydur,all,T,dense,sig,whole};
+  return {man,blocks,shards,dur,ydur,all,T,dense,sig,whole,fuzz};
 }
 /* blocks agreeing on the same recording and offset become one section; scored against the best other recording */
 /* strict: a search with the clip's speed changed. Trying several speeds gives chance agreement several chances, so
@@ -543,7 +550,7 @@ function finderSections(res,strict){
     /* a copy is only shown as "the same recording" (and can be shown first) when it agrees in every block of the
        section and nearly as strongly overall; a file that agrees only partly may be a different performance */
     const sure=[...copies.values()].filter(c=>c.n===nb&&c.s>=0.7*s).map(c=>({rec:c.rec,off:c.off,s:c.s}));
-    const rival=s2*Math.max(1,nb*.6),need=res.whole?8:6,ratio=2.5;   /* a long clip searched as one piece has more chances of a chance agreement */
+    const rival=s2*Math.max(1,nb*.6),need=res.whole?(res.fuzz?10:8):6,ratio=2.5;   /* a long clip searched as one piece has more chances of a chance agreement */
     const level=s>=need*Math.min(nb,2)&&sp>=(res.whole?6:3)&&s>=ratio*Math.max(rival,2)?"confirmed":(!strict&&s>=4&&sp>=2&&s>=1.8*Math.max(rival,2)?"possible":null);
     if(!level||!isFinite(a))continue;
     const code=man.recs[sc.rec]&&man.recs[sc.rec][0];const tr=code&&trFromCode(code);if(!tr)continue;
@@ -1166,7 +1173,7 @@ async function finderRun(blob,part){
       TM.stretch2Ms=(TM.stretch2Ms||0)+Math.round(performance.now()-s0);if(stretch)TM.stretch=[stretch.code,stretch.n,stretch.of,stretch.win,"votes"];return stretch};
     mark("search");TM.tries=0;
     const ahead=new Map(),aKey=(m,f,dn)=>m+":"+JSON.stringify(f)+":"+(dn||0);   // edit searches run while the verses were heard
-    const budOf=(dn,m)=>m==="ef"||dn>=3?(dur>90?1800:900):dn===2?1800:dn?(dur>90?4800:4000):(dur>90?1200:600);
+    const budOf=(dn,m)=>dn===5?1800:m==="ef"||dn>=3?(dur>90?1800:900):dn===2?1800:dn?(dur>90?4800:4000):(dur>90?1200:600);
     /* every search's votes, also of those the engine's shortlist leaves out (js/engine/pipeline.js ENGINE.votes) */
     const votes=[],keepVotes=(r,mode,f)=>votes.push({mode,f,man,spf:SEC_PER_FRAME,blocks:r.blocks.map(b=>({c:b.c}))});keepVotes(res,"r",1);
     const searches=[res];   // every search, for the recognition engine (js/engine/pipeline.js)
@@ -1182,7 +1189,7 @@ async function finderRun(blob,part){
          for it. Now the first edit searches of the list below run meanwhile (the melody guide and the change it measured,
          the time-neighbour search, the echo search, the two 1.5 % searches). Whichever confirms first ends it; what they
          found is used by the list below, which then doesn't repeat them */
-      let stopAhead=false;
+      let stopAhead=false,heardAll=false;
       const run=async()=>{
         ahead.g=await finderGuide(blob,ingP);ahead.guided=true;const g=ahead.g;
         const l=[...(g?[g.r?["r",g.r]:["pt",[g.semis,g.k]]]:[]),...musOf(finderEditList(dur)),["f",1],["ef",g?[g.semis,g.k]:[0,1]],["e",g?[g.semis,g.k]:[0,1]]];
@@ -1192,9 +1199,16 @@ async function finderRun(blob,part){
           const r=await finderSearch(dec.x,null,f,m,budOf(dn,m),finderEditDens(dn));ahead.set(aKey(m,f,dn),r);
           if(finderSections(r,true).some(r=>r.level==="confirmed"))return true;
           await new Promise(r=>setTimeout(r,0))}
+        /* still listening (27 Dec 2026): on with the list below, in its order, instead of waiting (a 58 s TikTok waited 16 s here) */
+        const rest=finderEditList(dur).filter(x=>(x[2]!==1||lookOf().beat)&&!ahead.has(aKey(...x)));
+        for(let i=0;i<rest.length&&!heardAll&&!stopAhead;i++){const [m,f,dn]=rest[i];
+          for(const [m1,f1,d1] of rest.slice(i+1,i+3))finderPrefetch(dec.x,m1,f1,budOf(d1,m1),finderEditDens(d1));
+          const r=await finderSearch(dec.x,null,f,m,budOf(dn,m),finderEditDens(dn));ahead.set(aKey(m,f,dn),r);
+          if(finderSections(r,true).some(r=>r.level==="confirmed"))return true;
+          await new Promise(r=>setTimeout(r,0))}
         return false};
       const h=await new Promise(res=>{let n=2;const end=v=>{if(v)res(v);else if(!--n)res(null)};
-        verseProbe().then(h=>{if(h)stopAhead=true;end(h)},()=>end(null));
+        verseProbe().then(h=>{heardAll=true;if(h)stopAhead=true;end(h)},()=>{heardAll=true;end(null)});
         run().then(w=>{if(w){vstop=true;AYAH.onModel=null;TM.ahead=1}if(w)res(null);else end(null)},()=>end(null))});mark("vfirst");
       if(h&&!h.stretch){TM.vfirst=1;searches.push(h.res2);list=h.r2;res=h.res2;edit={mode:h.m,f:h.f};TM.pitchFix=h.f;notes.push(h.note)}}
     if(!list.some(r=>r.level==="confirmed")&&!stretch){
