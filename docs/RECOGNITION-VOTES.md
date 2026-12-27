@@ -184,3 +184,32 @@ The first GitHub benchmark of v218 found h28-tiktok_fast but missed h26-hall, wh
 old and the new index, by the close check (10 points). The close check first reads one small file (`finderRecOk`); it was asked for once, and a
 failure turned the check off until the app was reopened. With that download made to fail once, v218 misses h26-hall and v219 finds it. Now it is
 tried up to three times and a failure is not remembered. That this is what happened on GitHub is likely, not proven: its log doesn't say.
+
+# Clips of 26-90 s with a changed speed or pitch, found sooner (v220)
+
+**Problem.** Two shared clips (63 and 39 s long) took 45 and 54 s, and one ended with a wrong "Possible" card: one is 8 % faster with cuts and noise, the
+other is raised 3.6 semitones. The right edit was in the list, but late.
+
+**Changes** (js/finder.js)
+- Density 5: a clip over 25 s and up to 90 s is searched as one piece at each edit (900 points; 1,200 for the echo-removed kind) instead
+  of in 15 s blocks. At the exact edit of 40 test clips this confirms 39; blocks confirm 34.
+- A result that leads clearly but isn't confirmed is searched once more with 3,000 points and a higher bar (12).
+- `FINDER_HALF`: pitch steps of half a semitone; the most useful two come second and third.
+- The edit searches go on through the whole list while the speech model listens.
+- Votes of fewer than 6 points from these whole-clip searches are dropped. Before that, weak chance hits started long melody checks, and a
+  clip that isn't in the app took 103 s instead of 73.
+
+**Measured** on this machine, v219 -> v220 (the last two rows: v218 -> v220)
+
+| set | found | time when it is in the app (median) | time when it isn't (median / 90 %) |
+|---|---|---|---|
+| the two shared clips | 1 -> 2 | 45 and 54 -> 19 and 22 s (back to back) | - |
+| 40 new clips of 26-75 s | 36 -> 37 | 29.0 -> 28.9 s | 72.9 -> 75.4 / 155 -> 149 s |
+| 42 clips with nothing to find | - | - | 64 -> 64 s |
+| 61 short clips | 60 -> 60 | 18.2 -> 14.0 s | - |
+| 40 clips of 7-9.5 s | 32 -> 32 | 15.9 -> 11.7 s | 22.6 -> 16.7 / 34 -> 28 s |
+
+- Wrong cards: none. The flags (N17, N19, T16, E31) are the same recitation under another name (eg60-048 = k-arb2:54, eg60-125 = k-arb2:89).
+- Of the 40 new clips, N29 is newly found, N21 and N36 went from Possible to Confirmed; none lost. So the gain on clips of this length is
+  in some clips, not in the median.
+- Still missed: N07, N13, N15 and T16. S01 was not run again with v220.
