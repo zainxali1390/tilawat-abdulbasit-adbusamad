@@ -36,7 +36,7 @@ const LIB_COUNTRIES=[
 /* the same place written two ways → one location (checked against the recordings' source labels) */
 const LIB_ALIAS={
   "Damascus Radio":["Syrian Radio","الإذاعة السورية"],             /* إذاعة دمشق is the Syrian national radio */
-  "BBC":["BBC Radio · London","إذاعة لندن (بي بي سي)"],
+  "BBC":["BBC Radio · Egypt","الإذاعة البريطانية (بي بي سي) · مصر"],
   "Makkah · Saudi Arabia":["Makkah","مكة"],
   "Place unknown":["",""]
 };
