@@ -254,3 +254,19 @@ and al-Qasas with the recording hidden give no card.
 
 `tools/engine/bench/phone.js` runs clips as a phone meets them: a new visitor, the site's limit, a connection of a given speed, a slower
 processor, and the memory used. v223 with a processor 4 times slower at 50 Mbit/s: 63 s, then 20 s, Confirmed.
+
+# Whole pitch steps over the whole clip (v226)
+
+**Problem.** A shared clip of al-Balad 8-17 (86 s, raised 1.2 semitones, with cuts) is in the app (e:LV:eg-046) and ended with no match. At +1
+over the whole clip its recording has 7 points against 4; the common +1/-1/+2/-2 searches looked in 15 s blocks, where it has none that lead.
+
+**Change.** For clips over 25 s and up to 90 s those four search the clip as one piece (density 5). The vote is then checked by the melody:
+10 of 13 pieces agree, High, 64 s on this machine.
+
+**Measured** on this machine, v220 -> v226 (so with the downloads of v223 too)
+- 40 clips of 26-75 s: 37 found both times, none lost, N08 from Possible to Confirmed. Median 29 -> 25 s; recording hidden 76 -> 69 s.
+- 41 runs with nothing to find: no card. Median 63 -> 37 s (other sounds), 64 -> 34 s (recording hidden).
+- Wrong cards: none; N17 and N19 are the known true copies.
+
+A second shared clip, ar-Rahman 23-26, has no match: 32 recordings with those verses compared by melody, and the whole library by sound at 196
+pitch and speed steps. It looks like a recording the app doesn't have.
