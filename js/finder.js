@@ -81,7 +81,7 @@ Object.assign(I18N.fr,{fTitle:"Retrouver une récitation"});Object.assign(I18N.d
    Yanbou Majlis bot. Empty: every search runs on the phone. When the server can't be reached the phone searches. */
 const FINDER_SERVER="";
 /* the finder's own version: change it with every change to how clips are searched (remembered weak answers are dropped) */
-const FINDER_ALGO="v225";
+const FINDER_ALGO="v226";
 const FINDER_EDIT_SECS=25;
 /* v223: waiting for downloads (over 0.4 s a search) doesn't count in those seconds: on a slow connection they ran out before
    the right search had its parts, and a clip that is in the app ended as not found. At most this long with the waiting */
@@ -495,7 +495,10 @@ function finderEditList(dur){
        TikTok of al-Qaṣaṣ 9 raised by 3.6 fell between 3 and 4 (at 3.5: 9 points against 3) */
     const hs=FINDER_HALF.map(q=>{const x=["p",q,dur>25?5:2];x.own=1;return x});pr.splice(1,0,...hs.slice(0,2));pr.splice(8,0,...hs.slice(2,4));pr.push(...hs.slice(4));
     tries.splice(tries.common,0,...pr);
-    if(dur>25)for(const x of tries)if(x[2]===3||x[2]===4)x[2]=5}
+    if(dur>25)for(const x of tries)if(x[2]===3||x[2]===4)x[2]=5;
+    /* the whole pitch steps of the common searches over the whole clip too (28 Dec 2026): a TikTok of al-Balad 8-17 raised 1.2 semitones,
+       with cuts, had 7 points against 4 at +1 that way and nothing in 15 s blocks; what they point at, the melody checks (ENGINE.votes) */
+    if(dur>25)for(const x of tries)if(x[0]==="p"&&x[2]===undefined&&Math.abs(x[1])<=2){x[2]=5;x.own=1}}
   return tries;
 }
 /* search: the whole clip if short, otherwise 15 s blocks every 7.5 s (to find several sections in a long video).
