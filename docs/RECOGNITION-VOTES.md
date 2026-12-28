@@ -243,3 +243,14 @@ therefore times without that limit. With the live site's own files, v220 searche
 
 The index is saved again after it is rebuilt. The first test of this version failed (13 of 101 clips lost): the close check's pieces go through the same
 download function and got no turn, so the check was off. They take none now; tools/engine/eval/test_downloads.mjs tests it.
+
+# A weak card that contradicts itself (v224)
+
+The +3.5 semitone al-Qasas clip was shown on a phone as Al Imran 189-200, "Possible". That card appears whenever the search doesn't reach the
+right edit (too little time, parts missing) or the recording is hidden. It had 6 sound points from the plain search, which only fit a recording
+at the clip's own pitch and speed, and a melody that fits only 3.7 semitones and 27 % away. `finderContradicts` drops such a card. Over all
+saved runs it drops two different cards, both wrong (this one and K12 -> warsh:27), and keeps the 4 right ones of this kind. Run again: M18, L11, E03, E15 still found, K12
+and al-Qasas with the recording hidden give no card.
+
+`tools/engine/bench/phone.js` runs clips as a phone meets them: a new visitor, the site's limit, a connection of a given speed, a slower
+processor, and the memory used. v223 with a processor 4 times slower at 50 Mbit/s: 63 s, then 20 s, Confirmed.

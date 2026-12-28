@@ -2,6 +2,7 @@
 // The ordinary benchmark (run.sh) serves the index from disk without a limit: v220 passed it and found nothing on the live site.
 //   node phone.js SETDIR OUT.jsonl [clip names, comma separated]
 //   env MBPS=25 (download speed), LAT=60 (ms a request), LIMIT=0 (no refusals), JS=dir (js/ and index.html of another version),
+//       THROTTLE=4 (a processor so many times slower),
 //       AGAIN=0 (don't search the clip a second time), NPM (see run_finder.js), MAX=240 (seconds a search may take)
 // The limit is modelled on what GitHub Pages did on 28 Dec 2026: refused (429) once 3,000 requests came within 10 s or 5,000 within
 // 60 s, refused ones counted too. An approximation; its exact rule isn't published. Each clip gets a new browser with nothing saved.
@@ -34,7 +35,7 @@ for(const c of cases)for(const hide of (c.runs||['present','hidden']).map(x=>x==
     /* one line for everything that is downloaded, as fast as the connection */
     net.mb+=body.length/1e6;clock=Math.max(clock,now)+body.length/(MBPS*125);await wait(LAT+Math.max(0,clock-now));
     await r.fulfill({status,body,headers,contentType:TYPE[path.extname(f)]||'application/octet-stream'})}catch(e){}});
-  const p=await ctx.newPage(),U='http://localhost:8799/';let peak=0;const mem=setInterval(()=>{peak=Math.max(peak,rss(pid))},1500);
+  const p=await ctx.newPage(),U='http://localhost:8799/';if(E.THROTTLE){const d=await ctx.newCDPSession(p);await d.send('Emulation.setCPUThrottlingRate',{rate:+E.THROTTLE})}let peak=0;const mem=setInterval(()=>{peak=Math.max(peak,rss(pid))},1500);
   const o={name:c.name,hide,code:c.code,mbps:MBPS,limit:LIMIT};
   try{
     await p.goto(U);await p.evaluate(()=>{S.lang='en';save()});await p.goto(U+'#finder');await p.waitForTimeout(1500);
@@ -46,7 +47,7 @@ for(const c of cases)for(const hide of (c.runs||['present','hidden']).map(x=>x==
       await p.setInputFiles('#fFile',path.resolve(SET,c.file));await p.waitForFunction(()=>FINDER.busy,null,{timeout:20000}).catch(()=>{});
       const r=o[k]={};const done=await p.waitForFunction(()=>!FINDER.busy&&document.querySelector('#fResults').innerHTML.length>0,null,{timeout:MAX*1000}).then(()=>true,()=>false);
       r.s=+((Date.now()-t0)/1000).toFixed(1);r.done=done;r.requests=net.n-n0.n;r.refused=net.refused-n0.refused;r.mb=Math.round(net.mb-n0.mb);r.peak=Math.round(peak);
-      r.cards=done?await p.evaluate(()=>finderLast.map(r=>[r.code,r.level,Math.round(r.start),...(r.copies||[]).map(x=>x.code)])):[];
+      r.times=await p.evaluate(()=>FINDER.times).catch(()=>null);r.cards=done?await p.evaluate(()=>finderLast.map(r=>[r.code,r.level,Math.round(r.start),...(r.copies||[]).map(x=>x.code)])):[];
       if(!r.cards.length)r.text=(await p.evaluate(()=>document.querySelector('#fResults').innerText)).replace(/\s+/g,' ').slice(0,90);
       if(!done)break;await p.evaluate(async()=>{await FINDER.bg}).catch(()=>{});await p.waitForTimeout(1500)}
   }catch(e){o.error=String(e.message).slice(0,160)}
