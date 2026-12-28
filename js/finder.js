@@ -81,7 +81,7 @@ Object.assign(I18N.fr,{fTitle:"Retrouver une récitation"});Object.assign(I18N.d
    Yanbou Majlis bot. Empty: every search runs on the phone. When the server can't be reached the phone searches. */
 const FINDER_SERVER="";
 /* the finder's own version: change it with every change to how clips are searched (remembered weak answers are dropped) */
-const FINDER_ALGO="v226";
+const FINDER_ALGO="v227";
 const FINDER_EDIT_SECS=25;
 /* v223: waiting for downloads (over 0.4 s a search) doesn't count in those seconds: on a slow connection they ran out before
    the right search had its parts, and a clip that is in the app ended as not found. At most this long with the waiting */
@@ -118,9 +118,12 @@ const FINDER_EMPTY=new ArrayBuffer(32);
 /* Pacing (v223, 28 Dec 2026). GitHub Pages refuses everything from a phone (429) once it has asked for about 3,000 files in a few
    seconds or 5,000 in a minute, and goes on refusing while it keeps asking. A clip that is hard to find
    needs up to 27,000 parts, so searches crawled, lost their parts and ended with nothing. Now every part waits its turn here:
-   1,200 at once, then 45 a second, 64 under way; a refusal stops all of them for a few seconds. What the search is waiting for
+   1,500 at once, then 45 a second, 64 under way (v227: the melody parts and the bundles count too, finderSpent; it was 1,200 with those on top); a refusal stops all of them for a few seconds. What the search is waiting for
    goes before what is only fetched ahead, which leaves 300 turns free for it. A hard search gets the rest as bundles (js/finder-local.js flStream). */
-const FINDER_NET={burst:1200,rate:45,max:64,tokens:1200,last:0,until:0,live:0,hi:[],lo:[],timer:0};
+const FINDER_NET={burst:1500,rate:45,max:64,tokens:1500,last:0,until:0,live:0,hi:[],lo:[],timer:0};
+/* a file fetched outside the queue (melody parts, bundles): it doesn't wait, the parts after it do */
+function finderSpent(){FINDER_NET.tokens--}
+if(typeof ARCHIVE!=="undefined")ARCHIVE.onFetch=finderSpent;
 function finderPump(){
   const N=FINDER_NET,now=performance.now();N.tokens=Math.min(N.burst,N.tokens+Math.max(0,now-N.last)/1000*N.rate);N.last=Math.max(now,N.last);
   while(N.live<N.max&&N.tokens>=1&&now>=N.until){
@@ -547,7 +550,7 @@ function finderPrefetch(x,mode,factor,budget,dens){
     for(let j=0;j<Math.min(24,need.length);j++)work();
   }catch(e){}
 }
-async function finderSearch(x,onStep,factor,mode,budget,dens){
+async function finderSearch(x,onStep,factor,mode,budget,dens,look){
   const man=await finderManifest();
   const k=mode+":"+JSON.stringify(factor)+":"+budget+":"+(dens?dens.join("/"):""),pre=FINDER_PLANS.get(k);
   /* mode "f": the plain clip, with each landmark's time neighbours (FINDER_FUZZ) */
@@ -556,13 +559,26 @@ async function finderSearch(x,onStep,factor,mode,budget,dens){
      wrong with the recording hidden, for one search of about 700 parts */
   const fuzz=mode==="f"||mode==="ef"||!!(dens&&dens[3]);if(mode==="f")mode="r";else if(mode==="ef")mode="e";
   const {blocks,all,ydur,T,ps,pk,dur,whole}=pre&&pre.x===x?pre.plan:finderPlan(x,factor,mode,budget,dens);FINDER_PLANS.delete(k);
-  const shards=await finderFetchAll(blocks.flatMap(b=>b.lms.map(l=>l[0])),onStep,fuzz);
+  const hs=blocks.flatMap(b=>b.lms.map(l=>l[0]));
+  /* look (the first search of a clip, v227): half of the index parts first. A long clip needs up to 1,800 parts, which took 13 s at the
+     pace the site allows; when half of them already say it clearly the rest isn't asked for. look(res) → true: that is the answer */
+  if(look&&blocks.length>1){const parts=[...new Set(hs.map(h=>h>>4))];
+    if(parts.length>FINDER_LOOK.parts){const half=new Set(parts.filter((_,i)=>i%2===0)),h1=hs.filter(h=>half.has(h>>4)),sh=await finderFetchAll(h1,onStep&&((a,b)=>onStep(a,2*b)),fuzz);
+      const bl=blocks.map(b=>({...b,c:finderVote(b.lms.filter(l=>half.has(l[0]>>4)),sh,man.tunit||1,fuzz)}));
+      const r={man,blocks:bl,shards:sh,dur,ydur,all,T,dense:()=>FPRINT.fingerprint(x,[20,8]),sig:{x,k:1},whole,fuzz};if(look(r))return r}}
+  const shards=await finderFetchAll(hs,onStep,fuzz);
   for(const b of blocks){b.c=finderVote(b.lms,shards,man.tunit||1,fuzz)}
   /* denser landmarks of the same signal, made only when a cut between two recordings has to be placed */
   const dense=()=>mode==="e"?FPRINT.fingerprintDerev(x,[20,8],ps,pk):ps?FPRINT.fingerprintShift(x,[20,8],ps,pk):mode==="t"&&factor!==1?FPRINT.fingerprintTempo(x,[20,8],factor):FPRINT.fingerprint(factor&&factor!==1?FPRINT.resample(x,factor):x,[20,8]);
   /* the signal in the search's time frame (time-stretched clips: times scaled by k), for finding cuts */
   const sig=ps||mode==="e"?{x,k:pk,semis:ps}:mode==="t"&&factor!==1?{x,k:factor}:{x:factor&&factor!==1?FPRINT.resample(x,factor):x,k:1};
   return {man,blocks,shards,dur,ydur,all,T,dense,sig,whole,fuzz};
+}
+/* the first look is the answer: confirmed over most of the clip, 12 points or more in each 15 s block on average */
+const FINDER_LOOK={parts:700,per:12,cover:0.8};
+function finderLookOk(list,dur){
+  let c=0;for(const r of list){if(r.level!=="confirmed")return false;c+=r._cB-r._cA;if(r.s<FINDER_LOOK.per*Math.max(1,Math.round((r._b-r._a)*SEC_PER_FRAME/7.5)-1))return false}
+  return list.length===1&&c>=FINDER_LOOK.cover*dur;
 }
 /* one edit search of the list. A whole-clip search (5) where one recording leads without confirming (5+ points, 1.6 times the next) is
    done once more with 3,000 points and a higher bar: most searches stay cheap, and a noisy clip still gets the points it needs */
@@ -1151,7 +1167,14 @@ async function finderRun(blob,part){
        search waits for its index parts; the guide's melody step itself waits, since running it alongside slowed the
        first search of clean clips by about 1 s on a slow phone (Dec 2026, §5) */
     FINDER.pre=null;const ingP=window.ENGINE&&ENGINE.ingest?ENGINE.ingest(blob,{maxSecs:90}).catch(()=>null):null;
-    let res=await finderSearch(dec.x,prog,1,"r"),list=finderSections(res);const notes=[dec.cut?t("fLong"):""];if(!part&&FINDER.liveStop===blob)notes.push(t("fLiveFound"));let edit=null,quick=false;
+    /* the tune of a long clip (ENGINE.tuneSeeds, below): when the first look says nothing it runs while the rest of the parts come,
+       and the bundles start then too */
+    const tuneOf=async()=>{const s0=performance.now(),o={blob,pre:null,ex:new Set(FINDER.exclude?[...FINDER.exclude].map(i=>man.recs[i]&&man.recs[i][0]):[]),onStep:f=>finderStatus(t("fChecking"),"",f)};
+      const seeds=await ENGINE.tuneSeeds(o),st=seeds.length?await ENGINE.stretches({...o,seeds}):null;TM.tuneMs=Math.round(performance.now()-s0);return st};
+    let tuneP=null;const canTune=!part&&typeof ENGINE!=="undefined"&&!!ENGINE.tuneSeeds&&dur>=ENGINE.STRETCH.minDur;
+    const firstLook=r=>{const l=finderSections(r);if(!part&&finderLookOk(l,dur)){TM.look=1;return true}
+      if(!part&&!l.some(q=>q.level==="confirmed")){TM.look=0;if(typeof flStream==="function")flStream();if(canTune){tuneP=tuneOf();tuneP.catch(()=>{})}}return false};
+    let res=await finderSearch(dec.x,prog,1,"r",undefined,undefined,firstLook),list=finderSections(res);const notes=[dec.cut?t("fLong"):""];if(!part&&FINDER.liveStop===blob)notes.push(t("fLiveFound"));let edit=null,quick=false;
     /* one search at exactly the pitch and speed change the engine measured, at a place where the recording recites the
        ayat the speech model heard (vexact), melody 0.55+ over 8 s+: pitch rising with the speed ("r"), kept ("t") or not
        matching it ("pt"). Only that search's own confirmation counts. Used early in the edit searches and after the engine */
@@ -1234,9 +1257,8 @@ async function finderRun(blob,part){
     /* nothing certain: the clip may have been sped up or slowed down (common on social media), with the pitch
        changed too (resampled) or kept (time-stretched) */
     /* a long clip first by its tune alone (ENGINE.tuneSeeds): 2-4 s, where the speeds and the verses take a minute or more */
-    if(!part&&dur>=ENGINE.STRETCH.minDur&&!list.some(r=>r.level==="confirmed"))try{const s0=performance.now(),o={blob,pre:null,ex:exCodes(),onStep:f=>finderStatus(t("fChecking"),"",f)};
-      const seeds=await ENGINE.tuneSeeds(o);if(seeds.length)stretch=await ENGINE.stretches({...o,seeds});
-      TM.tuneMs=Math.round(performance.now()-s0);if(stretch){TM.stretch=[stretch.code,stretch.n,stretch.of,stretch.win,"tune"];return await showStretch(stretch)}}catch(e){console.warn("tune",e)}
+    if(canTune&&!list.some(r=>r.level==="confirmed"))try{stretch=await (tuneP||tuneOf());
+      if(stretch){TM.stretch=[stretch.code,stretch.n,stretch.of,stretch.win,"tune"];return await showStretch(stretch)}}catch(e){console.warn("tune",e)}
     /* verse-first (above): when it confirms, the fixed edit searches below are skipped */
     if(!list.some(r=>r.level==="confirmed")&&!part&&useVerses){
       /* speed (24 Dec 2026): the speech model listens in its own worker for 5 s to half a minute, and the phone used to wait
@@ -1244,6 +1266,13 @@ async function finderRun(blob,part){
          the time-neighbour search, the echo search, the two 1.5 % searches). Whichever confirms first ends it; what they
          found is used by the list below, which then doesn't repeat them */
       let stopAhead=false,heardAll=false;
+      /* a clear lead of one of these searches is checked by the melody at once (v227): the search that found al-Balad 8-17 ran at 28 s, and
+         its points waited until the speech model had finished. Only a High answer ends the search here */
+      const lead=async(r,m,f)=>{if(dur<ENGINE.STRETCH.minDur||stretch||r.whole&&r.fuzz&&!(r.blocks[0]&&r.blocks[0].c[0]&&r.blocks[0].c[0].s>=6))return false;
+        const bl=r.blocks.map(b=>{const c=b.c||[],top=c[0],riv=top&&c.find(y=>y.rec!==top.rec);return top&&top.s>=5&&top.s>=1.5*(riv?riv.s:0)?{c:[top]}:null}).filter(Boolean);if(!bl.length)return false;
+        const s0=performance.now();let st=null;try{st=await ENGINE.stretches({blob,pre:FINDER.pre&&FINDER.pre.blob===blob?FINDER.pre:null,votes:[{mode:m,f,man,spf:SEC_PER_FRAME,blocks:bl}],ex:exCodes()})}catch(e){}
+        TM.leads=(TM.leads||0)+1;TM.leadMs=(TM.leadMs||0)+Math.round(performance.now()-s0);
+        if(!st||!st.high||stopAhead)return false;stretch=st;TM.stretch=[st.code,st.n,st.of,st.win,"lead"];return true};
       const run=async()=>{
         ahead.g=await finderGuide(blob,ingP);ahead.guided=true;const g=ahead.g;
         const l=[...(g?[g.r?["r",g.r]:["pt",[g.semis,g.k]]]:[]),...musOf(finderEditList(dur)),["f",1],["ef",g?[g.semis,g.k]:[0,1]],["e",g?[g.semis,g.k]:[0,1]]];
@@ -1252,7 +1281,7 @@ async function finderRun(blob,part){
         for(const [m,f,dn] of l){if(stopAhead)return false;
           let r;try{r=await finderEditSearch(dec.x,null,f,m,budOf(dn,m),dn)}catch(e){continue}   // its parts didn't come: the list below does it again
           ahead.set(aKey(m,f,dn),r);
-          if(finderSections(r,true).some(r=>r.level==="confirmed"))return true;
+          if(finderSections(r,true).some(r=>r.level==="confirmed")||await lead(r,m,f))return true;
           await new Promise(r=>setTimeout(r,0))}
         /* still listening (27 Dec 2026): on with the list below, in its order, instead of waiting (a 58 s TikTok waited 16 s here) */
         const rest=finderEditList(dur).filter(x=>(x[2]!==1||lookOf().beat)&&!ahead.has(aKey(...x)));
@@ -1260,7 +1289,7 @@ async function finderRun(blob,part){
           for(const [m1,f1,d1] of rest.slice(i+1,i+3))finderPrefetch(dec.x,m1,f1,budOf(d1,m1),finderEditDens(d1));
           let r;try{r=await finderEditSearch(dec.x,null,f,m,budOf(dn,m),dn)}catch(e){continue}   // its parts didn't come: the list below does it again
           ahead.set(aKey(m,f,dn),r);
-          if(finderSections(r,true).some(r=>r.level==="confirmed"))return true;
+          if(finderSections(r,true).some(r=>r.level==="confirmed")||await lead(r,m,f))return true;
           await new Promise(r=>setTimeout(r,0))}
         return false};
       const h=await new Promise(res=>{let n=2;const end=v=>{if(v)res(v);else if(!--n)res(null)};

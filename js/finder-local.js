@@ -60,7 +60,10 @@ const flPk=()=>FLOCAL.pk&&FLOCAL.pk.b===FINDER.build?FLOCAL.pk.x:null;
 const flSaved=s=>flHas("fp",FINDER.build)||!!(flPk()&&flPk().has(s>>8));
 async function flPart(s){if(!flSaved(s))return null;try{return (await flGetMany("fp",[s])).get(s)||null}catch(e){return null}}
 const FL_WAIT=new Map();   // bundle → Map(part → give)
-const flWait=s=>new Promise(give=>{const x=s>>8;if(!FL_WAIT.has(x))FL_WAIT.set(x,new Map());FL_WAIT.get(x).set(s,give)});
+/* a bundle that has come but isn't on the phone yet (v227): a part asked for in that moment used to miss it, and three such parts held a
+   search up for 15 s in the queue of single files */
+const FL_HOLD=new Map();   // bundle → part → bytes
+const flWait=s=>new Promise(give=>{const x=s>>8;if(FL_HOLD.has(x))return give(FL_HOLD.get(x)(s));if(!FL_WAIT.has(x))FL_WAIT.set(x,new Map());FL_WAIT.get(x).set(s,give)});
 const flUnwait=s=>{const w=FL_WAIT.get(s>>8);if(w){w.delete(s);if(!w.size)FL_WAIT.delete(s>>8)}};
 let flRun=null;
 function flStreamStop(){if(flRun){flRun.stop=true;flRun.again=false}}
@@ -82,13 +85,15 @@ async function flStream(){
       /* on a slow connection a bundle would hold up the few parts the search waits for: those first, while the site still gives them */
       const N=FINDER_NET;if(N.live+N.hi.length>0&&N.tokens>200&&performance.now()>=N.until){await new Promise(z=>setTimeout(z,80));continue}
       const x=next();
-      try{const q=await fetch(FINDER.base+"pack/"+flHex(x)+".bin?b="+build,{cache:"no-store"});
+      try{finderSpent();const q=await fetch(FINDER.base+"pack/"+flHex(x)+".bin?b="+build,{cache:"no-store"});
         if(q.status===429&&++busy<40){finderRefused();left.add(x);await new Promise(z=>setTimeout(z,5000));continue}   // asked for too much: waits like the parts
         if(!q.ok)throw new Error("http "+q.status);
         const buf=await q.arrayBuffer(),dv=new DataView(buf),w=FL_WAIT.get(x);me.mb+=buf.byteLength/1e6;me.n++;
-        if(w){const off=new Array(256);let o=1024;for(let y=0;y<256;y++){off[y]=o;o+=dv.getUint32(y*4,true)}
-          for(const [s,give] of [...w]){const y=s&255,n=dv.getUint32(y*4,true);give(n?buf.slice(off[y],off[y]+n):FL_EMPTY)}}
+        const off=new Array(256);let o=1024;for(let y=0;y<256;y++){off[y]=o;o+=dv.getUint32(y*4,true)}
+        const piece=s=>{const y=s&255,n=dv.getUint32(y*4,true);return n?buf.slice(off[y],off[y]+n):FL_EMPTY};
+        FL_HOLD.set(x,piece);if(w)for(const [s,give] of [...w])give(piece(s));
         if(me.saved)try{await flSaveBundle("fp",x,buf,FL_EMPTY);FLOCAL.pk.x.add(x);done.fp.push(x);saving=saving.then(()=>flMetaSet("done",done)).catch(()=>{})}catch(e){me.saved=false}
+        FL_HOLD.delete(x);
       }catch(e){bad++;left.add(x);await new Promise(z=>setTimeout(z,1500*bad))}}};
     await Promise.all([work(),work(),work(),work(),work()]);await saving;
     if(me.saved&&done.fp.length>=all.length){const ready=await flMetaGet("ready")||{};ready.fp=build;await flMetaSet("ready",ready);FLOCAL.fp=build}

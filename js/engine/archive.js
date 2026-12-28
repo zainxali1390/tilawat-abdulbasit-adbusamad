@@ -11,7 +11,7 @@ const base=()=>A.base||(typeof location!=="undefined"?new URL("./",location.href
 const cache=new Map();
 const getJSON=(p)=>{if(!cache.has(p))cache.set(p,fetch(base()+p).then(r=>{if(!r.ok)throw new Error(p+" http "+r.status);return r.json()}).catch(e=>{cache.delete(p);throw e}));return cache.get(p)};
 /* the site answers 429/503 when it is asked for too much at once: waited out, not taken as an answer */
-async function patient(url,o){for(let k=0;;k++){const r=await fetch(url,o);if((r.status!==429&&r.status!==503)||k>=4)return r;await new Promise(z=>setTimeout(z,1500*(k+1)+Math.random()*500))}}
+async function patient(url,o){for(let k=0;;k++){if(A.onFetch)A.onFetch();const r=await fetch(url,o);if((r.status!==429&&r.status!==503)||k>=4)return r;await new Promise(z=>setTimeout(z,1500*(k+1)+Math.random()*500))}}
 async function getBin(p){const r=await patient(base()+p);if(r.status===404)return null;if(!r.ok)throw new Error(p+" http "+r.status);return new Uint8Array(await r.arrayBuffer())}
 /* at most n fetches at once */
 async function pool(items,n,f){const out=new Array(items.length);let i=0;await Promise.all(Array.from({length:Math.min(n,items.length)},async()=>{while(i<items.length){const k=i++;out[k]=await f(items[k])}}));return out}

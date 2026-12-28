@@ -95,7 +95,7 @@ ok(/!lookOf\(\)\.beat&&lookOf\(\)\.score>=0\.06\)for\(const s of \[1,-1,2,-2/.te
   ok(JSON.stringify(eb(tr, [S(1), S(3), S(3, 3), S(3), S(6, 3), S(3, 2)], 1, 4)) === '[5,1]', 'dense echo search: +5 led 6 to 3 -> [5, 1]');
   ok(eb(tr, [S(1), S(3), S(4, 3), S(3), S(4, 4), S(3, 2)], 1, 4) === null, 'dense echo search: no step with 5+ votes -> none');
   ok(eb(tr, [S(1), S(3), S(3, 3), S(3), S(6, 5), S(3, 2)], 1, 4) === null, 'dense echo search: 6 vs 5 is no clear lead -> none'); }
-ok(/finderSearch\(x,onStep,factor,mode,budget,dens\)/.test(src) && /tries\.splice\(i\+1,0,\["e",b,1\]\)/.test(src), 'the dense echo search runs once, right after the semitone searches');
+ok(/finderSearch\(x,onStep,factor,mode,budget,dens,look\)/.test(src) && /tries\.splice\(i\+1,0,\["e",b,1\]\)/.test(src), 'the dense echo search runs once, right after the semitone searches');
 /* the follow-up echo search (Dec 2026): taken from the pitch/tempo search whose best recording led clearly */
 { const m = src.match(/function finderFollowUp\([\s\S]*?\n}\n/); ok(!!m, 'finderFollowUp exists');
   const fu = new Function(m[0] + 'return finderFollowUp;')();
@@ -123,7 +123,7 @@ ok(/finderSearch\(x,onStep,factor,mode,budget,dens\)/.test(src) && /tries\.splic
 ok(/\(x\.vexact\|\|\(x\.agree&&x\.inl>=4\)\)&&x\.verse!=="contradict"&&\(x\.mel>=0\.55\|\|\(x\.vexact&&x\.verse==="agree"&&x\.mel>=0\.5\)\)/.test(src) && src.includes('const fs=m==="pt"?[0,0.04,-0.04,0.08,-0.08]') && /\["pt",\[\+\(-x\.shift\)\.toFixed\(2\),\+x\.k\.toFixed\(4\)\]\]/.test(src) && /TM\.pitchFix=h\.f/.test(src), 'a pitch change the engine measured where the heard ayat are recited gets one search at exactly that pitch and tempo');
 ok(/if\(i===probeAt&&useVerses&&!early&&!probed/.test(src) && /return await fixSearch\(eng\.lineLog\)/.test(src) && /verses=hv\?hv:early&&!list\.length&&rate===1\?early:/.test(src), 'early verse check after the 12 common edit searches runs the exact search at once; its verses are reused');
 ok(/if\(!list\.some\(r=>r\.level==="confirmed"\)&&!part&&useVerses\)\{/.test(src) && /verseProbe\(\)\.then\(/.test(src) && src.indexOf('mark("vfirst")')<src.indexOf('const all=finderEditList(dur),tries='), 'verse-first: the verses heard, then only the recordings reciting them, before the fixed edit searches');
-ok(/if\(finderSections\(r,true\)\.some\(r=>r\.level==="confirmed"\)\)return true/.test(src) && /ahead\.get\(aKey\(m,f,dn\)\)\|\|await finderEditSearch/.test(src) && src.includes('for(const [m,f,dn] of l){if(stopAhead)return false'), 'while the verses are heard, the first edit searches run; only a confirmed one ends the wait, and the list below reuses them');
+ok(/if\(finderSections\(r,true\)\.some\(r=>r\.level==="confirmed"\)\|\|await lead\(r,m,f\)\)return true/.test(src) && /ahead\.get\(aKey\(m,f,dn\)\)\|\|await finderEditSearch/.test(src) && src.includes('for(const [m,f,dn] of l){if(stopAhead)return false'), 'while the verses are heard, the first edit searches run; only a confirmed one ends the wait, and the list below reuses them');
 /* v220 */
 { const a = src.indexOf('const FINDER_FINE='), b = src.indexOf('\nfunction finderEditList('), c = src.indexOf('\n}\n', b) + 3, fine = src.slice(a, src.indexOf('\n', src.indexOf('const FINDER_HALF=', a)));
   const list = new Function(fine + src.slice(b, c) + ';return finderEditList')(), at = (d, m, f) => list(d).find(x => x[0] === m && x[1] === f);
