@@ -81,8 +81,11 @@ Object.assign(I18N.fr,{fTitle:"Retrouver une récitation"});Object.assign(I18N.d
    Yanbou Majlis bot. Empty: every search runs on the phone. When the server can't be reached the phone searches. */
 const FINDER_SERVER="";
 /* the finder's own version: change it with every change to how clips are searched (remembered weak answers are dropped) */
-const FINDER_ALGO="v220";
+const FINDER_ALGO="v221";
 const FINDER_EDIT_SECS=25;
+/* v221: waiting for downloads (over 0.4 s a search) doesn't count in those seconds: on a slow connection they ran out before
+   the right search had its parts, and a clip that is in the app ended as not found. At most this long with the waiting */
+const FINDER_EDIT_MAX=100;
 const FINDER={base:"fp/",man:null,manErr:null,shards:new Map(),busy:false,cache:null,exclude:null};
 const fx=(k,o)=>t(k).replace(/\{(\w)\}/g,(_,x)=>o[x]);
 const SEC_PER_FRAME=FPRINT.FP.hop/FPRINT.FP.sr;
@@ -112,7 +115,28 @@ async function finderManifest(){
 /* each part is retried (phones drop connections, and the site can be busy when hundreds of parts are asked
    for at once); a part that doesn't exist is empty */
 const FINDER_EMPTY=new ArrayBuffer(32);
-async function finderShardBytes(url){
+/* Pacing (v221, 28 Dec 2026). GitHub Pages refuses everything from a phone (429) once it has asked for about 3,000 files in a few
+   seconds or 5,000 in a minute, and goes on refusing while it keeps asking. A clip that is hard to find
+   needs up to 27,000 parts, so searches crawled, lost their parts and ended with nothing. Now every part waits its turn here:
+   1,200 at once, then 45 a second, 64 under way; a refusal stops all of them for a few seconds. What the search is waiting for
+   goes before what is only fetched ahead, which leaves 300 turns free for it. A hard search gets the rest as bundles (js/finder-local.js flStream). */
+const FINDER_NET={burst:1200,rate:45,max:64,tokens:1200,last:0,until:0,live:0,hi:[],lo:[],timer:0};
+function finderPump(){
+  const N=FINDER_NET,now=performance.now();N.tokens=Math.min(N.burst,N.tokens+Math.max(0,now-N.last)/1000*N.rate);N.last=Math.max(now,N.last);
+  while(N.live<N.max&&N.tokens>=1&&now>=N.until){
+    let j=N.hi.shift();if(!j&&N.tokens>300)j=N.lo.shift();if(!j)break;if(j.off)continue;
+    j.off=true;N.tokens--;N.live++;j.go()}
+  if(!N.timer&&(N.hi.length||N.lo.length)&&N.live<N.max)N.timer=setTimeout(()=>{N.timer=0;finderPump()},Math.max(20,N.until-now));
+}
+/* refused: nothing is asked for 5 s, and then slowly from nothing */
+function finderRefused(){const N=FINDER_NET;N.tokens=0;N.until=Math.max(N.until,performance.now()+5000);N.last=N.until}
+const finderTurn=j=>new Promise(go=>{j.off=false;j.go=go;(j.hi?FINDER_NET.hi:FINDER_NET.lo).push(j);finderPump()});
+const finderTurnEnd=()=>{FINDER_NET.live--;finderPump()};
+/* a part fetched ahead that a search now waits for moves to the front queue */
+const FINDER_JOBS=new Map();
+function finderHurry(s){const j=FINDER_JOBS.get(s);if(j&&!j.hi){j.hi=true;if(j.go&&!j.off)FINDER_NET.hi.push(j)}}
+async function finderShardBytes(url,s,j){
+  if(typeof flPart==="function"){const b=await flPart(s);if(b)return b}
   const c=FINDER.cache;
   /* speed: asking the phone's saved parts takes about a millisecond each, so only those known to be there are asked for */
   const full=new URL(url,location.href).href;
@@ -121,18 +145,20 @@ async function finderShardBytes(url){
   /* the site answers "busy" (503/429) when a phone asks for too many parts at once (Dec 2026: one 35 s clip asks for
      about 6,000; on a phone so many failed that the search stopped with "Part of the index couldn't be downloaded").
      A busy answer waits a little longer (about 1 to 4 s) before its next try */
-  for(let k=0;k<4;k++){
-    if(k)await new Promise(r=>setTimeout(r,(busy?500:200)*2**k+Math.random()*(busy?800:300)));
+  for(let k=0;k<(busy?10:4);k++){
+    if(k&&busy!==1)await new Promise(r=>setTimeout(r,200*2**k+Math.random()*300));
+    await finderTurn(j);if(j.done){finderTurnEnd();return j.pk}   // its bundle came meanwhile
     const ac=window.AbortController?new AbortController():null;const to=ac&&setTimeout(()=>ac.abort(),20000);
     try{
       const r=await fetch(url,ac?{signal:ac.signal}:{});
       if(r.status===404)return FINDER_EMPTY;
-      if(r.status===503||r.status===429)busy=1;
+      if(r.status===429){busy=1;finderRefused()}
+      else if(r.status===503)busy=2;
       if(!r.ok)throw new Error("http "+r.status);
       const buf=await r.arrayBuffer();
       if(c)finderSave(url,full,buf);
       return buf;
-    }catch(e){err=e}finally{if(to)clearTimeout(to)}
+    }catch(e){err=e}finally{if(to)clearTimeout(to);finderTurnEnd()}
   }
   throw err;
 }
@@ -147,10 +173,15 @@ async function finderSaveRun(){
   finderSaving=false;
 }
 const finderParse=buf=>{const dv=new DataView(buf),start=new Uint32Array(17);let o=32;for(let i=0;i<16;i++){start[i]=o;o+=4*dv.getUint16(i*2,true)}start[16]=o;return {dv,start,u32:new Uint32Array(buf,0,buf.byteLength>>2)}};
-function finderShard(s){
-  if(!FINDER.shards.has(s))FINDER.shards.set(s,finderShardBytes(FINDER.base+"s/"+hex2(s>>8)+"/"+hex2(s&255)+".bin?b="+FINDER.build)
-    .then(finderParse)
-    .catch(e=>{FINDER.shards.delete(s);throw e}));
+function finderShard(s,ahead){
+  if(!FINDER.shards.has(s)){
+    const j={hi:!ahead,off:true,done:false,go:null};FINDER_JOBS.set(s,j);
+    const one=finderShardBytes(FINDER.base+"s/"+hex2(s>>8)+"/"+hex2(s&255)+".bin?b="+FINDER.build,s,j);
+    /* whichever comes first: the part itself, or the bundle that holds it */
+    const pk=typeof flWait==="function"?flWait(s).then(b=>{j.done=true;if(!j.off&&j.go){j.off=true;FINDER_NET.live++;j.go()}return b}):null;j.pk=pk;
+    FINDER.shards.set(s,(pk?Promise.race([one,pk]):one).then(finderParse).catch(e=>{FINDER.shards.delete(s);throw e})
+      .finally(()=>{FINDER_JOBS.delete(s);if(typeof flUnwait==="function")flUnwait(s)}))}
+  else if(!ahead)finderHurry(s);
   return FINDER.shards.get(s);
 }
 /* a few parts that still can't be downloaded only remove a few landmarks: the search goes on without them.
@@ -168,7 +199,8 @@ async function finderFetchAll(hashes,onProgress,fuzz){
      round trip) overlaps; 8 at a time left a phone waiting on round trips (each search needs about 500 parts).
      Dec 2026, 4x CPU throttling and 80 ms round trips, 596 parts: 24 at a time 2.4 s, 48 1.6 s, 96 1.3 s; 64 stays
      under the 100 streams browsers and the site allow on one connection */
-  await Promise.all(Array.from({length:Math.min(64,need.length)},worker));
+  /* (v221) all are asked for together and FINDER_NET keeps 64 under way, so the bundle most of them are in can be fetched first */
+  const tW=performance.now();await Promise.all(Array.from({length:need.length},worker));FINDER.waited=(FINDER.waited||0)+Math.max(0,performance.now()-tW-400);
   if(failed>limit)throw Object.assign(new Error("net"),{code:navigator.onLine===false?"offline":"net"});
   return m;
 }
@@ -507,7 +539,7 @@ function finderPrefetch(x,mode,factor,budget,dens){
     const plan=finderPlan(x,factor,mode==="f"?"r":mode,budget,dens);FINDER_PLANS.set(k,{x,plan});
     const nb=h=>fuzz?FINDER_FUZZ.map(d=>finderNb(h,d)).filter(v=>v>=0).map(v=>v>>4):[h>>4];
     const need=[...new Set(plan.blocks.flatMap(b=>b.lms.flatMap(l=>nb(l[0]))))].filter(s=>!FINDER.shards.has(s));
-    let i=0;const work=async()=>{while(i<need.length){const s=need[i++];try{await finderShard(s)}catch(e){}}};
+    let i=0;const work=async()=>{while(i<need.length){const s=need[i++];try{await finderShard(s,true)}catch(e){}}};
     for(let j=0;j<Math.min(24,need.length);j++)work();
   }catch(e){}
 }
@@ -1183,6 +1215,8 @@ async function finderRun(blob,part){
       try{stretch=await ENGINE.stretches({blob,pre:FINDER.pre&&FINDER.pre.blob===blob?FINDER.pre:null,votes:vs||votes,ex:exCodes()})}catch(e){console.warn("stretches",e)}
       TM.stretch2Ms=(TM.stretch2Ms||0)+Math.round(performance.now()-s0);if(stretch)TM.stretch=[stretch.code,stretch.n,stretch.of,stretch.win,"votes"];return stretch};
     mark("search");TM.tries=0;
+    /* not found by the plain search: the edit searches need most of the index, so its bundles are fetched meanwhile and kept */
+    if(!part&&!list.some(r=>r.level==="confirmed")&&typeof flStream==="function")flStream();
     const ahead=new Map(),aKey=(m,f,dn)=>m+":"+JSON.stringify(f)+":"+(dn||0);   // edit searches run while the verses were heard
     const budOf=(dn,m)=>dn===5?(m==="r"?1200:900):m==="ef"||dn>=3?(dur>90?1800:900):dn===2?1800:dn?(dur>90?4800:4000):(dur>90?1200:600);
     /* every search's votes, also of those the engine's shortlist leaves out (js/engine/pipeline.js ENGINE.votes) */
@@ -1207,14 +1241,16 @@ async function finderRun(blob,part){
         {const e=finderEditList(dur);l.push(...e.slice(0,e.common-12))}
         l.push(...ladOf(g));   // an echo mostly hides the verses from the speech model too
         for(const [m,f,dn] of l){if(stopAhead)return false;
-          const r=await finderEditSearch(dec.x,null,f,m,budOf(dn,m),dn);ahead.set(aKey(m,f,dn),r);
+          let r;try{r=await finderEditSearch(dec.x,null,f,m,budOf(dn,m),dn)}catch(e){continue}   // its parts didn't come: the list below does it again
+          ahead.set(aKey(m,f,dn),r);
           if(finderSections(r,true).some(r=>r.level==="confirmed"))return true;
           await new Promise(r=>setTimeout(r,0))}
         /* still listening (27 Dec 2026): on with the list below, in its order, instead of waiting (a 58 s TikTok waited 16 s here) */
         const rest=finderEditList(dur).filter(x=>(x[2]!==1||lookOf().beat)&&!ahead.has(aKey(...x)));
         for(let i=0;i<rest.length&&!heardAll&&!stopAhead;i++){const [m,f,dn]=rest[i];
           for(const [m1,f1,d1] of rest.slice(i+1,i+3))finderPrefetch(dec.x,m1,f1,budOf(d1,m1),finderEditDens(d1));
-          const r=await finderEditSearch(dec.x,null,f,m,budOf(dn,m),dn);ahead.set(aKey(m,f,dn),r);
+          let r;try{r=await finderEditSearch(dec.x,null,f,m,budOf(dn,m),dn)}catch(e){continue}   // its parts didn't come: the list below does it again
+          ahead.set(aKey(m,f,dn),r);
           if(finderSections(r,true).some(r=>r.level==="confirmed"))return true;
           await new Promise(r=>setTimeout(r,0))}
         return false};
@@ -1262,11 +1298,11 @@ async function finderRun(blob,part){
            (a minute or more and up to 60 MB on a phone for a clip that is not in the app), then none (71 of 87 heavily
            edited test clips lost). Now they run, most useful first, for at most FINDER_EDIT_SECS seconds after the verse
            check below; a laptop gets through nearly all of them, a slow phone through the first ones */
-        if(!part&&i>probeAt){if(!tB)tB=performance.now();else if(performance.now()-tB>FINDER_EDIT_SECS*1000){TM.cut=i;break}}
+        if(!part&&i>probeAt){if(!tB){tB=performance.now();FINDER.waited=0}else if(performance.now()-tB-FINDER.waited>FINDER_EDIT_SECS*1000||performance.now()-tB>FINDER_EDIT_MAX*1000){TM.cut=i;break}}
         const [m,f,dn]=tries[i];
         /* the next two searches' index parts download meanwhile */
         for(const nx of tries.slice(i+1,i+3))if(!ahead.has(aKey(...nx))&&!ahead.has(aKey(m,f,dn))){const [m1,f1,d1]=nx;finderPrefetch(dec.x,m1,f1,budOf(d1,m1),finderEditDens(d1))}
-        const res2=ahead.get(aKey(m,f,dn))||await finderEditSearch(dec.x,(a,b)=>finderStatus(t("fSpeed"),"",Math.min(1,Math.max((i+a/b)/tries.length,tB?(probeAt+1)/tries.length+(1-(probeAt+1)/tries.length)*(performance.now()-tB)/(FINDER_EDIT_SECS*1000):0))),f,m,budOf(dn,m),dn),r2=finderSections(res2,true);TM.tries=i+1;keepVotes(res2,m,f);
+        const res2=ahead.get(aKey(m,f,dn))||await finderEditSearch(dec.x,(a,b)=>finderStatus(t("fSpeed"),"",Math.min(1,Math.max((i+a/b)/tries.length,tB?(probeAt+1)/tries.length+(1-(probeAt+1)/tries.length)*Math.min(1,(performance.now()-tB-FINDER.waited)/(FINDER_EDIT_SECS*1000)):0))),f,m,budOf(dn,m),dn),r2=finderSections(res2,true);TM.tries=i+1;keepVotes(res2,m,f);
         /* the neighbour search goes to the engine only when it confirmed: its own sound points are those of the first
            search (the same clip and landmarks), so it gives only its candidates (no point counts twice). Unconfirmed, its
            extra candidates only crowded the engine's shortlist (2 sped-up clips lost their "possible" card), so it then
@@ -1476,7 +1512,7 @@ async function finderRun(blob,part){
     finderStatus();
     const k=e&&e.code==="noindex"?"fNoIndex":(e&&e.code==="net"?"fNet":"fOffline");
     $("#fResults").innerHTML=`<div class="card fres fnone"><p>${t(k)}</p>${k!=="fNoIndex"?`<div class="facts"><button class="btn-gold" data-fretry>${ic("repeat")}${t("fRetry")}</button></div>`:""}</div>`;
-  }finally{if(!part){FINDER.busy=false;
+  }finally{if(!part){FINDER.busy=false;if(typeof flStreamStop==="function")flStreamStop();
     /* the screen may turn off again once the verses have been added (or a newer search has taken over) */
     const me=FINDER.run;Promise.resolve(FINDER.bg).catch(()=>{}).then(()=>{if(!FINDER.busy&&FINDER.run===me){finderHold("run",false);finderRelease()}})}}
 }

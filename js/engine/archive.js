@@ -10,7 +10,9 @@ A.base=null;   // set by the app (location) or a test (http://…/)
 const base=()=>A.base||(typeof location!=="undefined"?new URL("./",location.href).href:"./");
 const cache=new Map();
 const getJSON=(p)=>{if(!cache.has(p))cache.set(p,fetch(base()+p).then(r=>{if(!r.ok)throw new Error(p+" http "+r.status);return r.json()}).catch(e=>{cache.delete(p);throw e}));return cache.get(p)};
-async function getBin(p){const r=await fetch(base()+p);if(r.status===404)return null;if(!r.ok)throw new Error(p+" http "+r.status);return new Uint8Array(await r.arrayBuffer())}
+/* the site answers 429/503 when it is asked for too much at once: waited out, not taken as an answer */
+async function patient(url,o){for(let k=0;;k++){const r=await fetch(url,o);if((r.status!==429&&r.status!==503)||k>=4)return r;await new Promise(z=>setTimeout(z,1500*(k+1)+Math.random()*500))}}
+async function getBin(p){const r=await patient(base()+p);if(r.status===404)return null;if(!r.ok)throw new Error(p+" http "+r.status);return new Uint8Array(await r.arrayBuffer())}
 /* at most n fetches at once */
 async function pool(items,n,f){const out=new Array(items.length);let i=0;await Promise.all(Array.from({length:Math.min(n,items.length)},async()=>{while(i<items.length){const k=i++;out[k]=await f(items[k])}}));return out}
 A.mhManifest=()=>getJSON("mh/manifest.json");
@@ -57,7 +59,7 @@ async function around(code,t0,t1){
   let w=win.get(man.build+"|"+code);if(!w){w={m:new Float32Array(n).fill(NaN),have:[],full:false};win.set(man.build+"|"+code,w)}
   if(w.full||w.have.some(([x,y])=>x<=a&&y>=z))return w.m;
   const url=base()+"mf/r/"+e[0].slice(0,2)+"/"+e[0]+".bin?b="+man.build;
-  const r=await fetch(url,{headers:{Range:"bytes="+a+"-"+(z-1)}});if(!r.ok)throw new Error("mf http "+r.status);
+  const r=await patient(url,{headers:{Range:"bytes="+a+"-"+(z-1)}});if(!r.ok)throw new Error("mf http "+r.status);
   const b=new Uint8Array(await r.arrayBuffer()),u=G.MELODY.unpack(b);
   if(r.status===206&&b.length===z-a){w.m.set(u,a);w.have.push([a,z])}
   else{w.m.set(u.subarray(0,n),0);w.full=true}
