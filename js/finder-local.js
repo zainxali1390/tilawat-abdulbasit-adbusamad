@@ -75,7 +75,7 @@ async function flStream(){
     try{done=await flMetaGet("done")||{};if(done.fpB!==build){await flTx("fp","readwrite",s=>s.clear());const ready=await flMetaGet("ready")||{};delete ready.fp;await flMetaSet("ready",ready);done.fpB=build;done.fp=[];await flMetaSet("done",done)}}
     catch(e){me.saved=false;done={fp:[]}}
     if(me.saved)FLOCAL.pk={b:build,x:new Set(done.fp)};
-    const r=await fetch(FINDER.base+"pack/index.json?b="+build);if(!r.ok)return;
+    let r;for(let k=0;k<6&&!me.stop;k++){r=await fetch(FINDER.base+"pack/index.json?b="+build);if(r.ok||r.status===404)break;await new Promise(z=>setTimeout(z,3000*(k+1)))}if(!r||!r.ok)return;
     const all=(await r.json()).map(x=>parseInt(x,16)),left=new Set(all.filter(x=>!done.fp.includes(x)));let bad=0,busy=0,saving=Promise.resolve();
     const next=()=>{let b=-1,n=-1;for(const x of left){const w=FL_WAIT.get(x),k=w?w.size:0;if(k>n){n=k;b=x}}left.delete(b);return b};
     const work=async()=>{while(left.size&&!me.stop&&bad<4){

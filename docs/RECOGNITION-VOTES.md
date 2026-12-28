@@ -213,3 +213,32 @@ other is raised 3.6 semitones. The right edit was in the list, but late.
 - Of the 40 new clips, N29 is newly found, N21 and N36 went from Possible to Confirmed; none lost. So the gain on clips of this length is
   in some clips, not in the median.
 - Still missed: N07, N13, N15 and T16. S01 was not run again with v220.
+
+# Downloads: GitHub's limit, and the index in bundles (v221)
+
+**Problem.** On a phone v220 crawled and ended with no recitation. The benchmarks serve the index from disk, so they never showed it: GitHub
+Pages refuses everything (429) once one address has asked for about 3,000 files in a few seconds or 5,000 in a minute, and goes on refusing
+while it is asked. A clip the plain search doesn't find needs up to 27,000 index parts (100 MB). The times given for v220 and before are
+therefore times without that limit. With the live site's own files, v220 searched the +3.5 semitone clip for 165 s and found nothing.
+
+**Changes**
+- `FINDER_NET` (js/finder.js): 1,200 parts at once, then 45 a second; a refusal stops all of them for 5 s. What a search waits for goes
+  before what is fetched ahead.
+- `flStream` (js/finder-local.js): when the plain search finds nothing, the same index comes in as its 256 bundles (`fp/pack`, 138 MB), the
+  most waited for first, after the single parts while the site still gives those. Each is saved on the phone; later searches read it there.
+  The search stops them when it ends. Not with the data saver on.
+- A search whose parts didn't come no longer ends the searches made while the speech model listens.
+- Waiting for downloads doesn't count in the 25 s of `FINDER_EDIT_SECS` (at most 100 s in all).
+- The recording list and the melody files are asked for again when the site is busy.
+
+**Measured with the live site's files** (over HTTP/2 as a phone gets them; the speech model from disk)
+
+| | v220 | v221 |
+|---|---|---|
+| +3.5 semitone clip, fast connection | nothing after 165 s | 22 s, Confirmed |
+| 8 % faster clip, fast connection | not run | 22 s, Confirmed |
+| the next search, index saved | - | 6-8 s |
+| +3.5 semitone clip, 10 Mbit/s | not run | 110 s, then 38 s for the next clip |
+| recording hidden, 25 Mbit/s | not run | 94 s, no card |
+
+The index is saved again after it is rebuilt.

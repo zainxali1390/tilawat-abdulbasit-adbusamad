@@ -95,7 +95,7 @@ const fEsc=x=>String(x==null?"":x).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;"
 async function finderManifest(){
   if(FINDER.man)return FINDER.man;
   await khTracksLoad();
-  const r=await fetch(FINDER.base+"manifest.json",{cache:"no-cache"});
+  let r;for(let k=0;k<6;k++){r=await fetch(FINDER.base+"manifest.json",{cache:"no-cache"});if(r.status!==429&&r.status!==503)break;await new Promise(z=>setTimeout(z,3000*(k+1)))}   // busy: waited out
   if(!r.ok)throw Object.assign(new Error("noindex"),{code:"noindex"});
   FINDER.man=await r.json();
   /* index parts are kept on the phone until the index is rebuilt, so a second search needs little or no download. */
