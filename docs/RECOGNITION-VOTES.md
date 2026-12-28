@@ -270,3 +270,9 @@ over the whole clip its recording has 7 points against 4; the common +1/-1/+2/-2
 
 A second shared clip, ar-Rahman 23-26, has no match: 32 recordings with those verses compared by melody, and the whole library by sound at 196
 pitch and speed steps. It looks like a recording the app doesn't have.
+
+# Finder taken back to v219 (v227)
+
+At the owner's request js/finder.js, js/finder-local.js and js/engine/archive.js are those of v219 again (only the version tag differs). The
+sections above on v220, v223, v225 and v226 describe code that is no longer in the app; it is in the git history (last: 91edc0577b7).
+Recordings, pins, places and the index added since then stay.

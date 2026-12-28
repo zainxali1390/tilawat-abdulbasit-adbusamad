@@ -39,6 +39,7 @@ See [docs/RECOGNITION-VOTES.md](../../../docs/RECOGNITION-VOTES.md) for details 
 | v220 | clips of 26-90 s searched as one piece at each edit; half-semitone steps | 162 | 157 | 0 | 0 |
 | v223 | downloads paced under GitHub's limit; the index in bundles during hard searches | 162 | 157 | 0 | 0 |
 | v225 | a weak card whose sound points and melody exclude each other is dropped | see GitHub | | | |
-| v226 | whole pitch steps over the whole clip for 25-90 s | see GitHub | | | |
+| v226 | whole pitch steps over the whole clip for 25-90 s | 162 | 157 | 0 | 0 |
+| v227 | the finder of v219 again, at the owner's request | see v219 | | | |
 
 \* Only the runs v210 ended without a card were run again (the change acts on no others); the full run on GitHub then gave the same 161.

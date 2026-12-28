@@ -18,9 +18,4 @@ ok('the right place in a search for another pitch is not accepted',!await run([v
 ok('a hidden recording is never named',!await run([v('pt',[2,1.1],[0,100,3])],{ex:new Set(['A'])}));
 ok('a clip under 12 s is left out',!await run([v('pt',[2,1.1],[0,100,3])],{ing:{dur:8}}));
 ok('fewer than 3 points is no vote',!await run([v('pt',[2,1.1],[0,100,2])]));
-/* js/finder.js finderContradicts (v225): a weak card whose sound points and melody exclude each other */
-{const {readFileSync}=await import('node:fs'),m=readFileSync(new URL('../../../js/finder.js',import.meta.url),'utf8').match(/const finderContradicts=(.*);\n/),f=new Function('return '+m[1])(),P='possible';
- ok('al-Qasas shown as Al Imran: dropped',f({level:P,k:1.27,shift:-3.7},{level:P,s:6}));
- ok('weak cards whose evidence agrees stay',!f({level:P,k:1.045,shift:0},{level:P,s:6})&&!f({level:P,k:1.15,shift:-2.4},{level:P,s:6,edit:'r:0.87'}));
- ok('sure cards, and cards from the melody alone, stay',!f({level:'high',k:1.27,shift:-3.7},{level:P,s:6})&&!f({level:P,k:1.27,shift:-3.7},{level:'confirmed',s:20})&&!f({level:P,k:1.27,shift:-3.7},undefined))}
 console.log(bad?bad+' failed':'all passed');process.exit(bad?1:0);

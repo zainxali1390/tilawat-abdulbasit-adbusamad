@@ -44,66 +44,15 @@ function flGetMany(store,keys){
 
 /* which builds are saved (a build saved only in part is not used) */
 async function flInit(){
-  try{const m=await flMetaGet("ready")||{};FLOCAL.fp=m.fp||null;FLOCAL.mh=m.mh||null;FLOCAL.vm=m.vm||null;FLOCAL.model=!!m.model;FLOCAL.date=m.date||"";
-    const d=await flMetaGet("done")||{};FLOCAL.pk={b:d.fpB||null,x:new Set(d.fp||[])}}catch(e){}
+  try{const m=await flMetaGet("ready")||{};FLOCAL.fp=m.fp||null;FLOCAL.mh=m.mh||null;FLOCAL.vm=m.vm||null;FLOCAL.model=!!m.model;FLOCAL.date=m.date||""}catch(e){}
   flUI();
 }
 /* the search asks: is this index build saved on the phone? */
 const flHas=(kind,build)=>!!build&&FLOCAL[kind]===build;
 
-/* ---------- the bundles during a hard search (v223) ----------
-   A clip the plain search doesn't find needs up to 27,000 parts (100 MB), more than the site gives one phone as single files.
-   The same parts are in 256 bundles (137 MB), which it gives without refusing. While such a search runs, the bundles come in,
-   the ones most waited for first; each is saved on the phone at once and let go from memory. The search stops them when it
-   ends; what was saved stays, so the next hard search needs few downloads or none. Not with the phone's data saver on. */
-const flPk=()=>FLOCAL.pk&&FLOCAL.pk.b===FINDER.build?FLOCAL.pk.x:null;
-const flSaved=s=>flHas("fp",FINDER.build)||!!(flPk()&&flPk().has(s>>8));
-async function flPart(s){if(!flSaved(s))return null;try{return (await flGetMany("fp",[s])).get(s)||null}catch(e){return null}}
-const FL_WAIT=new Map();   // bundle → Map(part → give)
-/* a bundle that has come but isn't on the phone yet (v227): a part asked for in that moment used to miss it, and three such parts held a
-   search up for 15 s in the queue of single files */
-const FL_HOLD=new Map();   // bundle → part → bytes
-const flWait=s=>new Promise(give=>{const x=s>>8;if(FL_HOLD.has(x))return give(FL_HOLD.get(x)(s));if(!FL_WAIT.has(x))FL_WAIT.set(x,new Map());FL_WAIT.get(x).set(s,give)});
-const flUnwait=s=>{const w=FL_WAIT.get(s>>8);if(w){w.delete(s);if(!w.size)FL_WAIT.delete(s>>8)}};
-let flRun=null;
-function flStreamStop(){if(flRun){flRun.stop=true;flRun.again=false}}
-async function flStream(){
-  if(FLOCAL.busy)return;if(flRun){if(flRun.stop)flRun.again=true;return}   // the last search's bundles are still being put away: then on with the rest
-  try{if(navigator.connection&&navigator.connection.saveData)return}catch(e){}
-  const me=flRun={stop:false,mb:0,n:0,saved:true};
-  try{
-    const build=FINDER.build;if(flHas("fp",build))return;
-    let done={};
-    /* the saved parts of an earlier index can't be used with this one (the numbers mean other recordings) */
-    try{done=await flMetaGet("done")||{};if(done.fpB!==build){await flTx("fp","readwrite",s=>s.clear());const ready=await flMetaGet("ready")||{};delete ready.fp;await flMetaSet("ready",ready);done.fpB=build;done.fp=[];await flMetaSet("done",done)}}
-    catch(e){me.saved=false;done={fp:[]}}
-    if(me.saved)FLOCAL.pk={b:build,x:new Set(done.fp)};
-    let r;for(let k=0;k<6&&!me.stop;k++){r=await fetch(FINDER.base+"pack/index.json?b="+build);if(r.ok||r.status===404)break;await new Promise(z=>setTimeout(z,3000*(k+1)))}if(!r||!r.ok)return;
-    const all=(await r.json()).map(x=>parseInt(x,16)),left=new Set(all.filter(x=>!done.fp.includes(x)));let bad=0,busy=0,saving=Promise.resolve();
-    const next=()=>{let b=-1,n=-1;for(const x of left){const w=FL_WAIT.get(x),k=w?w.size:0;if(k>n){n=k;b=x}}left.delete(b);return b};
-    const work=async()=>{while(left.size&&!me.stop&&bad<4){
-      /* on a slow connection a bundle would hold up the few parts the search waits for: those first, while the site still gives them */
-      const N=FINDER_NET;if(N.live+N.hi.length>0&&N.tokens>200&&performance.now()>=N.until){await new Promise(z=>setTimeout(z,80));continue}
-      const x=next();
-      try{finderSpent();const q=await fetch(FINDER.base+"pack/"+flHex(x)+".bin?b="+build,{cache:"no-store"});
-        if(q.status===429&&++busy<40){finderRefused();left.add(x);await new Promise(z=>setTimeout(z,5000));continue}   // asked for too much: waits like the parts
-        if(!q.ok)throw new Error("http "+q.status);
-        const buf=await q.arrayBuffer(),dv=new DataView(buf),w=FL_WAIT.get(x);me.mb+=buf.byteLength/1e6;me.n++;
-        const off=new Array(256);let o=1024;for(let y=0;y<256;y++){off[y]=o;o+=dv.getUint32(y*4,true)}
-        const piece=s=>{const y=s&255,n=dv.getUint32(y*4,true);return n?buf.slice(off[y],off[y]+n):FL_EMPTY};
-        FL_HOLD.set(x,piece);if(w)for(const [s,give] of [...w])give(piece(s));
-        if(me.saved)try{await flSaveBundle("fp",x,buf,FL_EMPTY);FLOCAL.pk.x.add(x);done.fp.push(x);saving=saving.then(()=>flMetaSet("done",done)).catch(()=>{})}catch(e){me.saved=false}
-        FL_HOLD.delete(x);
-      }catch(e){bad++;left.add(x);await new Promise(z=>setTimeout(z,1500*bad))}}};
-    await Promise.all([work(),work(),work(),work(),work()]);await saving;
-    if(me.saved&&done.fp.length>=all.length){const ready=await flMetaGet("ready")||{};ready.fp=build;await flMetaSet("ready",ready);FLOCAL.fp=build}
-  }catch(e){console.warn("bundles",e)}
-  finally{FLOCAL.last={n:me.n,mb:Math.round(me.mb),saved:me.saved};flRun=null;if(me.again)flStream()}
-}
-
 /* ---------- read by the search (js/finder.js, js/engine/archive.js) ---------- */
 async function flShards(need){
-  need=need.filter(flSaved);if(!need.length)return new Map();
+  if(!flHas("fp",FINDER.build)||!need.length)return new Map();
   try{return await flGetMany("fp",need)}catch(e){return new Map()}
 }
 async function flVm(s,built){
@@ -174,7 +123,7 @@ async function flDownload(){
 async function flRemove(){
   if(FLOCAL.busy)return;
   try{for(const s of ["fp","mh","vm","meta"])await flTx(s,"readwrite",x=>x.clear())}catch(e){}
-  Object.assign(FLOCAL,{fp:null,mh:null,vm:null,model:false});FLOCAL.pk=null;FINDER.shards.clear();flUI();toast(t("flGone"));
+  Object.assign(FLOCAL,{fp:null,mh:null,vm:null,model:false});FINDER.shards.clear();flUI();toast(t("flGone"));
 }
 
 /* ---------- the card on the finder screen ---------- */

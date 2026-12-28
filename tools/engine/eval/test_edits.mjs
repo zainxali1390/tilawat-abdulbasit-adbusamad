@@ -95,7 +95,7 @@ ok(/!lookOf\(\)\.beat&&lookOf\(\)\.score>=0\.06\)for\(const s of \[1,-1,2,-2/.te
   ok(JSON.stringify(eb(tr, [S(1), S(3), S(3, 3), S(3), S(6, 3), S(3, 2)], 1, 4)) === '[5,1]', 'dense echo search: +5 led 6 to 3 -> [5, 1]');
   ok(eb(tr, [S(1), S(3), S(4, 3), S(3), S(4, 4), S(3, 2)], 1, 4) === null, 'dense echo search: no step with 5+ votes -> none');
   ok(eb(tr, [S(1), S(3), S(3, 3), S(3), S(6, 5), S(3, 2)], 1, 4) === null, 'dense echo search: 6 vs 5 is no clear lead -> none'); }
-ok(/finderSearch\(x,onStep,factor,mode,budget,dens,look\)/.test(src) && /tries\.splice\(i\+1,0,\["e",b,1\]\)/.test(src), 'the dense echo search runs once, right after the semitone searches');
+ok(/finderSearch\(x,onStep,factor,mode,budget,dens\)/.test(src) && /tries\.splice\(i\+1,0,\["e",b,1\]\)/.test(src), 'the dense echo search runs once, right after the semitone searches');
 /* the follow-up echo search (Dec 2026): taken from the pitch/tempo search whose best recording led clearly */
 { const m = src.match(/function finderFollowUp\([\s\S]*?\n}\n/); ok(!!m, 'finderFollowUp exists');
   const fu = new Function(m[0] + 'return finderFollowUp;')();
@@ -123,14 +123,7 @@ ok(/finderSearch\(x,onStep,factor,mode,budget,dens,look\)/.test(src) && /tries\.
 ok(/\(x\.vexact\|\|\(x\.agree&&x\.inl>=4\)\)&&x\.verse!=="contradict"&&\(x\.mel>=0\.55\|\|\(x\.vexact&&x\.verse==="agree"&&x\.mel>=0\.5\)\)/.test(src) && src.includes('const fs=m==="pt"?[0,0.04,-0.04,0.08,-0.08]') && /\["pt",\[\+\(-x\.shift\)\.toFixed\(2\),\+x\.k\.toFixed\(4\)\]\]/.test(src) && /TM\.pitchFix=h\.f/.test(src), 'a pitch change the engine measured where the heard ayat are recited gets one search at exactly that pitch and tempo');
 ok(/if\(i===probeAt&&useVerses&&!early&&!probed/.test(src) && /return await fixSearch\(eng\.lineLog\)/.test(src) && /verses=hv\?hv:early&&!list\.length&&rate===1\?early:/.test(src), 'early verse check after the 12 common edit searches runs the exact search at once; its verses are reused');
 ok(/if\(!list\.some\(r=>r\.level==="confirmed"\)&&!part&&useVerses\)\{/.test(src) && /verseProbe\(\)\.then\(/.test(src) && src.indexOf('mark("vfirst")')<src.indexOf('const all=finderEditList(dur),tries='), 'verse-first: the verses heard, then only the recordings reciting them, before the fixed edit searches');
-ok(/if\(finderSections\(r,true\)\.some\(r=>r\.level==="confirmed"\)\|\|await lead\(r,m,f\)\)return true/.test(src) && /ahead\.get\(aKey\(m,f,dn\)\)\|\|await finderEditSearch/.test(src) && src.includes('for(const [m,f,dn] of l){if(stopAhead)return false'), 'while the verses are heard, the first edit searches run; only a confirmed one ends the wait, and the list below reuses them');
-/* v220 */
-{ const a = src.indexOf('const FINDER_FINE='), b = src.indexOf('\nfunction finderEditList('), c = src.indexOf('\n}\n', b) + 3, fine = src.slice(a, src.indexOf('\n', src.indexOf('const FINDER_HALF=', a)));
-  const list = new Function(fine + src.slice(b, c) + ';return finderEditList')(), at = (d, m, f) => list(d).find(x => x[0] === m && x[1] === f);
-  ok([1.5, 2.5, 3.5, 4.5, -1.5, -2.5, -3.5].every(q => at(40, 'p', q)), 'the pitch searches step by half a semitone');
-  ok(at(40, 'r', 1 / 1.08)[2] === 5 && at(20, 'r', 1 / 1.08)[2] === 4 && !list(95).some(x => x[2] === 5), 'clips of 25-90 s are searched as one piece, shorter and longer ones as before');
-  ok(new Set(list(40).map(x => JSON.stringify(x))).size === list(40).length, 'no edit search is listed twice');
-  ok(/r2\.more=1/.test(src) && /res\.more\?12:res\.fuzz\?9:8/.test(src), 'the closer second look needs 12 points'); }
+ok(/if\(finderSections\(r,true\)\.some\(r=>r\.level==="confirmed"\)\)return true/.test(src) && /ahead\.get\(aKey\(m,f,dn\)\)\|\|await finderSearch/.test(src) && src.includes('for(const [m,f,dn] of l){if(stopAhead)return false'), 'while the verses are heard, the first edit searches run; only a confirmed one ends the wait, and the list below reuses them');
 ok(/const xs=dur>60\?\[dec\.x,dec\.x\.subarray\(0,35\*FPRINT\.FP\.sr\)\]:\[dec\.x\]/.test(src) && /blob:vb,pre:!long/.test(src), 'a long clip: verse-first measures the edit on its first 35 s and also searches them');
 ok(/const FINDER_ALGO="v\d+"/.test(src) && /hit\.algo!==FINDER_ALGO&&!\(hit\.list\|\|\[\]\)\.some\(r=>r\.level==="confirmed"\)\)hit=null/.test(src) && (src.match(/algo:FINDER_ALGO\}/g)||[]).length===4, 'a remembered weak answer is reused only by the finder version that gave it');
 ok(src.includes('for(const x of [["r",1/1.15,1],["r",1/1.2,1],["t",1.15,1],["t",1.2,1],["pt",[3,1.2],1],["pt",[2,1.15],1]]){x.own=1;tries.push(x)}'), 'TikTok speeds: x1.15 and x1.2 (pitch with it, kept, or +2/+3 semitones) among the fixed searches, dense, marked own');
