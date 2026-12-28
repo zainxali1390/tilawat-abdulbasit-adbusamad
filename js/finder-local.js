@@ -51,7 +51,7 @@ async function flInit(){
 /* the search asks: is this index build saved on the phone? */
 const flHas=(kind,build)=>!!build&&FLOCAL[kind]===build;
 
-/* ---------- the bundles during a hard search (v221) ----------
+/* ---------- the bundles during a hard search (v223) ----------
    A clip the plain search doesn't find needs up to 27,000 parts (100 MB), more than the site gives one phone as single files.
    The same parts are in 256 bundles (137 MB), which it gives without refusing. While such a search runs, the bundles come in,
    the ones most waited for first; each is saved on the phone at once and let go from memory. The search stops them when it

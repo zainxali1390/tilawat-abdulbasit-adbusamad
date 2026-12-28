@@ -252,7 +252,7 @@ No recording was deleted, duplicated or renamed, and no ID, file, link, title or
 
 | Place | Arabic | Kind | Recordings |
 |---|---|---|---|
-| BBC Radio · London | إذاعة لندن (بي بي سي) | Radio | 2 |
+| BBC Radio · Egypt | الإذاعة البريطانية (بي بي سي) · مصر | Radio | 2 |
 
 ### Bahrain (البحرين) — 1 recordings, 1 places
 
@@ -434,7 +434,7 @@ Several uploads labelled "من تلاوات سوريا" ("from the Syrian recita
 ## Merges (one place written two ways)
 
 - "Damascus Radio" = **Syrian Radio**: إذاعة دمشق is the Syrian national radio.
-- "BBC" = **BBC Radio · London**.
+- "BBC" = **BBC Radio · Egypt**.
 - "Makkah · Saudi Arabia" = **Makkah**.
 - Mosques written with and without their city:
   - Al-Ṣāliḥīn Mosque = Al-Ṣāliḥīn Mosque · Cairo;

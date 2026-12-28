@@ -214,7 +214,7 @@ other is raised 3.6 semitones. The right edit was in the list, but late.
   in some clips, not in the median.
 - Still missed: N07, N13, N15 and T16. S01 was not run again with v220.
 
-# Downloads: GitHub's limit, and the index in bundles (v221)
+# Downloads: GitHub's limit, and the index in bundles (v223)
 
 **Problem.** On a phone v220 crawled and ended with no recitation. The benchmarks serve the index from disk, so they never showed it: GitHub
 Pages refuses everything (429) once one address has asked for about 3,000 files in a few seconds or 5,000 in a minute, and goes on refusing
@@ -233,7 +233,7 @@ therefore times without that limit. With the live site's own files, v220 searche
 
 **Measured with the live site's files** (over HTTP/2 as a phone gets them; the speech model from disk)
 
-| | v220 | v221 |
+| | v220 | v223 |
 |---|---|---|
 | +3.5 semitone clip, fast connection | nothing after 165 s | 22 s, Confirmed |
 | 8 % faster clip, fast connection | not run | 22 s, Confirmed |

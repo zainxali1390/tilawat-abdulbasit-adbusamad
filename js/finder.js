@@ -81,9 +81,9 @@ Object.assign(I18N.fr,{fTitle:"Retrouver une récitation"});Object.assign(I18N.d
    Yanbou Majlis bot. Empty: every search runs on the phone. When the server can't be reached the phone searches. */
 const FINDER_SERVER="";
 /* the finder's own version: change it with every change to how clips are searched (remembered weak answers are dropped) */
-const FINDER_ALGO="v221";
+const FINDER_ALGO="v223";
 const FINDER_EDIT_SECS=25;
-/* v221: waiting for downloads (over 0.4 s a search) doesn't count in those seconds: on a slow connection they ran out before
+/* v223: waiting for downloads (over 0.4 s a search) doesn't count in those seconds: on a slow connection they ran out before
    the right search had its parts, and a clip that is in the app ended as not found. At most this long with the waiting */
 const FINDER_EDIT_MAX=100;
 const FINDER={base:"fp/",man:null,manErr:null,shards:new Map(),busy:false,cache:null,exclude:null};
@@ -115,7 +115,7 @@ async function finderManifest(){
 /* each part is retried (phones drop connections, and the site can be busy when hundreds of parts are asked
    for at once); a part that doesn't exist is empty */
 const FINDER_EMPTY=new ArrayBuffer(32);
-/* Pacing (v221, 28 Dec 2026). GitHub Pages refuses everything from a phone (429) once it has asked for about 3,000 files in a few
+/* Pacing (v223, 28 Dec 2026). GitHub Pages refuses everything from a phone (429) once it has asked for about 3,000 files in a few
    seconds or 5,000 in a minute, and goes on refusing while it keeps asking. A clip that is hard to find
    needs up to 27,000 parts, so searches crawled, lost their parts and ended with nothing. Now every part waits its turn here:
    1,200 at once, then 45 a second, 64 under way; a refusal stops all of them for a few seconds. What the search is waiting for
@@ -199,7 +199,7 @@ async function finderFetchAll(hashes,onProgress,fuzz){
      round trip) overlaps; 8 at a time left a phone waiting on round trips (each search needs about 500 parts).
      Dec 2026, 4x CPU throttling and 80 ms round trips, 596 parts: 24 at a time 2.4 s, 48 1.6 s, 96 1.3 s; 64 stays
      under the 100 streams browsers and the site allow on one connection */
-  /* (v221) all are asked for together and FINDER_NET keeps 64 under way, so the bundle most of them are in can be fetched first */
+  /* (v223) all are asked for together and FINDER_NET keeps 64 under way, so the bundle most of them are in can be fetched first */
   const tW=performance.now();await Promise.all(Array.from({length:need.length},worker));FINDER.waited=(FINDER.waited||0)+Math.max(0,performance.now()-tW-400);
   if(failed>limit)throw Object.assign(new Error("net"),{code:navigator.onLine===false?"offline":"net"});
   return m;
