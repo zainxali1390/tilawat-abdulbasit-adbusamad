@@ -276,3 +276,11 @@ pitch and speed steps. It looks like a recording the app doesn't have.
 At the owner's request js/finder.js, js/finder-local.js and js/engine/archive.js are those of v219 again (only the version tag differs). The
 sections above on v220, v223, v225 and v226 describe code that is no longer in the app; it is in the git history (last: 91edc0577b7).
 Recordings, pins, places and the index added since then stay.
+
+The clips fixed by v210-v226 are remembered (owner: "keep the memory of the surah fixes"): 13 entries in data/found-clips.json, the sound
+points of the clips sent by the owner with the cards v226 gave, read by js/learn.js before any search. Al-Balad 8-17, al-Qasas 9 and
+al-Kahf come back in 0.6-1.3 s with 3 requests, High. v219 itself, with the site's limit modelled (tools/engine/bench/phone.js, 25 Mbit/s):
+al-Balad not done after 240 s (6,237 refused), al-Kahf 145 s, al-Qasas 205 s and not found; v226 129 s, 98 s and 89 s, all found. So a
+hard clip that is not remembered does worse than with v226. Ar-Rahman 23-26 is not in the library and so is not remembered.
+Two faults of long standing were found: LEARN.shared was both a list and a function, so the first lookup of each visit threw and clips
+marked right on the phone weren't recognised either (fixed); and an index rebuild wipes fp/, which holds learned/all.json (not used yet).

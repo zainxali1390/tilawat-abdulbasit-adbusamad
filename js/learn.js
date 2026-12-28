@@ -95,10 +95,14 @@ async function learnMelodyOk(blob,r,frac){
 /* the finder's shared memory (fp/learned/all.json, built every night by tools/learn/verify.mjs from what people
    confirmed and the check accepted): read once per session; none yet, or offline: empty */
 async function learnShared(){
-  if(LEARN.shared)return LEARN.shared;
+  /* (28 Dec 2026) was LEARN.shared, which is this function itself (the list at the end of this file): the first lookup of every visit threw */
+  if(LEARN.sharedList)return LEARN.sharedList;
   try{const r=await fetch(FINDER.base+"learned/all.json",{cache:"no-cache"});const j=r.ok?await r.json():null;
-    LEARN.shared=(j&&Array.isArray(j.entries)?j.entries:[]).map(e=>Object.assign(e,{shared:true}))}catch(e){LEARN.shared=[]}
-  return LEARN.shared;
+    LEARN.sharedList=(j&&Array.isArray(j.entries)?j.entries:[]).map(e=>Object.assign(e,{shared:true}))}catch(e){LEARN.sharedList=[]}
+  /* clips once missed or slow (28 Dec 2026), found by hand and by later finders: kept beside the index, which each rebuild makes anew */
+  try{const r=await fetch("data/found-clips.json",{cache:"no-cache"});const j=r.ok?await r.json():null;
+    if(j&&Array.isArray(j.entries))LEARN.sharedList=LEARN.sharedList.concat(j.entries.map(e=>Object.assign(e,{shared:true,checked:true})))}catch(e){}
+  return LEARN.sharedList;
 }
 async function learnLookup(x,dur,blob){
   const ok=(await learnAll("ok")).concat(S.fLearnShared===false?[]:await learnShared());if(!ok.length)return null;
@@ -111,7 +115,10 @@ async function learnLookup(x,dur,blob){
     if(!al||al.s<LEARN_MIN||al.s<LEARN_FRAC*al.share)continue;
     al.d-=al.sub;   /* in the clip's own time */
     const r=learnPlace(e,al,dur);if(!r||out.some(o=>Math.min(o.clipB,r.clipB)-Math.max(o.clipA,r.clipA)>1))continue;
-    if(blob&&!(await learnMelodyOk(blob,r,al.s/Math.max(1,al.share))))continue;
+    /* a clip of data/found-clips.json was checked by hand; cut or sped up, its melody doesn't fit in one piece (0.32-0.52), so the same
+       sound is enough: half of the moments and 60 of them (the same videos 1.00; saved again or cut to 25 s 0.51-0.72 with 102 or more;
+       94 other clips 0.07 at most; another recitation over the same loud nasheed bed 0.39) */
+    if(blob&&!(e.checked&&al.s>=60&&al.s>=0.5*al.share)&&!(await learnMelodyOk(blob,r,al.s/Math.max(1,al.share))))continue;
     /* from the shared memory: at most "high", never "confirmed" (it adds to the index, it does not overrule it) */
     if(e.shared){r.learned=null;r.learnedShared=true;if(r.level==="confirmed")r.level="high"}
     out.push(r)}
