@@ -81,7 +81,7 @@ Object.assign(I18N.fr,{fTitle:"Retrouver une récitation"});Object.assign(I18N.d
    Yanbou Majlis bot. Empty: every search runs on the phone. When the server can't be reached the phone searches. */
 const FINDER_SERVER="";
 /* the finder's own version: change it with every change to how clips are searched (remembered weak answers are dropped) */
-const FINDER_ALGO="v224";
+const FINDER_ALGO="v225";
 const FINDER_EDIT_SECS=25;
 /* v223: waiting for downloads (over 0.4 s a search) doesn't count in those seconds: on a slow connection they ran out before
    the right search had its parts, and a clip that is in the app ended as not found. At most this long with the waiting */
@@ -1003,7 +1003,7 @@ function finderUnpack(list){
 /* the engine's parts as result cards: the sound search's card for the same recording and stretch is kept (its verses
    and verse-map check), with the engine's level, place, copies and reasons; a part the sound search did not find gets a
    new card. Parts at "none" are left out. If the engine has no part at all, the sound search's answer stays. */
-/* (v224) a weak card whose two kinds of evidence exclude each other: the plain search's few sound points only fit a recording at the
+/* (v225) a weak card whose two kinds of evidence exclude each other: the plain search's few sound points only fit a recording at the
    clip's own pitch and speed, while the melody fits it only with the pitch 1.5+ semitones or the speed 10+ % off. Both are then
    chance: a TikTok of al-Qaṣaṣ 9, raised 3.6 semitones, was shown as Āl ʿImrān (6 points; melody 27 % faster, 3.7 semitones) */
 const finderContradicts=(p,old)=>p.level==="possible"&&!!old&&old.level==="possible"&&old.s!=null&&!old.edit&&!old.spot&&(Math.abs(p.shift||0)>1.5||Math.abs((p.k||1)-1)>0.1);

@@ -244,7 +244,7 @@ therefore times without that limit. With the live site's own files, v220 searche
 The index is saved again after it is rebuilt. The first test of this version failed (13 of 101 clips lost): the close check's pieces go through the same
 download function and got no turn, so the check was off. They take none now; tools/engine/eval/test_downloads.mjs tests it.
 
-# A weak card that contradicts itself (v224)
+# A weak card that contradicts itself (v225)
 
 The +3.5 semitone al-Qasas clip was shown on a phone as Al Imran 189-200, "Possible". That card appears whenever the search doesn't reach the
 right edit (too little time, parts missing) or the recording is hidden. It had 6 sound points from the plain search, which only fit a recording
