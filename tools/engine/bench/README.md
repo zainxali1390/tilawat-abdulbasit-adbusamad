@@ -37,6 +37,6 @@ See [docs/RECOGNITION-VOTES.md](../../../docs/RECOGNITION-VOTES.md) for details 
 | v218 | speed searches with plain and echo-removed points; finer speeds for clips over 90 s; close check from 7 s | 161, then 162 on a second run (h26-hall) | 157 | 0 | 0 |
 | v219 | the close check survives a failed download | 162 | 157 | 0 | 0 |
 | v220 | clips of 26-90 s searched as one piece at each edit; half-semitone steps | 162 | 157 | 0 | 0 |
-| v223 | downloads paced under GitHub's limit; the index in bundles during hard searches | see GitHub | | | |
+| v223 | downloads paced under GitHub's limit; the index in bundles during hard searches | 162 | 157 | 0 | 0 |
 
 \* Only the runs v210 ended without a card were run again (the change acts on no others); the full run on GitHub then gave the same 161.
