@@ -14,7 +14,7 @@ const pinsOf=k=>((S.pins[k]&&S.pins[k].m)||[]).slice().sort((a,b)=>a-b);
 /* where the current phrase began: reads the last ~45 s of the recording, finds the latest pause (a stretch
    clearly quieter than his voice) before the moment pressed, and returns the time he starts again after it.
    Returns null when the audio can't be read (no connection, no CORS), so the pin falls back to the moment pressed */
-async function phraseStart(url,at,dur){
+async function phraseStart(url,at,dur,sub){
   const W=45,from=Math.max(0,at-W);
   let ab,t0=0;
   const AC=window.AudioContext||window.webkitAudioContext;if(!AC||!url)return null;
@@ -43,17 +43,74 @@ async function phraseStart(url,at,dur){
   const srt=db.slice().sort((a,b)=>a-b),lo=srt[Math.floor(srt.length*0.1)],hi=srt[Math.floor(srt.length*0.9)];
   if(hi-lo<8)return null;   // no clear difference between voice and pause
   const thr=lo+(hi-lo)*0.35,quiet=db.map(v=>v<thr);
-  /* the frame of the moment pressed, then back to the latest pause of at least 0.6 s */
-  let i=Math.min(db.length-1,Math.max(0,Math.round((at-t0)/0.05)));
-  const need=12;
+  const s=pinPick(quiet,(at-t0)/0.05,t0,sub);
+  return s==null&&from===0?0:s;   // reached the start of the recording
+}
+/* Khalaf 'an Hamza reads with sakt: a short stop without a breath before a hamza (الْ|أَرض, قَدْ | أَفلح), in the middle of
+   the verse. It is as long as a quick breath, so its length alone can't tell them apart; the measured word timings
+   (at/, see subtitles.js) say which words the pause falls between.
+   "sakt": he only stopped before a hamza and went on; "in": a dip inside a stretch he read without stopping;
+   "break": a new verse, words said again, or a stop between other words; null: the words there are not known */
+const PIN_SUKUN=/[\u06e1\u064b-\u064d\u08f0-\u08f2\u0657\u065e\u0656][اى]?$/,PIN_HAMZA=/^[أإآء]/,PIN_IN=/\u06e1\u0640?[\u064b-\u0650]?[أإآءؤئ\u0654]/;
+function pinPause(d,a,e){
+  if(!d||!d.p||!d.p.length)return null;
+  if((d.u||[]).some(([x,y])=>x/100<e+0.5&&y/100>a-0.5))return null;
+  const p=d.p;let i=-1;while(i+1<p.length&&p[i+1][0]/100<=e+0.45)i++;
+  if(i<0)return null;
+  const x=p[i],st=j=>j?x[6]&&x[6][j-1]!=null?(x[0]+x[6][j-1])/100:Infinity:x[0]/100;
+  let j=0;while(j<x[5]-x[4]&&st(j+1)<=e+0.45)j++;
+  const w=x[4]+j,ws=d.words(x);if(!ws||!ws[w])return null;
+  if(st(j)<a-0.3){   // the pause comes after this word began
+    if(x[2]&&PIN_IN.test(ws[w])&&a-st(j)<8)return "sakt";
+    return e<x[1]/100?"in":a-x[1]/100>3?null:"break"}
+  const q=j?null:p[i-1];
+  if(!x[2]||(!j&&(!q||q[2]!==x[2]||q[3]!==x[3])))return "break";
+  const before=j?w-1:q[5];
+  if(before===w)return PIN_IN.test(ws[w])?"sakt":"break";
+  if(before!==w-1)return "break";
+  return PIN_HAMZA.test(ws[w])&&PIN_SUKUN.test(ws[w-1].replace(/[\u06d6-\u06dc\u06e2\u06ed]/g,""))?"sakt":j?"in":"break";
+}
+/* from the frame pressed, back to the latest pause of at least 0.6 s where a phrase really begins; the time he starts again
+   after it (0.3 s early), or null. quiet: one flag per 50 ms, the first at t0 seconds */
+function pinPick(quiet,frame,t0,d){
+  const need=12,n=quiet.length;let i=Math.min(n-1,Math.max(0,Math.round(frame))),first=null,skip=false;
+  const start=k=>Math.max(0,t0+k*0.05-0.3);
   /* pressed during a pause: the next phrase starts where it ends */
-  if(quiet[i]){let j=i;while(j<db.length&&quiet[j])j++;let k=i;while(k>0&&quiet[k-1])k--;if(j-k>=need)return j<db.length?Math.max(0,t0+j*0.05-0.3):null}
-  let run=0;
+  if(quiet[i])while(i<n-1&&quiet[i+1])i++;
+  const press=Math.min(n-1,Math.max(0,Math.round(frame)));
   for(;i>=0;i--){
-    if(quiet[i]){run++;if(run>=need){let e=i+run;return Math.max(0,t0+e*0.05-0.3)}}
-    else run=0;
+    if(!quiet[i])continue;
+    const e=i+1;while(i>0&&quiet[i-1])i--;
+    const len=e-i;if(len<need)continue;
+    if(e>=n&&press>=i)return null;
+    /* 1.6 s or more is a breath; a shorter one counts unless the words show he only stopped before a hamza or not at all.
+       Where the words are not known, a pause under 1.2 s is used only if there is no longer one before it */
+    const k=len>=32?"break":pinPause(d,t0+i*0.05,t0+e*0.05);
+    if(k==="break"||(k===null&&(len>=24||!d)))return skip?Math.max(start(e),pinText(d,t0+press*0.05)):start(e);
+    if(k===null&&first===null)first=start(e);
+    skip=true;
   }
-  return from===0?0:null;   // reached the start of the recording
+  if(!skip)return null;
+  const x=pinText(d,t0+press*0.05);
+  return x>=t0?Math.max(x,first||0):first;
+}
+/* a pause can be hidden by the crowd: the latest place, by the words, where he began a verse or went back to say words again
+   after at least 0.5 s without a letter (0.4 s early); -1 when there is none */
+function pinText(d,t){
+  if(d&&d.p)for(let i=d.p.length-1;i>0;i--){
+    const x=d.p[i],q=d.p[i-1];if(x[0]/100>t||x[0]-q[1]<50)continue;
+    if(x[2]!==q[2]||x[3]!==q[3]||x[4]<q[5])return x[0]/100-0.4;
+  }
+  return -1;
+}
+/* the word timings of a recording, with its words; null when it has none or they can't be loaded in 3 s */
+async function pinWords(tr){
+  if(typeof subCode!=="function")return null;
+  try{
+    const c=subCode(tr);if(!c)return null;
+    const r=await Promise.race([Promise.all([subLoad(c),subQuran()]),new Promise(ok=>setTimeout(()=>ok(null),3000))]);
+    return r&&r[0]&&r[1]?{p:r[0].p,u:r[0].u,words:subWords}:null;
+  }catch(e){return null}
 }
 let _pinBusy=false;
 async function addPin(){
@@ -61,7 +118,7 @@ async function addPin(){
   if(_pinBusy)return;_pinBusy=true;
   const tr=cur,now=au.currentTime||0;
   let at=Math.floor(now);
-  try{const s=await phraseStart(au.currentSrc||resolveUrl(tr.url),now,au.duration);if(s!=null&&s-now<=8&&now-s<=46)at=Math.floor(s)}catch(e){}
+  try{const s=await phraseStart(au.currentSrc||resolveUrl(tr.url),now,au.duration,await pinWords(tr));if(s!=null&&s-now<=8&&now-s<=46)at=Math.floor(s)}catch(e){}
   _pinBusy=false;
   const m=pinsOf(tr.k);
   const near=m.find(x=>Math.abs(x-at)<=3);
