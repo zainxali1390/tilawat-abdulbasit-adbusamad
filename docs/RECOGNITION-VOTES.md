@@ -241,4 +241,5 @@ therefore times without that limit. With the live site's own files, v220 searche
 | +3.5 semitone clip, 10 Mbit/s | not run | 110 s, then 38 s for the next clip |
 | recording hidden, 25 Mbit/s | not run | 94 s, no card |
 
-The index is saved again after it is rebuilt.
+The index is saved again after it is rebuilt. The first test of this version failed (13 of 101 clips lost): the close check's pieces go through the same
+download function and got no turn, so the check was off. They take none now; tools/engine/eval/test_downloads.mjs tests it.

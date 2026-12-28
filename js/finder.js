@@ -136,7 +136,8 @@ const finderTurnEnd=()=>{FINDER_NET.live--;finderPump()};
 const FINDER_JOBS=new Map();
 function finderHurry(s){const j=FINDER_JOBS.get(s);if(j&&!j.hi){j.hi=true;if(j.go&&!j.off)FINDER_NET.hi.push(j)}}
 async function finderShardBytes(url,s,j){
-  if(typeof flPart==="function"){const b=await flPart(s);if(b)return b}
+  /* without j: a piece for the close check (finderRecChunk), from another address with a limit of its own; it takes no turn */
+  if(j&&typeof flPart==="function"){const b=await flPart(s);if(b)return b}
   const c=FINDER.cache;
   /* speed: asking the phone's saved parts takes about a millisecond each, so only those known to be there are asked for */
   const full=new URL(url,location.href).href;
@@ -147,18 +148,18 @@ async function finderShardBytes(url,s,j){
      A busy answer waits a little longer (about 1 to 4 s) before its next try */
   for(let k=0;k<(busy?10:4);k++){
     if(k&&busy!==1)await new Promise(r=>setTimeout(r,200*2**k+Math.random()*300));
-    await finderTurn(j);if(j.done){finderTurnEnd();return j.pk}   // its bundle came meanwhile
+    if(j){await finderTurn(j);if(j.done){finderTurnEnd();return j.pk}}   // its bundle came meanwhile
     const ac=window.AbortController?new AbortController():null;const to=ac&&setTimeout(()=>ac.abort(),20000);
     try{
       const r=await fetch(url,ac?{signal:ac.signal}:{});
       if(r.status===404)return FINDER_EMPTY;
-      if(r.status===429){busy=1;finderRefused()}
+      if(r.status===429){busy=j?1:2;if(j)finderRefused()}
       else if(r.status===503)busy=2;
       if(!r.ok)throw new Error("http "+r.status);
       const buf=await r.arrayBuffer();
       if(c)finderSave(url,full,buf);
       return buf;
-    }catch(e){err=e}finally{if(to)clearTimeout(to);finderTurnEnd()}
+    }catch(e){err=e}finally{if(to)clearTimeout(to);if(j)finderTurnEnd()}
   }
   throw err;
 }
