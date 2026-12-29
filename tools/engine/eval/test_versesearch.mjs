@@ -21,7 +21,10 @@ const res=await p.evaluate(async()=>{const o={};const run=async q=>{vsQ.value=q;
   l=await run('yaseen 5');o.n=l.length;o.file=(await vsSurah(36)).a[5].map(x=>x[0]).filter((x,i,a)=>a.indexOf(x)===i).length;
   o.dup=l.length-new Set(l.map(x=>x.tr.url)).size;let far=0,un=0;for(const x of l){if(x.how!=='at')continue;await vsExact(x);if(x.how!=='at')un++;else if(Math.abs(x.ex-x.at)>.2)far++}o.far=far;o.un=un;
   l=await run('yasin');o.su=l.length;o.kw=(await run('yasin kuwait')).map(x=>x.tr.pEn);o.paris=[(await run('yasin parisss')).length,document.querySelector('.vsnote')?.textContent];
-  o.over=[(await run('yasin 99')).length,document.querySelector('.vsnote')?.textContent];o.cairo=(await run('cairo')).length;o.arbaAll=(await run('khatmat al arba')).length;o.none=[(await run('xqzwv')).length,vsOut.textContent];return o});
+  o.over=[(await run('yasin 99')).length,document.querySelector('.vsnote')?.textContent];o.cairo=(await run('cairo')).length;o.arbaAll=(await run('khatmat al arba')).length;o.none=[(await run('xqzwv')).length,vsOut.textContent];
+  /* "Yā Sīn only": both choices are offered when the recording holds more, and it ends after the surah's last heard ayah (he may go back and repeat) */
+  l=await run('surah yasin');o.two=document.querySelectorAll('.vsopt [data-full]').length;o.one=document.querySelectorAll('.vsrow .playc').length;
+  l=await run('surah rahman');o.ends=0;o.cut=0;for(const x of l){if(x.how!=='at')continue;await vsExact(x);if(x.end==null)continue;o.ends++;const d=await subLoad(x.code);if(x.end<=x.ex||d.p.filter(q=>q[2]===55&&q[0]/100>x.end).length>1)o.cut++}return o});
 console.log(JSON.stringify(res));
-const ok=res.arba.length===1&&res.arba[0][0].startsWith('k:k-arb2:')&&res.n>=res.file&&!res.dup&&!res.far&&res.kw.length&&res.kw.every(x=>/Kuwait/.test(x))&&res.paris[0]===res.su&&res.over[0]===res.su&&res.none[0]===0&&!errs.length;
+const ok=res.arba.length===1&&res.arba[0][0].startsWith('k:k-arb2:')&&res.n>=res.file&&!res.dup&&!res.far&&res.kw.length&&res.kw.every(x=>/Kuwait/.test(x))&&res.paris[0]===res.su&&res.over[0]===res.su&&res.none[0]===0&&res.two>0&&res.one>0&&res.ends>5&&!res.cut&&!errs.length;
 console.log(errs.join('\n'),ok&&!bad?'all passed':'FAILED');await b.close();srv.close();process.exit(ok&&!bad?0:1);

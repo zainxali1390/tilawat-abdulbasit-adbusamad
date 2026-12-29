@@ -2,22 +2,22 @@
    The surah name may be spelled any way ("yaseen", "yasin", "ya sin", سورة يس). Where each ayah starts in each recording comes
    from the verse index (vi/SSS.json, made from the ayah subtitle timings: one small file per surah), so a result opens on the
    ayah itself. What the index does not hold is said on the row, never guessed. */
-Object.assign(I18N.en,{vsPh:"Search a surah or ayah: Yasin 5",vsAyah:"Ayah {a}",vsAyat:"Ayahs {a}",vsN:"{n} recordings",vsN1:"1 recording",vsMean:"Or did you mean",vsNoSu:"No surah found with that name. Try a surah name or number, for example Yasin or 36.",
+Object.assign(I18N.en,{vsOnly:"{s} only",vsFromA:"From ayah {a}",vsFull:"Full recording",vsPh:"Search a surah or ayah: Yasin 5",vsAyah:"Ayah {a}",vsAyat:"Ayahs {a}",vsN:"{n} recordings",vsN1:"1 recording",vsMean:"Or did you mean",vsNoSu:"No surah found with that name. Try a surah name or number, for example Yasin or 36.",
   vsMax:"This surah has {n} ayahs. Showing the whole surah.",vsNoPl:"Nothing for “{p}”. Showing every place.",vsNone:"No recording of this ayah in the app yet.",vsNet:"The search needs an internet connection. Try again.",vsAll:"Show all {n}",
   vsAround:"around {t}",vsFrom:"starts at ayah {a}, {t}",vsStart:"plays from the start",vsClear:"Clear"});
-Object.assign(I18N.ar,{vsPh:"ابحث عن سورة أو آية: يس ٥",vsAyah:"الآية {a}",vsAyat:"الآيات {a}",vsN:"{n} تسجيلًا",vsN1:"تسجيل واحد",vsMean:"أو هل تقصد",vsNoSu:"لم نجد سورة بهذا الاسم. جرّب اسم السورة أو رقمها، مثل يس أو ٣٦.",
+Object.assign(I18N.ar,{vsOnly:"{s} فقط",vsFromA:"من الآية {a}",vsFull:"التسجيل كاملًا",vsPh:"ابحث عن سورة أو آية: يس ٥",vsAyah:"الآية {a}",vsAyat:"الآيات {a}",vsN:"{n} تسجيلًا",vsN1:"تسجيل واحد",vsMean:"أو هل تقصد",vsNoSu:"لم نجد سورة بهذا الاسم. جرّب اسم السورة أو رقمها، مثل يس أو ٣٦.",
   vsMax:"عدد آيات هذه السورة {n}. تظهر السورة كاملة.",vsNoPl:"لا نتائج لـ «{p}». تظهر كل الأماكن.",vsNone:"لا يوجد تسجيل لهذه الآية في التطبيق بعد.",vsNet:"البحث يحتاج إلى اتصال بالإنترنت. حاول مجددًا.",vsAll:"عرض الكل ({n})",
   vsAround:"نحو {t}",vsFrom:"يبدأ من الآية {a}، {t}",vsStart:"يبدأ من أول التسجيل",vsClear:"مسح"});
-Object.assign(I18N.ur,{vsPh:"سورت یا آیت تلاش کریں: یٰس ٥",vsAyah:"آیت {a}",vsAyat:"آیات {a}",vsN:"{n} ریکارڈنگز",vsN1:"ایک ریکارڈنگ",vsMean:"یا آپ کا مطلب",vsNoSu:"اس نام کی کوئی سورت نہیں ملی۔ سورت کا نام یا نمبر لکھیں، جیسے یٰس یا ٣٦۔",
+Object.assign(I18N.ur,{vsOnly:"صرف {s}",vsFromA:"آیت {a} سے",vsFull:"پوری ریکارڈنگ",vsPh:"سورت یا آیت تلاش کریں: یٰس ٥",vsAyah:"آیت {a}",vsAyat:"آیات {a}",vsN:"{n} ریکارڈنگز",vsN1:"ایک ریکارڈنگ",vsMean:"یا آپ کا مطلب",vsNoSu:"اس نام کی کوئی سورت نہیں ملی۔ سورت کا نام یا نمبر لکھیں، جیسے یٰس یا ٣٦۔",
   vsMax:"اس سورت میں {n} آیات ہیں۔ پوری سورت دکھائی جا رہی ہے۔",vsNoPl:"”{p}“ کے لیے کچھ نہیں ملا۔ تمام مقامات دکھائے جا رہے ہیں۔",vsNone:"اس آیت کی کوئی ریکارڈنگ ابھی ایپ میں نہیں۔",vsNet:"تلاش کے لیے انٹرنیٹ درکار ہے۔ دوبارہ کوشش کریں۔",vsAll:"سب دکھائیں ({n})",
   vsAround:"تقریباً {t}",vsFrom:"آیت {a} سے شروع، {t}",vsStart:"شروع سے چلتی ہے",vsClear:"صاف کریں"});
-Object.assign(I18N.fr,{vsPh:"Chercher une sourate ou un verset : Yasin 5",vsAyah:"Verset {a}",vsAyat:"Versets {a}",vsN:"{n} enregistrements",vsN1:"1 enregistrement",vsMean:"Ou vouliez-vous dire",vsNoSu:"Aucune sourate de ce nom. Essayez un nom ou un numéro, par exemple Yasin ou 36.",
+Object.assign(I18N.fr,{vsOnly:"{s} seulement",vsFromA:"Dès le verset {a}",vsFull:"Enregistrement entier",vsPh:"Chercher une sourate ou un verset : Yasin 5",vsAyah:"Verset {a}",vsAyat:"Versets {a}",vsN:"{n} enregistrements",vsN1:"1 enregistrement",vsMean:"Ou vouliez-vous dire",vsNoSu:"Aucune sourate de ce nom. Essayez un nom ou un numéro, par exemple Yasin ou 36.",
   vsMax:"Cette sourate a {n} versets. Voici la sourate entière.",vsNoPl:"Rien pour « {p} ». Tous les lieux sont affichés.",vsNone:"Pas encore d'enregistrement de ce verset dans l'application.",vsNet:"La recherche nécessite une connexion Internet. Réessayez.",vsAll:"Tout afficher ({n})",
   vsAround:"vers {t}",vsFrom:"commence au verset {a}, {t}",vsStart:"lecture depuis le début",vsClear:"Effacer"});
-Object.assign(I18N.de,{vsPh:"Sure oder Vers suchen: Yasin 5",vsAyah:"Vers {a}",vsAyat:"Verse {a}",vsN:"{n} Aufnahmen",vsN1:"1 Aufnahme",vsMean:"Oder meintest du",vsNoSu:"Keine Sure mit diesem Namen. Versuche einen Namen oder eine Nummer, z. B. Yasin oder 36.",
+Object.assign(I18N.de,{vsOnly:"Nur {s}",vsFromA:"Ab Vers {a}",vsFull:"Ganze Aufnahme",vsPh:"Sure oder Vers suchen: Yasin 5",vsAyah:"Vers {a}",vsAyat:"Verse {a}",vsN:"{n} Aufnahmen",vsN1:"1 Aufnahme",vsMean:"Oder meintest du",vsNoSu:"Keine Sure mit diesem Namen. Versuche einen Namen oder eine Nummer, z. B. Yasin oder 36.",
   vsMax:"Diese Sure hat {n} Verse. Die ganze Sure wird gezeigt.",vsNoPl:"Nichts für „{p}“. Alle Orte werden gezeigt.",vsNone:"Noch keine Aufnahme dieses Verses in der App.",vsNet:"Die Suche braucht eine Internetverbindung. Versuche es erneut.",vsAll:"Alle {n} zeigen",
   vsAround:"etwa {t}",vsFrom:"beginnt bei Vers {a}, {t}",vsStart:"spielt von Anfang an",vsClear:"Löschen"});
-Object.assign(I18N.tr,{vsPh:"Sure veya ayet ara: Yasin 5",vsAyah:"Ayet {a}",vsAyat:"Ayetler {a}",vsN:"{n} kayıt",vsN1:"1 kayıt",vsMean:"Yoksa şunu mu demek istediniz",vsNoSu:"Bu adda bir sure bulunamadı. Sure adı veya numarası deneyin, örneğin Yasin ya da 36.",
+Object.assign(I18N.tr,{vsOnly:"Yalnızca {s}",vsFromA:"{a}. ayetten",vsFull:"Kaydın tamamı",vsPh:"Sure veya ayet ara: Yasin 5",vsAyah:"Ayet {a}",vsAyat:"Ayetler {a}",vsN:"{n} kayıt",vsN1:"1 kayıt",vsMean:"Yoksa şunu mu demek istediniz",vsNoSu:"Bu adda bir sure bulunamadı. Sure adı veya numarası deneyin, örneğin Yasin ya da 36.",
   vsMax:"Bu surede {n} ayet var. Surenin tamamı gösteriliyor.",vsNoPl:"“{p}” için sonuç yok. Tüm yerler gösteriliyor.",vsNone:"Bu ayetin uygulamada henüz kaydı yok.",vsNet:"Arama için internet bağlantısı gerekir. Tekrar deneyin.",vsAll:"Tümünü göster ({n})",
   vsAround:"yaklaşık {t}",vsFrom:"{a}. ayetten başlar, {t}",vsStart:"baştan çalar",vsClear:"Temizle"});
 
@@ -194,12 +194,25 @@ async function vsExact(o){
   const d=await subLoad(o.code).catch(()=>null),P=d&&d.p?d.p.filter(p=>p[2]===o.su&&p[3]===o.ay).map(p=>p[0]/100):[];
   if(P.length){
     o.ex=P.reduce((x,y)=>Math.abs(y-o.at)<Math.abs(x-o.at)?y:x);
+    if(o.whole&&P.length>1){const on=P.find(x=>{const i=d.p.findIndex(p=>p[2]===o.su&&p[3]===o.ay&&p[0]/100===x),n=d.p.slice(i+1).find(p=>p[2]&&p[3]!==o.ay);return n&&n[2]===o.su});if(on!=null)o.ex=on}
     /* a whole surah opens on the basmala before it; when its first short ayah was not timed ("Ya Sin"), where the recitation before it ends */
     if(o.whole&&o.ay<=3){const i=d.p.findIndex(p=>p[2]===o.su&&p[3]===o.ay&&p[0]/100===o.ex),b=d.p[i-1];
       if(b&&b[2]===0&&o.ex-b[0]/100<60)o.ex=b[0]/100;
       else if(o.ay>1){if(!b){if(o.ex<90)o.ex=0}else if(o.ex-b[1]/100<60)o.ex=Math.max(b[1]/100,o.ex-20)}}
   }
   else{o.ex=o.at;if(d&&o.how==="at")o.how="around"}
+  /* where the surah asked for (or the last ayah of "5-10") ends, when the recording goes on with something else after it. He often
+     goes back to the end of the surah before and recites on into this one again: up to four minutes away it is still the same passage */
+  if(P.length&&(o.whole||o.ay2)){
+    let j=d.p.findIndex(p=>p[2]===o.su&&p[3]===o.ay&&p[0]/100>=o.ex-.01),last=j;const hit=p=>p[2]===o.su&&(o.whole||p[3]>=o.ay&&p[3]<=o.ay2),R=d.p.map((p,i)=>i).filter(i=>d.p[i][2]);
+    /* one piece alone between pieces of another surah is words the two share, not a return */
+    for(let k=R.indexOf(j)+1,oth=false;j>=0&&k<R.length;k++){const p=d.p[R[k]];
+      if(!hit(p)){oth=true;if(p[0]-d.p[last][1]>24000)break;continue}
+      if(oth&&p[0]-d.p[last][1]>24000)break;
+      if(oth&&R[k+1]!=null&&!hit(d.p[R[k+1]]))continue;
+      last=R[k];oth=false}
+    const n=d.p[last+1];if(last>=0&&n)o.end=Math.min(d.p[last][1]/100+4,Math.max(d.p[last][1]/100+.2,n[0]/100-.3));
+  }
   return o;
 }
 
@@ -210,10 +223,14 @@ const vsQ=$("#vsQ"),vsOut=$("#vsOut"),vsName=su=>isAr()?SURAHS[su-1][0]:SURAHS[s
 function vsLang(){vsQ.placeholder=t("vsPh");vsQ.setAttribute("aria-label",t("vsPh"))}
 vsLang();
 const _fPopOpenV=fPopOpen;fPopOpen=function(){_fPopOpenV();vsLang()};
+/* does the recording hold more than what was asked for? then a result offers both: that surah or ayah, or the full recording */
+const vsMore=o=>o.at!=null&&(VS.p.ay?o.at>5:o.tr.eg&&(!vsNamed(o.tr,o.su)||/ [·–-] /.test((o.tr.tEn||"").replace(/^(Quarter|Part) \d+ · /,""))));
 function vsRow(o,k){
-  const w=o.how==="start"||o.how==="full"?(o.how==="start"?t("vsStart"):""):o.how==="before"?fx("vsFrom",{a:numFmt(o.ay),t:fmtT(o.at)}):o.how==="around"?fx("vsAround",{t:fmtT(o.at)}):
-    (VS.p.ay?fx("vsAyah",{a:numFmt(o.ay)})+" · ":o.named?"":fx(o.lo===o.hi?"vsAyah":"vsAyat",{a:o.lo===o.hi?numFmt(o.lo):numFmt(o.lo)+"–"+numFmt(o.hi)})+" · ")+fmtT(o.at);
-  return `<button class="fcopy vsrow" data-vs="${k}"><span class="tx"><span>${fEsc(trTitle(o.tr))}</span><small>${fEsc(o.tr.kh?trSub(o.tr):finderSubTx(o.tr))}</small>${w?`<small class="vsat">${w}</small>`:""}</span><i class="playc">${ic("play")}</i></button>`;
+  const tm=o.at==null?"":o.how==="around"?fx("vsAround",{t:fmtT(o.at)}):fmtT(o.at),more=vsMore(o);
+  const w=more||o.how==="full"?"":o.how==="start"?t("vsStart"):(VS.p.ay?fx("vsAyah",{a:numFmt(o.ay)})+" · ":o.named?"":fx(o.lo===o.hi?"vsAyah":"vsAyat",{a:o.lo===o.hi?numFmt(o.lo):numFmt(o.lo)+"–"+numFmt(o.hi)})+" · ")+tm;
+  const part=!more?"":VS.p.ay?(o.ay2?fx("vsAyat",{a:numFmt(o.ay)+"–"+numFmt(o.ay2)}):fx("vsFromA",{a:numFmt(o.ay)})):fx("vsOnly",{s:fEsc(vsName(o.su))});
+  return `<div class="vsrow"><button class="fcopy" data-vs="${k}"><span class="tx"><span>${fEsc(trTitle(o.tr))}</span><small>${fEsc(o.tr.kh?trSub(o.tr):finderSubTx(o.tr))}</small>${w?`<small class="vsat">${w}</small>`:""}</span>${more?"":`<i class="playc">${ic("play")}</i>`}</button>`
+    +(more?`<div class="vsopt"><button data-vs="${k}">${ic("play")}<span>${part}</span><small>${tm}</small></button><button data-vs="${k}" data-full>${ic("play")}<span>${t("vsFull")}</span></button></div>`:"")+`</div>`;
 }
 function vsDraw(head,note){
   const L=VS.list,n=Math.min(VS.shown,L.length);
@@ -238,7 +255,7 @@ async function vsSearch(){
   if(p.over)note.push(fx("vsMax",{n:numFmt(SURAHS[p.su-1][2])}));
   if(n.miss.length)note.push(fx("vsNoPl",{p:fEsc(n.miss.join(" "))}));
   if(!list.length)note.push(t("vsNone"));
-  VS.list=n.list;for(const o of VS.list)o.su=p.su;
+  VS.list=n.list;for(const o of VS.list){o.su=p.su;o.ay2=o.how==="at"?p.ay2:0}
   vsDraw(fEsc(vsName(p.su))+(p.ay?" · "+(p.ay2?fx("vsAyat",{a:numFmt(p.ay)+"–"+numFmt(p.ay2)}):fx("vsAyah",{a:numFmt(p.ay)})):""),note);
 }
 let vsT=0;
@@ -249,9 +266,12 @@ vsOut.addEventListener("click",async e=>{
   if(b.dataset.vsall!=null){VS.shown=VS.list.length;vsDraw(VS.head,VS.note);return}
   if(b.dataset.vssu){const p=VS.p;vsQ.value=[vsName(+b.dataset.vssu),p.ay?p.ay+(p.ay2?"-"+p.ay2:""):"",...p.words,p.year.length===3?p.year+"0s":p.year].filter(Boolean).join(" ");vsSearch();return}
   const o=VS.list[+b.dataset.vs];if(!o)return;
-  finderStopAt=null;
+  if(b.dataset.full!=null||o.at==null){playTrack(o.tr,{at:0,quiet:true});go("player");return}
   /* the timings are asked for with a short wait, so the tap still counts as the one that starts the sound */
-  if(o.at!=null)await Promise.race([vsExact(o),new Promise(r=>setTimeout(r,700))]);
-  const at=o.at==null?null:o.ex!=null?o.ex:o.at;
-  playTrack(o.tr,{at:at==null?0:Math.max(0,at-.35),quiet:true});go("player");
+  const ex=vsExact(o);await Promise.race([ex,new Promise(r=>setTimeout(r,700))]);
+  playTrack(o.tr,{at:Math.max(0,(o.ex!=null?o.ex:o.at)-.35),quiet:true});const w=VS.play=o;go("player");
+  ex.then(()=>{if(VS.play===w&&cur&&cur.k===o.tr.k&&o.end)finderStopAt={k:o.tr.k,t:o.end}});
 });
+/* the stop at the end of a surah belongs to that play only: another recording, or moving past the end by hand, takes it away */
+const _playTrackV=playTrack;playTrack=function(...a){finderStopAt=null;VS.play=null;return _playTrackV(...a)};
+au.addEventListener("seeking",()=>{if(finderStopAt&&au.currentTime>finderStopAt.t+1)finderStopAt=null});
