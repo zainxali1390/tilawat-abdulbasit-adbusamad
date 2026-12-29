@@ -342,10 +342,10 @@ async function finderExact(x,dur,at,m,f){
   return best&&best.f;
 }
 /* three independent signs of one recording at one second are an answer by themselves ("High"), without the whole index (v230): the
-   ayat heard clearly are the very ones recited there; his melody fits over nearly the whole clip (0.7 or more, and 0.15 above every other
-   recording of these ayat; chance has not passed 0.59, docs/RECOGNITION-VOTES.md); and the clip's sound points confirm that second
+   ayat heard clearly are the very ones recited there; his melody fits over nearly the whole clip (0.75 or more, and 0.15 above every other
+   recording of these ayat; in 336 passages of 28 s no other performance passed 0.70 with that lead); and the clip's sound points confirm that second
    at the speed the melody measured (finderExact). log: the engine's places (ENGINE.run lineLog); → ENGINE.stretches' form, or null */
-const FINDER_SURE={mel:0.7,lead:0.15,cover:0.8,secs:15};
+const FINDER_SURE={mel:0.75,lead:0.15,cover:0.8,secs:15};
 async function finderSure(x,dur,eng,places,TM){
   const R=FINDER_SURE,l=(eng.lineLog||[]).slice().sort((a,b)=>b.mel-a.mel),a=l[0];
   if(!a||!(a.mel>=R.mel)||!a.vexact||a.verse==="contradict"||!a.k||Math.abs(a.k-1)>=0.3||!places.some(p=>p.level==="confirmed"))return null;
@@ -358,6 +358,7 @@ async function finderSure(x,dur,eng,places,TM){
 /* the search that undoes the change the melody measured: speed with pitch ("r"), speed alone ("t"), or both apart ("pt") */
 function finderEditOf(x){
   return Math.abs(-x.shift-12*Math.log2(x.k))<0.35?["r",+(1/x.k).toFixed(4)]:Math.abs(x.shift)<0.5?["t",+x.k.toFixed(4)]:["pt",[+(-x.shift).toFixed(2),+x.k.toFixed(4)]]}
+const FINDER_WHOLE={all:110,left:35};   // seconds from the start, and at least so many for these searches
 function finderEditNote(m,f){
   if(m==="r"){const pct=numFmt(Math.round(Math.abs(1/f-1)*100));return fx("fSpeedNote",{n:pct})}
   if(m==="t"){const pct=numFmt(Math.round(Math.abs(f-1)*100));return fx("fSpeedTempo",{n:pct})}
@@ -1289,13 +1290,15 @@ async function finderRun(blob,part){
       const el=lookOf();TM.echo=+el.score.toFixed(3);if(el.beat)TM.beat=1;
       const eAt=tries.findIndex(x=>x[0]==="e"),lad=ladOf(g);
       tries.splice(eAt+1,0,...fine,...lad);const lAt=eAt+fine.length;
-      const checks=new Set([eAt,lAt+lad.length,lAt+lad.length+12]);let followed=false;const probeAt=lAt+lad.length+12;let tB=0;
+      const checks=new Set([eAt,lAt+lad.length,lAt+lad.length+12]);let followed=false;const probeAt=lAt+lad.length+12;let tB=0;const tL=performance.now();
       for(let i=0;i<tries.length;i++){
         /* a time limit for the searches after the 12 common ones (Dec 2026, at the user's request): first all of them ran
            (a minute or more and up to 60 MB on a phone for a clip that is not in the app), then none (71 of 87 heavily
            edited test clips lost). Now they run, most useful first, for at most FINDER_EDIT_SECS seconds after the verse
            check below; a laptop gets through nearly all of them, a slow phone through the first ones */
         if(!part&&i>probeAt){if(!tB)tB=performance.now();else if(performance.now()-tB>FINDER_EDIT_SECS*1000){TM.cut=i;break}}
+        /* and for the whole search: with the downloads paced (FINDER_NET) a clip that is not in the app took over 3 minutes to say so */
+        if(!part&&i>2&&performance.now()-Math.max(T0+FINDER_WHOLE.all*1000,tL+FINDER_WHOLE.left*1000)>0){TM.cut=i;break}
         const [m,f,dn]=tries[i];
         /* the next two searches' index parts download meanwhile */
         for(const nx of tries.slice(i+1,i+3))if(!ahead.has(aKey(...nx))&&!ahead.has(aKey(m,f,dn))){const [m1,f1,d1]=nx;finderPrefetch(dec.x,m1,f1,budOf(d1,m1),finderEditDens(d1))}
