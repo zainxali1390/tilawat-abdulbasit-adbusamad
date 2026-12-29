@@ -321,15 +321,15 @@ async function finderNarrowShards(cands,dur){
       for(let k=a;k<=b;k++)want.add(ri*100000+k)}}
   if(!want.size)return null;
   const got=await Promise.all([...want].map(k=>finderRecChunk(Math.floor(k/100000),k%100000).then(u=>[Math.floor(k/100000),k%100000,u]).catch(()=>null)));
-  const per=new Map();let n=0;
-  for(const g of got){if(!g)continue;const [ri,c,u]=g,t0=c*FINDER_REC.piece;
+  const per=new Map();let n=0,miss=0;
+  for(const g of got){if(!g){miss++;continue}const [ri,c,u]=g,t0=c*FINDER_REC.piece;
     for(let i=0;i<u.length;i++){const e=u[i],h=e>>>11,sh=h>>>4,lo=h&15;let A=per.get(sh);if(!A){A=Array.from({length:16},()=>[]);per.set(sh,A)}A[lo].push(((ri<<18)|(t0+(e&2047)))>>>0);n++}}
   if(!n)return null;
   const shards=new Map();
   for(const [sh,A] of per){let m=0;for(const x of A)m+=x.length;const buf=new ArrayBuffer(32+4*m),dv=new DataView(buf);let o=32;
     for(let lo=0;lo<16;lo++){dv.setUint16(lo*2,A[lo].length,true);for(const e of A[lo]){dv.setUint32(o,e,true);o+=4}}
     shards.set(sh,finderParse(buf))}
-  return {shards,man,pieces:want.size,points:n};
+  return {shards,man,pieces:want.size,points:n,miss};
 }
 /* the exact change (v230, 29 Dec 2026): the melody names the recording and the second, but measures speed only to about 0.5 % and pitch to
    0.1 semitone, and the sound points need it closer (a 3 % slow Al-Haqqah clip: measured 0.977, truly 0.973; nothing at the
@@ -658,6 +658,15 @@ function finderCut(res,a,b){
   for(let i=0;i<inside.length;i++){const v=inside[i][1];if(v>=0.6*top&&v>=(inside[i-1]||[0,-1])[1]&&v>=(inside[i+1]||[0,-1])[1])return (inside[i][0]+fa)*k}
   return null;
 }
+/* the edges need only the found recordings' own sound points near the places found: their own files (finderNarrowShards, one or two each)
+   hold the same points as 1,500 or more parts of the whole index, which took 45 s at the pace the site allows (v230) */
+async function finderOwnShards(res,secs,lms){
+  const parts=new Set(lms.map(l=>l[0]>>4));let miss=0;for(const s of parts)if(!FINDER.shards.has(s))miss++;
+  if(miss<300||(typeof FLOCAL!=="undefined"&&FLOCAL.fp)||!await finderRecOk())return null;
+  const by=new Map(),add=(rec,off)=>{const code=res.man.recs[rec][0];if(!by.has(code))by.set(code,{code,ts:[]});by.get(code).ts.push(off*SEC_PER_FRAME)};
+  for(const r of secs){add(r._rec,r._off);for(const c of r._copies)add(c.rec,c.off)}
+  const loc=await finderNarrowShards([...by.values()],res.T*SEC_PER_FRAME);return loc&&!loc.miss?loc.shards:null;
+}
 async function finderRefine(res,list){
   if(!list.length)return list;
   const tunit=res.man.tunit||1,F=SEC_PER_FRAME,T=res.T,S1=Math.round(1.5/F),S10=Math.round(10/F),GAP=Math.round(6/F);
@@ -667,7 +676,8 @@ async function finderRefine(res,list){
   const inWin=[];
   for(const r of secs){if(r._whole)inWin.push([0,T]);else{inWin.push([r._a-S10,r._a+S10]);inWin.push([r._b-S10,r._b+S10])}}
   const lms=L.filter(([,tq])=>inWin.some(([a,b])=>tq>=a&&tq<=b));
-  let shards;try{shards=await finderFetchAll(lms.map(l=>l[0]))}catch(e){return list}
+  let shards=await finderOwnShards(res,secs,lms).catch(()=>null);
+  if(!shards)try{shards=await finderFetchAll(lms.map(l=>l[0]))}catch(e){return list}
   /* landmarks (clip time, exact offset, pair distance) that agree with recording rec at about offset off */
   const agree=(rec,off,a,b)=>{const out=[];
     for(const [h,tq] of lms){if(tq<a||tq>b)continue;const sh=shards.get(h>>4);if(!sh)continue;const lo=h&15;
