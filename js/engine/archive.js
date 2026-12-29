@@ -9,6 +9,8 @@ const A=G.ARCHIVE||(G.ARCHIVE={});
 A.base=null;   // set by the app (location) or a test (http://…/)
 const base=()=>A.base||(typeof location!=="undefined"?new URL("./",location.href).href:"./");
 const cache=new Map();
+/* the few files that name the recording are asked for again when the site is busy (429/503), after 1.5, 3 and 6 s (29 Dec 2026) */
+async function fetch(u,o){let r;for(let k=0;k<4;k++){if(k)await new Promise(z=>setTimeout(z,750*2**k));r=await G.fetch(u,o);if(r.status!==429&&r.status!==503)break}return r}
 const getJSON=(p)=>{if(!cache.has(p))cache.set(p,fetch(base()+p).then(r=>{if(!r.ok)throw new Error(p+" http "+r.status);return r.json()}).catch(e=>{cache.delete(p);throw e}));return cache.get(p)};
 async function getBin(p){const r=await fetch(base()+p);if(r.status===404)return null;if(!r.ok)throw new Error(p+" http "+r.status);return new Uint8Array(await r.arrayBuffer())}
 /* at most n fetches at once */

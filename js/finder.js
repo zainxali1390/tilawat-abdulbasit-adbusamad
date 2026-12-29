@@ -81,7 +81,7 @@ Object.assign(I18N.fr,{fTitle:"Retrouver une récitation"});Object.assign(I18N.d
    Yanbou Majlis bot. Empty: every search runs on the phone. When the server can't be reached the phone searches. */
 const FINDER_SERVER="";
 /* the finder's own version: change it with every change to how clips are searched (remembered weak answers are dropped) */
-const FINDER_ALGO="v229";
+const FINDER_ALGO="v230";
 const FINDER_EDIT_SECS=25;
 const FINDER={base:"fp/",man:null,manErr:null,shards:new Map(),busy:false,cache:null,exclude:null};
 const fx=(k,o)=>t(k).replace(/\{(\w)\}/g,(_,x)=>o[x]);
@@ -112,7 +112,21 @@ async function finderManifest(){
 /* each part is retried (phones drop connections, and the site can be busy when hundreds of parts are asked
    for at once); a part that doesn't exist is empty */
 const FINDER_EMPTY=new ArrayBuffer(32);
-async function finderShardBytes(url){
+/* Pacing (v230, 29 Dec 2026; measured for v223). GitHub Pages refuses everything from a phone (429) once it has asked for about 3,000 files
+   in a few seconds or 5,000 in a minute, and goes on refusing while it keeps asking. A clip 3 % slow (Al-Haqqah, Imam al-Shafi'i Mosque)
+   used that up with speed searches while its verses were still being heard; the few files that then name the recording were refused, and
+   nothing was found. So the index parts take turns: 1,800 at once, then 45 a second; a refusal stops them all for 5 s. */
+const FINDER_NET={burst:1800,rate:45,max:64,tokens:1800,last:0,until:0,live:0,q:[],timer:0,keep:900};
+function finderTokens(){const N=FINDER_NET,now=performance.now();N.tokens=Math.min(N.burst,N.tokens+Math.max(0,now-N.last)/1000*N.rate);N.last=Math.max(now,N.last);return N.tokens}
+function finderPump(){
+  const N=FINDER_NET,now=performance.now();finderTokens();
+  while(N.q.length&&N.live<N.max&&N.tokens>=1&&now>=N.until){N.tokens--;N.live++;N.q.shift()()}
+  if(!N.timer&&N.q.length&&N.live<N.max)N.timer=setTimeout(()=>{N.timer=0;finderPump()},Math.max(20,N.until-now));
+}
+const finderTurn=()=>new Promise(go=>{FINDER_NET.q.push(go);finderPump()});
+const finderTurnEnd=()=>{FINDER_NET.live--;finderPump()};
+function finderRefused(){const N=FINDER_NET;finderTokens();N.tokens=0;N.until=Math.max(N.until,performance.now()+5000);N.last=N.until}
+async function finderShardBytes(url,paced){
   const c=FINDER.cache;
   /* speed: asking the phone's saved parts takes about a millisecond each, so only those known to be there are asked for */
   const full=new URL(url,location.href).href;
@@ -121,18 +135,20 @@ async function finderShardBytes(url){
   /* the site answers "busy" (503/429) when a phone asks for too many parts at once (Dec 2026: one 35 s clip asks for
      about 6,000; on a phone so many failed that the search stopped with "Part of the index couldn't be downloaded").
      A busy answer waits a little longer (about 1 to 4 s) before its next try */
-  for(let k=0;k<4;k++){
-    if(k)await new Promise(r=>setTimeout(r,(busy?500:200)*2**k+Math.random()*(busy?800:300)));
+  for(let k=0;k<(paced&&busy?8:4);k++){
+    if(k&&!(paced&&busy===2))await new Promise(r=>setTimeout(r,(busy?500:200)*2**k+Math.random()*(busy?800:300)));
+    if(paced)await finderTurn();
     const ac=window.AbortController?new AbortController():null;const to=ac&&setTimeout(()=>ac.abort(),20000);
     try{
       const r=await fetch(url,ac?{signal:ac.signal}:{});
       if(r.status===404)return FINDER_EMPTY;
       if(r.status===503||r.status===429)busy=1;
+      if(paced&&r.status===429){busy=2;finderRefused()}
       if(!r.ok)throw new Error("http "+r.status);
       const buf=await r.arrayBuffer();
       if(c)finderSave(url,full,buf);
       return buf;
-    }catch(e){err=e}finally{if(to)clearTimeout(to)}
+    }catch(e){err=e}finally{if(to)clearTimeout(to);if(paced)finderTurnEnd()}
   }
   throw err;
 }
@@ -148,7 +164,7 @@ async function finderSaveRun(){
 }
 const finderParse=buf=>{const dv=new DataView(buf),start=new Uint32Array(17);let o=32;for(let i=0;i<16;i++){start[i]=o;o+=4*dv.getUint16(i*2,true)}start[16]=o;return {dv,start,u32:new Uint32Array(buf,0,buf.byteLength>>2)}};
 function finderShard(s){
-  if(!FINDER.shards.has(s))FINDER.shards.set(s,finderShardBytes(FINDER.base+"s/"+hex2(s>>8)+"/"+hex2(s&255)+".bin?b="+FINDER.build)
+  if(!FINDER.shards.has(s))FINDER.shards.set(s,finderShardBytes(FINDER.base+"s/"+hex2(s>>8)+"/"+hex2(s&255)+".bin?b="+FINDER.build,true)
     .then(finderParse)
     .catch(e=>{FINDER.shards.delete(s);throw e}));
   return FINDER.shards.get(s);
@@ -309,6 +325,39 @@ async function finderNarrowShards(cands,dur){
     shards.set(sh,finderParse(buf))}
   return {shards,man,pieces:want.size,points:n};
 }
+/* the exact change (v230, 29 Dec 2026): the melody names the recording and the second, but measures speed only to about 0.5 % and pitch to
+   0.1 semitone, and the sound points need it closer (a 3 % slow Al-Haqqah clip: measured 0.977, truly 0.973; nothing at the
+   first, 28 s confirmed at the second). So the speeds and pitches around the measured ones are tried on that one recording's own sound
+   points, near that second (1-3 small files). The best one that confirms there is then searched in the whole index, which decides */
+const FINDER_EXACT={near:[0,0.0015,-0.0015,0.003,-0.003,0.0045,-0.0045,0.006,-0.006,0.0075,-0.0075,0.009,-0.009],pitch:[0,0.05,-0.05,0.1,-0.1,0.15,-0.15],kpt:[0,0.003,-0.003,0.006,-0.006]};
+async function finderExact(x,dur,at,m,f){
+  if(dur>90||!await finderRecOk())return null;
+  const loc=await finderNarrowShards([{code:at.code,t:at.start}],dur);if(!loc)return null;
+  const E=FINDER_EXACT,l=m==="pt"?E.kpt.flatMap(k=>E.pitch.map(p=>[+(f[0]+p).toFixed(2),+(f[1]*(1+k)).toFixed(4)])):E.near.map(k=>+(f*(1+k)).toFixed(4));
+  let best=null;
+  for(let i=0;i<l.length;i++){if(i%4===3)await new Promise(r=>setTimeout(r,0));
+    const {blocks}=finderPlan(x,l[i],m,900,finderEditDens(3));for(const b of blocks)b.c=finderVote(b.lms,loc.shards,loc.man.tunit||1,true);
+    const r=finderSections({man:loc.man,blocks,whole:false},true).find(r=>r.level==="confirmed"&&r.code===at.code&&Math.abs(r.start-(r.clipA||0)-(at.start-(at.clipA||0)))<8);
+    if(r){const n=blocks.reduce((a,b)=>a+((b.c||[])[0]?b.c[0].s:0),0);if(!best||n>best.n)best={f:l[i],n}}}
+  return best&&best.f;
+}
+/* three independent signs of one recording at one second are an answer by themselves ("High"), without the whole index (v230): the
+   ayat heard clearly are the very ones recited there; his melody fits over nearly the whole clip (0.7 or more, and 0.15 above every other
+   recording of these ayat; chance has not passed 0.59, docs/RECOGNITION-VOTES.md); and the clip's sound points confirm that second
+   at the speed the melody measured (finderExact). log: the engine's places (ENGINE.run lineLog); → ENGINE.stretches' form, or null */
+const FINDER_SURE={mel:0.7,lead:0.15,cover:0.8,secs:15};
+async function finderSure(x,dur,eng,places,TM){
+  const R=FINDER_SURE,l=(eng.lineLog||[]).slice().sort((a,b)=>b.mel-a.mel),a=l[0];
+  if(!a||!(a.mel>=R.mel)||!a.vexact||a.verse==="contradict"||!a.k||Math.abs(a.k-1)>=0.3||!places.some(p=>p.level==="confirmed"))return null;
+  const len=a.clipB-a.clipA;if(len<R.secs||len<R.cover*dur)return null;
+  const part=(eng.parts||[]).find(p=>p.code===a.code),cop=new Set(((part&&part.copies)||[]).map(c=>c.code||c));
+  if(l.some(b=>b.code!==a.code&&!cop.has(b.code)&&b.mel>a.mel-R.lead))return null;
+  const [m,f]=finderEditOf(a),ex=await finderExact(x,dur,a,m,f);TM.sure=[a.code,+a.mel.toFixed(2),ex||0];if(!ex)return null;
+  return {code:a.code,n:1,of:1,win:Math.round(len),high:true,clipA:a.clipA,clipB:a.clipB,start:a.start,end:a.start+len*a.k,k:a.k,shift:a.shift,score:a.mel,copies:(part&&part.copies)||[]};
+}
+/* the search that undoes the change the melody measured: speed with pitch ("r"), speed alone ("t"), or both apart ("pt") */
+function finderEditOf(x){
+  return Math.abs(-x.shift-12*Math.log2(x.k))<0.35?["r",+(1/x.k).toFixed(4)]:Math.abs(x.shift)<0.5?["t",+x.k.toFixed(4)]:["pt",[+(-x.shift).toFixed(2),+x.k.toFixed(4)]]}
 function finderEditNote(m,f){
   if(m==="r"){const pct=numFmt(Math.round(Math.abs(1/f-1)*100));return fx("fSpeedNote",{n:pct})}
   if(m==="t"){const pct=numFmt(Math.round(Math.abs(f-1)*100));return fx("fSpeedTempo",{n:pct})}
@@ -1099,12 +1148,14 @@ async function finderRun(blob,part){
     const fixSearch=async(log)=>{
       const pe=(log||[]).filter(x=>(x.vexact||(x.agree&&x.inl>=4))&&x.verse!=="contradict"&&(x.mel>=0.55||(x.vexact&&x.verse==="agree"&&x.mel>=0.5))&&x.k&&Math.abs(x.k-1)<0.3&&(Math.abs(x.shift)>=0.5||Math.abs(x.k-1)>=0.04)&&(x.clipB-x.clipA)>=8).sort((a,b)=>b.mel-a.mel).slice(0,2);
       for(const x of pe){
-        const tape=Math.abs(-x.shift-12*Math.log2(x.k))<0.35,tempo=Math.abs(x.shift)<0.5;
-        const [m,f]=tape?["r",+(1/x.k).toFixed(4)]:tempo?["t",+x.k.toFixed(4)]:["pt",[+(-x.shift).toFixed(2),+x.k.toFixed(4)]];
+        const [m,f]=finderEditOf(x);
         /* the search at the measured change, then (pitch and tempo changed apart) 0.04 and 0.08 semitone either side: the
            sound points confirm only within about 0.02 semitone of the true change, closer than the melody measures it
            (Dec 2026: a 100 s Johannesburg 1966 clip measured +1.07; +1.08 to +1.12 confirmed, +1.05 and +1.14 found nothing). A long clip (over 60 s, often cut and
            joined by its editor) is also searched over its first 35 s, as the second chance below */
+        const ex=await finderExact(dec.x,dur,x,m,f).catch(()=>null);TM.exact=ex?[m,ex]:0;
+        if(ex)try{const res2=await finderSearch(dec.x,(a,b)=>finderStatus(t("fChecking"),"",a/b),ex,m,900,finderEditDens(3)),r2=finderSections(res2,true);
+          if(r2.some(r=>r.level==="confirmed"))return {res2,r2,m,f:ex,note:finderEditNote(m,ex)}}catch(e){}
         const fs=m==="pt"?[0,0.04,-0.04,0.08,-0.08].map(d=>d?[+(f[0]+d).toFixed(2),f[1]]:f):[f];
         const xs=dur>60?[dec.x,dec.x.subarray(0,35*FPRINT.FP.sr)]:[dec.x];
         for(let vi=0;vi<fs.length;vi++)for(const xx of vi?xs.slice(-1):xs){const fv=fs[vi];
@@ -1145,11 +1196,15 @@ async function finderRun(blob,part){
         /* a longer clip: its melody piece by piece in the recordings of these ayat (js/engine/pipeline.js ENGINE.stretches) */
         if(dur>=ENGINE.STRETCH.minDur&&!stretch){const s0=performance.now();try{stretch=await ENGINE.stretches({blob,pre:FINDER.pre&&FINDER.pre.blob===blob?FINDER.pre:null,places,ex:exCodes(),stop:()=>vstop,onStep:f=>{if(!vstop)finderStatus(t("fChecking"),"",f)}})}catch(e){if(!vstop)console.warn("stretches",e)}
           TM.stretchMs=Math.round(performance.now()-s0);if(vstop)return null;if(stretch){TM.stretch=[stretch.code,stretch.n,stretch.of,stretch.win];return {stretch}}}
-        /* the recordings that recite these ayat first, every edit tried on them (finderNarrow) */
-        if(!S.fNarrowOff){const nr=await finderNarrow(dec.x,dur,places,TM);if(vstop)return null;if(nr)return nr}
+        /* the melody first (about 3 s, a few dozen small files), then every edit tried on those recordings (v230) */
         const eng=await ENGINE.run({blob:vb,pre:!long&&FINDER.pre&&FINDER.pre.blob===blob?FINDER.pre:null,searches:long?[]:searches,places,man,echo:TM.echo||0,secPerFrame:SEC_PER_FRAME,vmOf,finder:[],
           exclude:FINDER.exclude?[...FINDER.exclude].map(i=>man.recs[i]&&man.recs[i][0]).filter(Boolean):[],onStep:(k,f)=>finderStatus(t("fChecking"),"",f)});
-        return await fixSearch(eng.lineLog);
+        if(vstop)return null;
+        if(!long){stretch=await finderSure(dec.x,dur,eng,places,TM).catch(()=>null);if(vstop)return null;if(stretch){TM.stretch=[stretch.code,1,1,stretch.win,"sure"];return {stretch}}}
+        const fx1=await fixSearch(eng.lineLog);if(vstop)return null;if(fx1)return fx1;
+        /* the recordings that recite these ayat first, every edit tried on them (finderNarrow) */
+        if(!S.fNarrowOff){const nr=await finderNarrow(dec.x,dur,places,TM);if(vstop)return null;if(nr)return nr}
+        return null;
       }catch(e){if(!vstop)AYAH.onModel=null;return null}finally{if(!vstop)finderStatus(t("fSpeed"))}};
     /* the answer of ENGINE.stretches as the card (High or Possible, by how many pieces agree) */
     const showStretch=async p=>{
@@ -1182,19 +1237,22 @@ async function finderRun(blob,part){
          for it. Now the first edit searches of the list below run meanwhile (the melody guide and the change it measured,
          the time-neighbour search, the echo search, the two 1.5 % searches). Whichever confirms first ends it; what they
          found is used by the list below, which then doesn't repeat them */
-      let stopAhead=false;
+      let stopAhead=false,heardAll=false;
       const run=async()=>{
         ahead.g=await finderGuide(blob,ingP);ahead.guided=true;const g=ahead.g;
         const l=[...(g?[g.r?["r",g.r]:["pt",[g.semis,g.k]]]:[]),...musOf(finderEditList(dur)),["f",1],["ef",g?[g.semis,g.k]:[0,1]],["e",g?[g.semis,g.k]:[0,1]]];
         {const e=finderEditList(dur);l.push(...e.slice(0,e.common-12))}
         l.push(...ladOf(g));   // an echo mostly hides the verses from the speech model too
-        for(const [m,f,dn] of l){if(stopAhead)return false;
+        for(const [m,f,dn] of l){
+          /* enough turns are left for the recordings of the verses being heard (FINDER_NET) */
+          while(!stopAhead&&!heardAll&&finderTokens()<FINDER_NET.keep)await new Promise(r=>setTimeout(r,250));
+          if(stopAhead)return false;
           const r=await finderSearch(dec.x,null,f,m,budOf(dn,m),finderEditDens(dn));ahead.set(aKey(m,f,dn),r);
           if(finderSections(r,true).some(r=>r.level==="confirmed"))return true;
           await new Promise(r=>setTimeout(r,0))}
         return false};
       const h=await new Promise(res=>{let n=2;const end=v=>{if(v)res(v);else if(!--n)res(null)};
-        verseProbe().then(h=>{if(h)stopAhead=true;end(h)},()=>end(null));
+        verseProbe().then(h=>{heardAll=true;if(h)stopAhead=true;end(h)},()=>{heardAll=true;end(null)});
         run().then(w=>{if(w){vstop=true;AYAH.onModel=null;TM.ahead=1}if(w)res(null);else end(null)},()=>end(null))});mark("vfirst");
       if(h&&!h.stretch){TM.vfirst=1;searches.push(h.res2);list=h.r2;res=h.res2;edit={mode:h.m,f:h.f};TM.pitchFix=h.f;notes.push(h.note)}}
     if(!list.some(r=>r.level==="confirmed")&&!stretch){

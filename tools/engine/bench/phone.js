@@ -3,6 +3,7 @@
 //   node phone.js SETDIR OUT.jsonl [clip names, comma separated]
 //   env MBPS=25 (download speed), LAT=60 (ms a request), LIMIT=0 (no refusals), JS=dir (js/ and index.html of another version),
 //       THROTTLE=4 (a processor so many times slower),
+//       NOMEM=1 (without the remembered clips, data/found-clips.json),
 //       AGAIN=0 (don't search the clip a second time), NPM (see run_finder.js), MAX=240 (seconds a search may take)
 // The limit is modelled on what GitHub Pages did on 28 Dec 2026: refused (429) once 3,000 requests came within 10 s or 5,000 within
 // 60 s, refused ones counted too. An approximation; its exact rule isn't published. Each clip gets a new browser with nothing saved.
@@ -25,6 +26,7 @@ for(const c of cases)for(const hide of (c.runs||['present','hidden']).map(x=>x==
   if(E.NPM)await ctx.route(/cdn\.jsdelivr\.net\/npm\//,r=>{const m=new URL(r.request().url()).pathname.match(/^\/npm\/((?:@[^/]+\/)?[^@/]+)@([^/]+)\/(.*)$/),f=m&&path.join(E.NPM,m[1],m[3]);
     if(!f||!fs.existsSync(f))return r.fulfill({status:404,body:''});r.fulfill({body:fs.readFileSync(f),contentType:TYPE[path.extname(f)]||'application/octet-stream',headers:{'access-control-allow-origin':'*'}})});
   await ctx.route('http://localhost:8799/**',async r=>{try{
+    if(E.NOMEM&&/found-clips\.json/.test(r.request().url()))return await r.fulfill({status:404,body:''});
     const p=decodeURIComponent(new URL(r.request().url()).pathname).slice(1)||'index.html',now=Date.now();net.n++;
     while(times.length&&now-times[0]>60000)times.shift();times.push(now);
     if(LIMIT&&(times.length>5000||(times.length>3000&&now-times[times.length-3001]<10000))){net.refused++;await wait(LAT);return await r.fulfill({status:429,body:''})}
