@@ -803,6 +803,26 @@ body:not(.light) .pp{background:linear-gradient(180deg,#eed59e,#d3b06e);color:#1
 .fbox.busy #fOut{display:block}
 .fbox.busy>p,.fbox.busy>.ft,.fbox.busy>.fo{display:none}
 #fOut .fstatus,#fOut .fres{margin-bottom:10px}
+/* search by surah, ayah and place, under the finder's buttons (js/versesearch.js) */
+.vsbox{margin:12px 0 0;height:42px;padding:0 14px;border-radius:12px;text-align:start}
+.vsbox input{font-size:16px;color:var(--text)}
+.vsbox input::placeholder{font-size:13.5px}
+.vsbox input::-webkit-search-cancel-button{-webkit-appearance:none;appearance:none;width:15px;height:15px;cursor:pointer;background:var(--muted);-webkit-mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2.4' stroke-linecap='round'%3E%3Cpath d='M5 5l14 14M19 5L5 19'/%3E%3C/svg%3E") center/contain no-repeat;mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2.4' stroke-linecap='round'%3E%3Cpath d='M5 5l14 14M19 5L5 19'/%3E%3C/svg%3E") center/contain no-repeat}
+.vsbox:focus-within{border-color:var(--gold)}
+.fbox.vson>p,.fbox.vson>.fo,.fbox.busy>.vsbox,.fbox.busy>#vsOut{display:none}
+.fbox.vson>.ft{margin-top:12px}
+#vsOut{text-align:start}
+.vshead{display:flex;align-items:baseline;justify-content:space-between;gap:10px;margin:14px 2px 4px}
+.vshead b{font-size:15px;font-weight:600;color:var(--text)}
+.vshead small{font-size:12px;color:var(--muted);white-space:nowrap}
+.fbox p.vsnote{margin:8px 2px;font-size:12.5px;line-height:1.5}
+.vsrow{width:100%;text-align:start;padding:9px 2px;border-top:1px solid var(--line2)}
+.vsrow:first-child{border-top:0}
+.vsrow .playc{margin:0}
+.vsrow .tx small.vsat{color:var(--gold)}
+#vsOut .fmore{display:block;margin:8px auto 2px}
+.fbox p.vsalt{margin:12px 2px 2px;font-size:12.5px}
+.vsalt button{color:var(--gold);font-weight:600;padding:4px 6px}
 #fOut .fagain{margin:0 0 10px}
 #fOut .fstatus:not([hidden])+.fagain #fAgain{display:none}
 /* Now Playing: Save and Add to playlist sit as round icons in the Pin row; the Text tab is gone */

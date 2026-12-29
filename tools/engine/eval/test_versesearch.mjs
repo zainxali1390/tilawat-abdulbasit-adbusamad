@@ -1,0 +1,27 @@
+// Search by surah, ayah and place (js/versesearch.js) in a real browser on a local copy: spellings, ayah numbers, places, exact starts.
+//   node tools/engine/eval/test_versesearch.mjs
+import http from 'node:http';import fs from 'node:fs';import path from 'node:path';import {createRequire} from 'node:module';
+const {chromium}=createRequire('/opt/node22/lib/node_modules/')('playwright');
+const ROOT=path.resolve(new URL('../../../',import.meta.url).pathname);
+const srv=http.createServer((q,r)=>{const f=path.join(ROOT,decodeURIComponent(q.url.split('?')[0]).replace(/\/$/,'/index.html'));fs.readFile(f,(e,b)=>{if(e){r.writeHead(404);r.end();return}r.writeHead(200,{'content-type':{'.html':'text/html','.js':'text/javascript','.css':'text/css','.json':'application/json','.svg':'image/svg+xml'}[path.extname(f)]||'application/octet-stream'});r.end(b)})}).listen(0);
+const b=await chromium.launch(),p=await (await b.newContext({serviceWorkers:'block'})).newPage();const errs=[];p.on('pageerror',e=>errs.push(e.message));
+await p.goto(`http://localhost:${srv.address().port}/`);await p.waitForFunction(()=>typeof vsParse==='function');
+const cases=[ // typed, surah, ayah, place words (joined)
+['surah yasin',36,0,''],['surah yaseen',36,0,''],['yaasiin',36,0,''],['Ya Sin',36,0,''],['yassin ayah 5',36,5,''],['surah yasin ayah 5 khatama al arba',36,5,'khatama arba'],['36:5',36,5,''],['surah 36 ayah 5',36,5,''],['yasin 5',36,5,''],['5th ayah of yasin',36,5,''],['yasin verse 5-10',36,5,''],
+['سورة يس الآية ٥',36,5,''],['يس ٥ ختمة الأرباع',36,5,'ختمه الارباع'],['ياسين',36,0,''],['surat al fatiha',1,0,''],['fateha',1,0,''],['bakara 255',2,255,''],['al baqara ayat 255',2,255,''],['ayatul kursi',2,255,''],['al imran 190',3,190,''],['ale imran',3,0,''],['surah aal e imran',3,0,''],['ال عمران ١٩٠',3,190,''],['nisa',4,0,''],['an nas',114,0,''],['surah naas',114,0,''],['nasr',110,0,''],['maida',5,0,''],['taubah',9,0,''],['yousuf 4',12,4,''],['surah yunus',10,0,''],['surah hud',11,0,''],['ibrahim 7',14,7,''],['al hijr 45',15,45,''],['israa',17,0,''],['bani israil',17,0,''],['kahf 10',18,10,''],['mariam',19,0,''],['taha',20,0,''],['ta ha 14',20,14,''],['surah hajj',22,0,''],['noor 35',24,35,''],['al qasas 7',28,7,''],['kasas',28,0,''],['luqmaan',31,0,''],['sajda',32,0,''],['saffat',37,0,''],['surah sad',38,0,''],['ghafir',40,0,''],['fusilat',41,0,''],['hujurat',49,0,''],['qaf',50,0,''],['surah qamar',54,0,''],['ar rahman',55,0,''],['surah rehman 13',55,13,''],['waqia',56,0,''],['al waqiah 10',56,10,''],['hashr 22',59,22,''],['mulk',67,0,''],['al haqqah 14',69,14,''],['haqa',69,0,''],['muzzammil',73,0,''],['mudassir',74,0,''],['qiyama',75,0,''],['insan',76,0,''],['naba',78,0,''],['takwir',81,0,''],['fajr 27',89,27,''],['balad',90,0,''],['duha',93,0,''],['zuha',93,0,''],['inshirah',94,0,''],['alaq',96,0,''],['iqra',96,0,''],['qadr',97,0,''],['zilzal',99,0,''],['kausar',108,0,''],['ikhlas',112,0,''],['falak',113,0,''],['lahab',111,0,''],
+['yasin kuwait',36,0,'kuwait'],['maryam cairo 1950s',19,0,'cairo'],['rahman 13 imam shafi mosque',55,13,'imam shafi mosque'],['qasas makkah',28,0,'makkah'],['hashr damascus radio',59,0,'damascus radio'],['yusuf in iraq',12,0,'iraq'],['cairo',0,0,'cairo'],['khatmat al arba',0,0,'khatmat arba'],['makkah',0,0,'makkah'],['syria 1950s',0,0,'syria'],['xqzwv',0,0,'xqzwv'],['yasin 99',36,0,'']];
+const got=await p.evaluate(c=>c.map(x=>{const r=vsParse(x[0]);return [r.su,r.ay,r.words.join(' '),r.alt]}),cases);
+let bad=0;cases.forEach((c,i)=>{const g=got[i];if(g[0]!==c[1]||g[1]!==c[2]||g[2]!==c[3]){bad++;console.log('WRONG',c.join(' | '),'→',JSON.stringify(g))}});
+console.log(cases.length-bad,'of',cases.length,'searches read correctly');
+/* every surah by its own English and Arabic names, and by the English without marks */
+const own=await p.evaluate(()=>SURAHS.flatMap(([a,e],i)=>[a,e,vsLat(e),e.normalize('NFD').replace(/[\u0300-\u036fʿʾ]/g,''),'surah '+e+' 3'].map(q=>[q,vsParse(q).su,i+1])).filter(x=>x[1]!==x[2]));if(own.length){bad+=own.length;console.log('own names wrong',JSON.stringify(own))}
+/* the results: the surah file agrees, places narrow, starts exact to the subtitle timings */
+const res=await p.evaluate(async()=>{const o={};const run=async q=>{vsQ.value=q;await vsSearch();return VS.list};
+  let l=await run('surah yasin ayah 5 khatama al arba');o.arba=l.map(x=>[x.code,x.at]);
+  l=await run('yaseen 5');o.n=l.length;o.file=(await vsSurah(36)).a[5].map(x=>x[0]).filter((x,i,a)=>a.indexOf(x)===i).length;
+  o.dup=l.length-new Set(l.map(x=>x.tr.url)).size;let far=0,un=0;for(const x of l){if(x.how!=='at')continue;await vsExact(x);if(x.how!=='at')un++;else if(Math.abs(x.ex-x.at)>.2)far++}o.far=far;o.un=un;
+  l=await run('yasin');o.su=l.length;o.kw=(await run('yasin kuwait')).map(x=>x.tr.pEn);o.paris=[(await run('yasin parisss')).length,document.querySelector('.vsnote')?.textContent];
+  o.over=[(await run('yasin 99')).length,document.querySelector('.vsnote')?.textContent];o.cairo=(await run('cairo')).length;o.arbaAll=(await run('khatmat al arba')).length;o.none=[(await run('xqzwv')).length,vsOut.textContent];return o});
+console.log(JSON.stringify(res));
+const ok=res.arba.length===1&&res.arba[0][0].startsWith('k:k-arb2:')&&res.n>=res.file&&!res.dup&&!res.far&&res.kw.length&&res.kw.every(x=>/Kuwait/.test(x))&&res.paris[0]===res.su&&res.over[0]===res.su&&res.none[0]===0&&!errs.length;
+console.log(errs.join('\n'),ok&&!bad?'all passed':'FAILED');await b.close();srv.close();process.exit(ok&&!bad?0:1);
