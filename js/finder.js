@@ -115,17 +115,22 @@ const FINDER_EMPTY=new ArrayBuffer(32);
 /* Pacing (v230, 29 Dec 2026; measured for v223). GitHub Pages refuses everything from a phone (429) once it has asked for about 3,000 files
    in a few seconds or 5,000 in a minute, and goes on refusing while it keeps asking. A clip 3 % slow (Al-Haqqah, Imam al-Shafi'i Mosque)
    used that up with speed searches while its verses were still being heard; the few files that then name the recording were refused, and
-   nothing was found. So the index parts take turns: 2,200 at once, then 40 a second; a refusal stops them all for 5 s. */
-const FINDER_NET={burst:2200,rate:40,max:64,tokens:2200,last:0,until:0,live:0,q:[],timer:0,keep:900};
+   nothing was found. So the index parts take turns: 2,000 at once, then
+   40 a second (the melody, verse and app files, about 400, are not counted). Measured on the site itself (29 Dec 2026): once refused, it went on
+   refusing for over a minute although only 64 were asked for every 5 s. So after a refusal one single part is asked for every 6 s, and
+   the others only go on once it is answered. */
+const FINDER_NET={burst:2000,rate:40,max:64,tokens:2000,last:0,until:0,live:0,q:[],timer:0,keep:900,shut:false};
 function finderTokens(){const N=FINDER_NET,now=performance.now();N.tokens=Math.min(N.burst,N.tokens+Math.max(0,now-N.last)/1000*N.rate);N.last=Math.max(now,N.last);return N.tokens}
 function finderPump(){
   const N=FINDER_NET,now=performance.now();finderTokens();
-  while(N.q.length&&N.live<N.max&&N.tokens>=1&&now>=N.until){N.tokens--;N.live++;N.q.shift()()}
-  if(!N.timer&&N.q.length&&N.live<N.max)N.timer=setTimeout(()=>{N.timer=0;finderPump()},Math.max(20,N.until-now));
+  while(N.q.length&&N.live<(N.shut?1:N.max)&&(N.shut||N.tokens>=1)&&now>=N.until){N.tokens=Math.max(0,N.tokens-1);N.live++;N.q.shift()()}
+  if(!N.timer&&N.q.length&&N.live<N.max)N.timer=setTimeout(()=>{N.timer=0;finderPump()},Math.max(25,N.until-now));
 }
-const finderTurn=()=>new Promise(go=>{FINDER_NET.q.push(go);finderPump()});
+/* first: a refused part goes back to the front */
+const finderTurn=first=>new Promise(go=>{FINDER_NET.q[first?"unshift":"push"](go);finderPump()});
 const finderTurnEnd=()=>{FINDER_NET.live--;finderPump()};
-function finderRefused(){const N=FINDER_NET;finderTokens();N.tokens=0;N.until=Math.max(N.until,performance.now()+5000);N.last=N.until}
+function finderRefused(){const N=FINDER_NET;finderTokens();N.tokens=0;N.shut=true;N.until=performance.now()+6000}
+function finderAnswered(){const N=FINDER_NET;if(N.shut&&performance.now()>=N.until)N.shut=false}
 async function finderShardBytes(url,paced){
   const c=FINDER.cache;
   /* speed: asking the phone's saved parts takes about a millisecond each, so only those known to be there are asked for */
@@ -135,9 +140,9 @@ async function finderShardBytes(url,paced){
   /* the site answers "busy" (503/429) when a phone asks for too many parts at once (Dec 2026: one 35 s clip asks for
      about 6,000; on a phone so many failed that the search stopped with "Part of the index couldn't be downloaded").
      A busy answer waits a little longer (about 1 to 4 s) before its next try */
-  for(let k=0;k<(paced&&busy?8:4);k++){
+  for(let k=0;k<(busy===2?30:4);k++){
     if(k&&!(paced&&busy===2))await new Promise(r=>setTimeout(r,(busy?500:200)*2**k+Math.random()*(busy?800:300)));
-    if(paced)await finderTurn();
+    if(paced)await finderTurn(busy===2);
     const ac=window.AbortController?new AbortController():null;const to=ac&&setTimeout(()=>ac.abort(),20000);
     try{
       const r=await fetch(url,ac?{signal:ac.signal}:{});
@@ -145,6 +150,7 @@ async function finderShardBytes(url,paced){
       if(r.status===503||r.status===429)busy=1;
       if(paced&&r.status===429){busy=2;finderRefused()}
       if(!r.ok)throw new Error("http "+r.status);
+      if(paced)finderAnswered();
       const buf=await r.arrayBuffer();
       if(c)finderSave(url,full,buf);
       return buf;
