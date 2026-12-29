@@ -8,7 +8,7 @@ const cut=(a,b)=>{const i=src.indexOf(a);if(i<0)throw new Error('missing '+a);re
   const at=[];for(let i=0;i<6000;i++)N.finderTurn().then(()=>{at.push(now);N.finderTurnEnd()});
   const run=async to=>{while(now<to){for(let k=0;k<200;k++)await null;timers.sort((a,b)=>a[0]-b[0]);if(timers.length&&timers[0][0]<=to){const [t,f]=timers.shift();now=Math.max(now,t);f()}else now=to}for(let k=0;k<200;k++)await null};
   await run(60000);const worst=w=>{let m=0,j=0;for(let i=0;i<at.length;i++){while(at[i]-at[j]>w)j++;m=Math.max(m,i-j+1)}return m};
-  ok(at.length>4000&&worst(60000)<4700&&worst(10000)<2400,`6,000 parts asked for: ${at.length} in the first minute, at most ${worst(10000)} in 10 s (refused from 5,000 and 3,000)`);
+  ok(at.length>4000&&worst(60000)<4700&&worst(10000)<2700,`6,000 parts asked for: ${at.length} in the first minute, at most ${worst(10000)} in 10 s (refused from 5,000 and 3,000)`);
   const n=at.length;N.finderRefused();await run(64900);const m=at.length;await run(70000);ok(m===n&&at.length>m,'a refusal stops every download for 5 s, then they go on'); }
 /* three signs: verse, melody, sound */
 { const mk=ex=>new Function('finderExact',cut('const FINDER_SURE=','/* the search that undoes')+cut('function finderEditOf','const FINDER_WHOLE')+'return finderSure;')(async()=>ex);

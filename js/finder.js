@@ -115,8 +115,8 @@ const FINDER_EMPTY=new ArrayBuffer(32);
 /* Pacing (v230, 29 Dec 2026; measured for v223). GitHub Pages refuses everything from a phone (429) once it has asked for about 3,000 files
    in a few seconds or 5,000 in a minute, and goes on refusing while it keeps asking. A clip 3 % slow (Al-Haqqah, Imam al-Shafi'i Mosque)
    used that up with speed searches while its verses were still being heard; the few files that then name the recording were refused, and
-   nothing was found. So the index parts take turns: 1,800 at once, then 45 a second; a refusal stops them all for 5 s. */
-const FINDER_NET={burst:1800,rate:45,max:64,tokens:1800,last:0,until:0,live:0,q:[],timer:0,keep:900};
+   nothing was found. So the index parts take turns: 2,200 at once, then 40 a second; a refusal stops them all for 5 s. */
+const FINDER_NET={burst:2200,rate:40,max:64,tokens:2200,last:0,until:0,live:0,q:[],timer:0,keep:900};
 function finderTokens(){const N=FINDER_NET,now=performance.now();N.tokens=Math.min(N.burst,N.tokens+Math.max(0,now-N.last)/1000*N.rate);N.last=Math.max(now,N.last);return N.tokens}
 function finderPump(){
   const N=FINDER_NET,now=performance.now();finderTokens();
@@ -358,7 +358,7 @@ async function finderSure(x,dur,eng,places,TM){
 /* the search that undoes the change the melody measured: speed with pitch ("r"), speed alone ("t"), or both apart ("pt") */
 function finderEditOf(x){
   return Math.abs(-x.shift-12*Math.log2(x.k))<0.35?["r",+(1/x.k).toFixed(4)]:Math.abs(x.shift)<0.5?["t",+x.k.toFixed(4)]:["pt",[+(-x.shift).toFixed(2),+x.k.toFixed(4)]]}
-const FINDER_WHOLE={all:110,left:35};   // seconds from the start, and at least so many for these searches
+const FINDER_WHOLE={all:130,left:35};   // seconds from the start, and at least so many for these searches
 function finderEditNote(m,f){
   if(m==="r"){const pct=numFmt(Math.round(Math.abs(1/f-1)*100));return fx("fSpeedNote",{n:pct})}
   if(m==="t"){const pct=numFmt(Math.round(Math.abs(f-1)*100));return fx("fSpeedTempo",{n:pct})}
