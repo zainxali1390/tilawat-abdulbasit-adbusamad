@@ -8,5 +8,6 @@ The box under the finder's buttons (`js/versesearch.js`). "surah yaseen", "36:5"
 - A surah that a recording's label does not name is listed only when a passage of it was heard in a row (surahs share some ayat).
 - New recordings appear by themselves once their subtitles are built.
 - When a recording holds more than what was asked for, a result offers both: "Yā Sīn only" (stops where the surah ends; "yasin 5-10" stops after ayah 10) or "From ayah 5" (plays on), and "Full recording". Moving past the end by hand, or pressing play again, carries on.
+- "Play all" asks first: only that surah or ayah from each recording, one after another, or the full recordings. A search for a place alone plays the full recordings.
 
 Test: `node tools/engine/eval/test_versesearch.mjs`.
