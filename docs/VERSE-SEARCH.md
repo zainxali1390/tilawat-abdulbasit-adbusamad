@@ -11,5 +11,6 @@ The box under the finder's buttons (`js/versesearch.js`). "surah yaseen", "36:5"
 - "Play all" asks first: only that surah or ayah from each recording, one after another, or the full recordings. A search for a place alone plays the full recordings.
 - Play all also asks Mujawwad, Murattal or both when the results have both styles; "yasin murattal" can be typed too.
 - **Style** (`vsStyle`): Murattal are the sets labelled so (Hafs, Warsh, Egyptian Radio 1965, Kuwait Radio, Warsh 1986). The labels of the live and radio recordings do not say, so his pace was measured from the subtitle timings, in seconds per letter: labelled Murattal 0.21–0.41 (Hafs up to 0.38), labelled Mujawwad 0.39–0.91; all 735 other library recordings 0.386 or slower. A Murattal set added later must be added to `VS_MUR`.
+- **Several surahs** (سورة القيامة والطارق والأعلى والغاشية, "fatir and yasin", "qamar 49-55 rahman 1-27"): recordings with all of them in the order typed, those with nothing else first. If none, the same surahs in another order, then those with the most of them; each is said above the list. "These 4 surahs" plays from the first to the end of the last.
 
 Test: `node tools/engine/eval/test_versesearch.mjs`.

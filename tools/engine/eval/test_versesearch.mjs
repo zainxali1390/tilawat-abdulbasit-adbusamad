@@ -13,6 +13,12 @@ const cases=[ // typed, surah, ayah, place words (joined)
 const got=await p.evaluate(c=>c.map(x=>{const r=vsParse(x[0]);return [r.su,r.ay,r.words.join(' '),r.alt]}),cases);
 let bad=0;cases.forEach((c,i)=>{const g=got[i];if(g[0]!==c[1]||g[1]!==c[2]||g[2]!==c[3]){bad++;console.log('WRONG',c.join(' | '),'→',JSON.stringify(g))}});
 console.log(cases.length-bad,'of',cases.length,'searches read correctly');
+/* several surahs, each with its own ayat; places are not taken for surahs */
+const mc=[['سورة القيمة والطارق والأعلى والغاشية','75 86 87 88',''],['qiyamah tariq ala ghashiyah','75 86 87 88',''],['surah fatir and yasin','35 36',''],['qamar 49-55 rahman 1-27 haqqah 1-24','54:49-55 55:1-27 69:1-24',''],['duha, sharh, tin','93 94 95',''],['hashr takwir egyptian radio','59 81','egyptian radio'],['الحاقة و الفجر','69 89',''],['القصص والضحى الكويت','28 93','الكويت'],['ikhlas falaq nas fatiha','112 113 114 1',''],['yasin imam hussein mosque cairo','','imam hussein mosque cairo'],['maryam sayyida zaynab mosque','','sayyida zaynab mosque'],['yusuf muir street mosque','','muir street mosque'],['al imran and nisa','3 4',''],['najm wa qamar','53 54','']];
+const mg=await p.evaluate(c=>c.map(x=>{const r=vsParse(x[0]);return [(r.sus||[]).map(y=>y.su+(y.ay?':'+y.ay+(y.ay2?'-'+y.ay2:''):'')).join(' '),r.words.join(' ')]}),mc);
+mc.forEach((c,i)=>{if(mg[i][0]!==c[1]||mg[i][1]!==c[2]){bad++;console.log('WRONG',c.join(' | '),'→',JSON.stringify(mg[i]))}});
+const mr=await p.evaluate(async c=>{const o=[];for(const q of c){vsQ.value=q;await vsSearch();const l=VS.list;for(const x of l.slice(0,3))await vsExact(x);o.push([q,l.length,VS.note,l.slice(0,3).map(x=>[x.tr.tEn,x.tr.pEn,Math.round(x.ex??-1),x.end&&Math.round(x.end)].join(' | '))])}return o},['سورة القيمة والطارق والأعلى والغاشية','fatir yasin','qamar 49-55 rahman haqqah','ghashiyah ala tariq','baqarah nas kahf','duha sharh tin']);
+console.log(JSON.stringify(mr,null,1));if(!mr[0][3][0].startsWith('Al-Qiyāmah · Aṭ-Ṭāriq · Al-Aʿlā · Al-Ghāshiyah'))bad++;
 /* every surah by its own English and Arabic names, and by the English without marks */
 const own=await p.evaluate(()=>SURAHS.flatMap(([a,e],i)=>[a,e,vsLat(e),e.normalize('NFD').replace(/[\u0300-\u036fʿʾ]/g,''),'surah '+e+' 3'].map(q=>[q,vsParse(q).su,i+1])).filter(x=>x[1]!==x[2]));if(own.length){bad+=own.length;console.log('own names wrong',JSON.stringify(own))}
 /* the results: the surah file agrees, places narrow, starts exact to the subtitle timings */
