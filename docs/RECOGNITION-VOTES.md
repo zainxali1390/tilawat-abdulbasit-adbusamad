@@ -284,3 +284,18 @@ al-Balad not done after 240 s (6,237 refused), al-Kahf 145 s, al-Qasas 205 s and
 hard clip that is not remembered does worse than with v226. Ar-Rahman 23-26 is not in the library and so is not remembered.
 Two faults of long standing were found: LEARN.shared was both a list and a function, so the first lookup of each visit threw and clips
 marked right on the phone weren't recognised either (fixed); and an index rebuild wipes fp/, which holds learned/all.json (not used yet).
+
+## Paced downloads, and three signs as an answer (v230)
+
+A 30 s Al-Haqqah clip played 3 % slow (Imam al-Shafi'i Mosque) was not found on the owner's phone: the speed searches used up what GitHub
+Pages allows (about 3,000 files at once), and the few files that name the recording were then refused.
+
+- Index parts are asked for at most 2,000 at once and then 40 a second. After a refusal, one part every 6 s until it is answered.
+- The verses heard, then the melody of the recordings that recite them, come before the other speed searches.
+- `finderSure`: the ayat heard clearly, the melody (0.75 or more over 80 % of the clip, 0.15 above any other recording) and the sound points at
+  that second and speed (`finderExact`) are together a High match. In 336 passages of 28 s no other performance passed 0.71 with a smaller lead.
+- `finderOwnShards`: a match's exact edges are read from the found recording's own files (46 s became 0.5 s; the same edges on 15 clips).
+
+On the real site, memory off: the clip above in 23-26 s; joined-0 50 s, then 4.5 s; 9,226 parts in one search without a refusal. v229 there: the
+slowed clip with music refused 5,258 times and not found. v230 doesn't find it either. On 25 benchmark clips with a simulated limit v229 found 19
+and an earlier build of v230 18 (that same clip); nothing wrong in either. A clip that is not in the app can still take about 3 minutes.
