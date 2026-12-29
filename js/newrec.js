@@ -5,7 +5,8 @@
 const NEW_RECS=[
   {id:"2026-12-hud-aqsa-1965",file:"rn-032.mp3"},
   {id:"2026-12-qiyamah-egr-1950s",file:"egr-010.mp3"},
-  {id:"2026-12-qamar-takwir-un030",file:"un-030.mp3"}
+  {id:"2026-12-qamar-takwir-un030",file:"un-030.mp3"},
+  {id:"2026-12-hijr-damascus-sy050",file:"sy-050.mp3"}
 ];
 const NR_KEY="seenNewRecs";
 function nrSeen(){try{return JSON.parse(localStorage.getItem(NR_KEY)||"[]")}catch(e){return[]}}
