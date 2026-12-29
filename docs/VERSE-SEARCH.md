@@ -9,5 +9,7 @@ The box under the finder's buttons (`js/versesearch.js`). "surah yaseen", "36:5"
 - New recordings appear by themselves once their subtitles are built.
 - When a recording holds more than what was asked for, a result offers both: "Yā Sīn only" (stops where the surah ends; "yasin 5-10" stops after ayah 10) or "From ayah 5" (plays on), and "Full recording". Moving past the end by hand, or pressing play again, carries on.
 - "Play all" asks first: only that surah or ayah from each recording, one after another, or the full recordings. A search for a place alone plays the full recordings.
+- Play all also asks Mujawwad, Murattal or both when the results have both styles; "yasin murattal" can be typed too.
+- **Style** (`vsStyle`): Murattal are the sets labelled so (Hafs, Warsh, Egyptian Radio 1965, Kuwait Radio, Warsh 1986). The labels of the live and radio recordings do not say, so his pace was measured from the subtitle timings, in seconds per letter: labelled Murattal 0.21–0.41 (Hafs up to 0.38), labelled Mujawwad 0.39–0.91; all 735 other library recordings 0.386 or slower. A Murattal set added later must be added to `VS_MUR`.
 
 Test: `node tools/engine/eval/test_versesearch.mjs`.
