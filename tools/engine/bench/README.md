@@ -41,6 +41,7 @@ See [docs/RECOGNITION-VOTES.md](../../../docs/RECOGNITION-VOTES.md) for details 
 | v225 | a weak card whose sound points and melody exclude each other is dropped | see GitHub | | | |
 | v226 | whole pitch steps over the whole clip for 25-90 s | 162 | 157 | 0 | 0 |
 | v227 | the finder of v219 again, at the owner's request | see v219 | | | |
-| v230 | downloads paced under GitHub's limit; verses and melody before the speed guesses; edges from the recording's own files | see GitHub | | | |
+| v230 | downloads paced under GitHub's limit; verses and melody before the speed guesses; edges from the recording's own files | 157 of 163 found, 0 wrong, gate FAIL (lost h12-pitch-5, h17-pitch+6, h23-social_slow_music, h24-social_pt; gained h26-hall; run 52587701862) | | | |
+| v235 | every edit tried at once on a shared set of index parts (`finderPointed`); time limit for the echo searches run ahead | see GitHub | | | |
 
 \* Only the runs v210 ended without a card were run again (the change acts on no others); the full run on GitHub then gave the same 161.
