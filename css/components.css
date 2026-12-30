@@ -861,3 +861,20 @@ body:not(.light) .pp{background:linear-gradient(180deg,#eed59e,#d3b06e);color:#1
 .nrtx small:empty{display:none}
 .nrlater{display:block;margin:8px auto 0;padding:6px 14px;font-size:13px;color:var(--muted)}
 html:not([dir=rtl]) .nrtx small[lang=ar]{text-align:left}
+
+/* account */
+.li[hidden]{display:none}
+.achead{text-align:center;padding:10px 12px 20px}
+.achead h2{font-family:var(--serif);font-weight:600;font-size:23px;color:var(--gold);margin:14px 0 6px}
+.achead p{color:var(--muted);font-size:14px;line-height:1.55;margin:0 auto;max-width:330px}
+.acic{display:grid;place-items:center;width:68px;height:68px;margin:0 auto;border-radius:50%;border:1.5px solid var(--gold);background:var(--surface);color:var(--gold);font-family:var(--serif);font-size:28px}
+.acic svg{width:28px;height:28px}
+.achead .acst{display:flex;align-items:center;justify-content:center;gap:6px;margin-top:10px;color:var(--gold)}
+.achead .acst.bad{color:#d0504a}
+.acst svg{width:16px;height:16px;flex:none}
+.acli{padding:12px 16px}
+.acn{color:var(--gold);font-weight:600}
+.acnote{text-align:center;color:var(--muted);font-size:12.5px;line-height:1.55;margin:14px 10px 0}
+.acnote a{color:var(--gold)}
+.acend{margin-top:18px}
+.btn-gold[disabled]{opacity:.6}

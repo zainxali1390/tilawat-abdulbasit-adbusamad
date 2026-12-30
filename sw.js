@@ -28,7 +28,7 @@ const SHELL = [
   './js/icons.js', './js/storage.js', './js/utils.js', './js/ui.js', './js/recitations.js', './js/library.js',
   './js/lockart.js', './js/player.js', './js/pins.js', './js/mushaf.js', './js/mushaf-book.js', './js/navigation.js', './js/share.js', './js/playlists.js', './js/fp.js', './js/ayah.js', './js/subtitles.js',
   './js/engine/ingest.js', './js/engine/features.js', './js/engine/melody.js', './js/engine/archive.js', './js/engine/candidates.js', './js/engine/match.js', './js/engine/verify.js', './js/engine/voice.js', './js/engine/pipeline.js',
-  './js/finder.js', './js/learn.js', './js/finder-local.js', './js/life.js', './js/download.js', './js/listplay.js', './js/fpop.js', './js/versesearch.js', './js/newrec.js',
+  './js/finder.js', './js/learn.js', './js/finder-local.js', './js/life.js', './js/download.js', './js/listplay.js', './js/fpop.js', './js/versesearch.js', './js/newrec.js', './js/account.js',
   './js/app.js', './js/pwa.js',
   './assets/images/splash-cut.webp',
   './assets/icons/basit-32.png', './assets/icons/basit-180.png', './assets/icons/basit-192.png',
