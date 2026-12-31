@@ -81,7 +81,7 @@ Object.assign(I18N.fr,{fTitle:"Retrouver une récitation"});Object.assign(I18N.d
    Yanbou Majlis bot. Empty: every search runs on the phone. When the server can't be reached the phone searches. */
 const FINDER_SERVER="";
 /* the finder's own version: change it with every change to how clips are searched (remembered weak answers are dropped) */
-const FINDER_ALGO="v235";
+const FINDER_ALGO="v236";
 const FINDER_EDIT_SECS=25;
 const FINDER={base:"fp/",man:null,manErr:null,shards:new Map(),busy:false,cache:null,exclude:null};
 const fx=(k,o)=>t(k).replace(/\{(\w)\}/g,(_,x)=>o[x]);
@@ -337,9 +337,9 @@ async function finderNarrowShards(cands,dur){
    points, near that second (1-3 small files). The best one that confirms there is then searched in the whole index, which decides */
 const FINDER_EXACT={near:[0,0.0015,-0.0015,0.003,-0.003,0.0045,-0.0045,0.006,-0.006,0.0075,-0.0075,0.009,-0.009],pitch:[0,0.05,-0.05,0.1,-0.1,0.15,-0.15],kpt:[0,0.003,-0.003,0.006,-0.006]};
 async function finderExact(x,dur,at,m,f){
-  if(dur>90||!await finderRecOk())return null;
-  const loc=await finderNarrowShards([{code:at.code,t:at.start}],dur);if(!loc)return null;
-  const E=FINDER_EXACT,l=m==="pt"?E.kpt.flatMap(k=>E.pitch.map(p=>[+(f[0]+p).toFixed(2),+(f[1]*(1+k)).toFixed(4)])):E.near.map(k=>+(f*(1+k)).toFixed(4));
+  if(dur>90||!await finderRecOk())return undefined;   // undefined: it couldn't be checked; null: checked, and nothing confirms there
+  const loc=await finderNarrowShards([{code:at.code,t:at.start}],dur);if(!loc||loc.miss)return undefined;
+  const E=FINDER_EXACT,l=m==="pt"||m==="e"?E.kpt.flatMap(k=>E.pitch.map(p=>[+(f[0]+p).toFixed(2),+(f[1]*(1+k)).toFixed(4)])):E.near.map(k=>+(f*(1+k)).toFixed(4));
   let best=null;
   for(let i=0;i<l.length;i++){if(i%4===3)await new Promise(r=>setTimeout(r,0));
     const {blocks}=finderPlan(x,l[i],m,900,finderEditDens(3));for(const b of blocks)b.c=finderVote(b.lms,loc.shards,loc.man.tunit||1,true);
@@ -367,11 +367,12 @@ async function finderSure(x,dur,eng,places,TM){
    A chance match gets 3 points (seldom 4), and only 3-23 recordings a clip get that far, so each is looked at closely on its own sound
    points (1-3 small files; at that edit first, then finderExact), and what
    confirms there is searched in the whole index, which alone decides. late(): time to stop; wait(): waits
-   for enough turns to download. Returns like fixSearch, or null */
-const FINDER_POINT={minDur:10,step:250,look:2,max:3000,votes:3,secs:3,close:30,gate:5,real:3,until:95};   // until: seconds from the start
-async function finderPointed(x,dur,man,late,TM,wait){
+   for enough turns to download. Returns like fixSearch, or null. echo: the echo removed and every
+   whole semitone, for a clip with a clear echo and no beat (echoLook 0.1 or more: 15 of 15 echo clips; music alone gave 0.06) */
+const FINDER_POINT={minDur:10,step:250,look:2,max:3000,votes:3,secs:3,close:30,gate:5,real:3,until:95,skip:1500,echo:0.1};   // until: seconds from the start; skip: from so many parts on the fixed searches are left out
+async function finderPointed(x,dur,man,late,TM,wait,echo){
   const R=FINDER_POINT;if(dur<R.minDur||dur>90||!await finderRecOk())return null;
-  const seen=new Set(),L=finderEditList(dur).filter(([m,f])=>{const k=m+JSON.stringify(f);if(seen.has(k))return false;seen.add(k);return true}),A=[];
+  const seen=new Set(),L=(echo?[0,1,2,3,4,5,6,7,8].flatMap(q=>q?[["e",[q,1]],["e",[-q,1]]]:[["e",[0,1]]]):finderEditList(dur)).filter(([m,f])=>{const k=m+JSON.stringify(f);if(seen.has(k))return false;seen.add(k);return true}),A=[];
   /* over 30 s: 22 s of its middle, since a small error in the speed spreads the points of a long clip over many offsets */
   const sr=FPRINT.FP.sr,y=dur>30?x.slice(Math.floor((dur/2-11)*sr),Math.floor((dur/2+11)*sr)):x,yd=y.length/sr;
   for(const [m,f] of L){A.push(finderPlan(y,f,m,1e9,[...FPRINT.QUERY,1]).blocks[0].lms);if(A.length%6===0)await new Promise(r=>setTimeout(r,0))}
@@ -399,7 +400,7 @@ async function finderPointed(x,dur,man,late,TM,wait){
     const got=await finderFetchAll(w.map(z=>z[1]<<4),(a,b)=>finderStatus(t("fSpeed"),"",Math.min(1,(n+a)/R.max)),false);
     for(const [,s] of w){if(got.has(s))have.set(s,got.get(s));for(const [j,k] of left.get(s))cov[j]+=k;left.delete(s)}
     n+=w.length;if(n%(R.step*R.look)===0)h=await look()}
-  TM.pointN=n;return h}
+  TM[echo?"pointE":"pointN"]=n;return h}
 /* the search that undoes the change the melody measured: speed with pitch ("r"), speed alone ("t"), or both apart ("pt") */
 function finderEditOf(x){
   return Math.abs(-x.shift-12*Math.log2(x.k))<0.35?["r",+(1/x.k).toFixed(4)]:Math.abs(x.shift)<0.5?["t",+x.k.toFixed(4)]:["pt",[+(-x.shift).toFixed(2),+x.k.toFixed(4)]]}
@@ -408,6 +409,7 @@ function finderEditNote(m,f){
   if(m==="r"){const pct=numFmt(Math.round(Math.abs(1/f-1)*100));return fx("fSpeedNote",{n:pct})}
   if(m==="t"){const pct=numFmt(Math.round(Math.abs(f-1)*100));return fx("fSpeedTempo",{n:pct})}
   const sm=m==="p"?f:f[0];
+  if(m==="e"&&Math.abs(sm)<0.25)return t("fEchoNote");
   if(m==="pt"&&Math.abs(f[1]-1)>=0.04&&Math.abs(f[0]-12*Math.log2(f[1]))<0.6)return fx("fSpeedNote",{n:numFmt(Math.round(Math.abs(f[1]-1)*100))});
   return fx("fPitchNote",{n:(sm>0?"+":"−")+numFmt(Math.abs(sm))})+(m==="pt"&&Math.abs(f[1]-1)>=0.02?" "+fx("fSpeedTempo",{n:numFmt(Math.round(Math.abs(f[1]-1)*100))}):"");
 }
@@ -1209,7 +1211,10 @@ async function finderRun(blob,part){
            sound points confirm only within about 0.02 semitone of the true change, closer than the melody measures it
            (Dec 2026: a 100 s Johannesburg 1966 clip measured +1.07; +1.08 to +1.12 confirmed, +1.05 and +1.14 found nothing). A long clip (over 60 s, often cut and
            joined by its editor) is also searched over its first 35 s, as the second chance below */
-        const ex=await finderExact(dec.x,dur,x,m,f).catch(()=>null);TM.exact=ex?[m,ex]:0;
+        const ex=await finderExact(dec.x,dur,x,m,f).catch(()=>undefined);TM.exact=ex?[m,ex]:0;
+        /* checked closely on that very recording, at 35 pitches or 13 speeds around, and nothing there: five whole searches more (15 s each at
+           the site's pace) don't find it either */
+        if(ex===null&&dur<=60)continue;
         if(ex)try{const res2=await finderSearch(dec.x,(a,b)=>finderStatus(t("fChecking"),"",a/b),ex,m,900,finderEditDens(3)),r2=finderSections(res2,true);
           if(r2.some(r=>r.level==="confirmed"))return {res2,r2,m,f:ex,note:finderEditNote(m,ex)}}catch(e){}
         const fs=m==="pt"?[0,0.04,-0.04,0.08,-0.08].map(d=>d?[+(f[0]+d).toFixed(2),f[1]]:f):[f];
@@ -1301,10 +1306,12 @@ async function finderRun(blob,part){
         ahead.g=await finderGuide(blob,ingP);ahead.guided=true;const g=ahead.g;
         const l=[...(g?[g.r?["r",g.r]:["pt",[g.semis,g.k]]]:[]),...musOf(finderEditList(dur)),["f",1],["ef",g?[g.semis,g.k]:[0,1]],["e",g?[g.semis,g.k]:[0,1]]];
         {const e=finderEditList(dur);l.push(...e.slice(0,e.common-12))}
-        l.push(null,...ladOf(g));   // null: every edit at once (finderPointed); then the echo ladder: an echo mostly hides the verses from the speech model too
+        const lad=ladOf(g),ec=lad.length&&lookOf().score>=FINDER_POINT.echo;l.push(...(ec?[{echo:1},...lad,{}]:[{},...lad]));   // {}: every edit at once (finderPointed). The echo ladder: an echo mostly hides the verses from the speech model too
         for(const it of l){
-          if(!it){if(S.fPointOff)continue;const h=await finderPointed(dec.x,dur,man,()=>stopAhead||pointLate(),TM,turns).catch(()=>null);if(stopAhead)return false;ahead.pointed=true;if(h){ahead.point=h;return true}continue}
-          if(ahead.pointed&&heardAll&&pointLate())break;   // the 16 echo searches had no time limit: over 200 s for a clip with music (v234)
+          if(!Array.isArray(it)){if(S.fPointOff)continue;
+            const h=await finderPointed(dec.x,dur,man,()=>stopAhead||pointLate(),TM,turns,it.echo).catch(()=>null);if(stopAhead)return false;
+            if(!it.echo)ahead.pointed=true;if(h){ahead.point=h;return true}continue}
+          if((ahead.pointed?pointLate():performance.now()-T0>FINDER_WHOLE.all*1000)&&heardAll)break;   // the 16 echo searches had no time limit: over 200 s for a clip with music (v234)
           const [m,f,dn]=it;
           await turns();if(stopAhead)return false;
           const r=await finderSearch(dec.x,null,f,m,budOf(dn,m),finderEditDens(dn));ahead.set(aKey(m,f,dn),r);
@@ -1352,7 +1359,7 @@ async function finderRun(blob,part){
       const checks=new Set([eAt,lAt+lad.length,lAt+lad.length+12]);let followed=false;const probeAt=lAt+lad.length+12;let tB=0;const tL=performance.now();
       /* every edit at once first (finderPointed); the searches below only when it points at nothing */
       if(!part&&!S.fPointOff){let h=ahead.point||null;if(!h&&!ahead.pointed)try{h=await finderPointed(dec.x,dur,man,pointLate,TM)}catch(e){console.warn("point",e)}mark("point");
-        if(h){searches.push(h.res2);list=h.r2;res=h.res2;edit={mode:h.m,f:h.f};TM.pitchFix=h.f;notes.push(h.note);tries.length=0}}
+        if(h){searches.push(h.res2);list=h.r2;res=h.res2;edit={mode:h.m,f:h.f};TM.pitchFix=h.f;notes.push(h.note);if(h.m==="e"&&Math.abs(h.f[0])>=0.25)notes.push(t("fEchoNote"));tries.length=0}}
       for(let i=0;i<tries.length;i++){
         /* a time limit for the searches after the 12 common ones (Dec 2026, at the user's request): first all of them ran
            (a minute or more and up to 60 MB on a phone for a clip that is not in the app), then none (71 of 87 heavily
@@ -1362,6 +1369,8 @@ async function finderRun(blob,part){
         /* and for the whole search: with the downloads paced (FINDER_NET) a clip that is not in the app took over 3 minutes to say so */
         if(!part&&i>2&&performance.now()-Math.max(T0+FINDER_WHOLE.all*1000,tL+FINDER_WHOLE.left*1000)>0){TM.cut=i;break}
         const [m,f,dn]=tries[i];
+        /* every edit was tried at once (finderPointed): only what the searches run ahead already have is read here */
+        if(!part&&(TM.pointN||0)>=FINDER_POINT.skip&&!ahead.has(aKey(m,f,dn))){TM.cut=i;break}
         /* the next two searches' index parts download meanwhile */
         for(const nx of tries.slice(i+1,i+3))if(!ahead.has(aKey(...nx))&&!ahead.has(aKey(m,f,dn))){const [m1,f1,d1]=nx;finderPrefetch(dec.x,m1,f1,budOf(d1,m1),finderEditDens(d1))}
         const res2=ahead.get(aKey(m,f,dn))||await finderSearch(dec.x,(a,b)=>finderStatus(t("fSpeed"),"",Math.min(1,Math.max((i+a/b)/tries.length,tB?(probeAt+1)/tries.length+(1-(probeAt+1)/tries.length)*(performance.now()-tB)/(FINDER_EDIT_SECS*1000):0))),f,m,budOf(dn,m),finderEditDens(dn)),r2=finderSections(res2,true);TM.tries=i+1;keepVotes(res2,m,f);
