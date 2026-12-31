@@ -361,6 +361,15 @@ async function finderSure(x,dur,eng,places,TM){
   const [m,f]=finderEditOf(a),ex=await finderExact(x,dur,a,m,f);TM.sure=[a.code,+a.mel.toFixed(2),ex||0];if(!ex)return null;
   return {code:a.code,n:1,of:1,win:Math.round(len),high:true,clipA:a.clipA,clipB:a.clipB,start:a.start,end:a.start+len*a.k,k:a.k,shift:a.shift,score:a.mel,copies:(part&&part.copies)||[]};
 }
+/* the melody guide's three best recordings, also when its melody is too weak to be trusted (under 0.75): each is checked closely at its own
+   second and change (finderExact, 1-3 small files), and only a search of the whole index that confirms is an answer. An 86 s Al-Baqarah clip
+   (63695) had the right recording and second first, at 0.49 (v236, 31 Dec 2026) */
+async function finderLeads(x,dur,TM,stop){
+  for(const a of (FINDER.leads||[]).slice().sort((a,b)=>b.score-a.score).slice(0,3)){
+    if(stop())return null;const [m,f0]=finderEditOf(a),f=await finderExact(x,dur,a,m,f0).catch(()=>null);if(!f||stop())continue;
+    const res2=await finderSearch(x,null,f,m,900,finderEditDens(3)),r2=finderSections(res2,true);
+    if(r2.some(r=>r.level==="confirmed")){TM.lead=a.code;return {res2,r2,m,f,note:finderEditNote(m,f)}}}
+  return null}
 /* which edit to search for (v235, 30 Dec 2026). The fixed edit searches each need 400-900 index parts of their own, and at the pace the site
    allows (FINDER_NET) only about 18 of the 64 fit in the time. So one set of parts is chosen that serves all the edits at once: those holding
    most of the sound points of the edits that have the fewest so far. Trying all 64 on the parts already here takes well under a second.
@@ -1121,6 +1130,7 @@ function finderFollowUp(tries,searches){
   return best&&best.f;
 }
 async function finderGuide(blob,ingP){
+  FINDER.leads=[];   // never those of the clip before
   try{
     if(!window.ENGINE||!ENGINE.ingest||!window.MELODY||!window.ARCHIVE)return null;
     const ing=(ingP&&await ingP)||await ENGINE.ingest(blob,{maxSecs:90}),q=MELODY.unpack(MELODY.pack(MELODY.f0(ing.pcm)));
@@ -1139,6 +1149,7 @@ async function finderGuide(blob,ingP){
       const a0=Math.max(0,Math.round((v.t-15)*FPS)),z0=Math.min(ref.length,Math.round((v.t+q.length/FPS*1.6+15)*FPS));
       if(z0-a0<q.length*0.8)continue;
       const r=MELODY.match(q,ref.subarray(a0,z0),{tempi:TT}),a=r.score>0?{...r,at:a0/FPS+r.at}:{score:0};
+      if(a.score>=0.4)FINDER.leads.push({code,start:a.at,k:a.k,shift:a.shift,score:a.score});
       if(a.score>0&&(!best||a.score>best.score))best={...a,code}}
     if(!best||best.score<0.75)return null;
     /* shift = recording minus clip; a clip raised by s semitones gives -s (octave errors folded) */
@@ -1307,10 +1318,11 @@ async function finderRun(blob,part){
       const turns=async()=>{while(!stopAhead&&!heardAll&&finderTokens()<FINDER_NET.keep)await new Promise(r=>setTimeout(r,250))};
       const run=async()=>{
         ahead.g=await finderGuide(blob,ingP);ahead.guided=true;const g=ahead.g;
-        const l=[...(g?[g.r?["r",g.r]:["pt",[g.semis,g.k]]]:[]),...(lookOf().beat?[{max:1500}]:[]),...musOf(finderEditList(dur)),["f",1],["ef",g?[g.semis,g.k]:[0,1]],["e",g?[g.semis,g.k]:[0,1]]];
+        const l=[...(g?[g.r?["r",g.r]:["pt",[g.semis,g.k]]]:[]),{lead:1},...(lookOf().beat?[{max:1500}]:[]),...musOf(finderEditList(dur)),["f",1],["ef",g?[g.semis,g.k]:[0,1]],["e",g?[g.semis,g.k]:[0,1]]];
         {const e=finderEditList(dur);l.push(...e.slice(0,e.common-12))}
         const lad=ladOf(g),ec=lad.length&&lookOf().score>=FINDER_POINT.echo;l.push(...(ec?[{echo:1,max:1500},{max:2000},{echo:1,max:1500},...lad]:[{},...lad]));   // {}: every edit at once (finderPointed). The echo ladder: an echo mostly hides the verses from the speech model too
         for(const it of l){
+          if(it.lead){const h=await finderLeads(dec.x,dur,TM,()=>stopAhead).catch(()=>null);if(stopAhead)return false;if(h){ahead.point=h;return true}continue}
           if(!Array.isArray(it)){if(S.fPointOff)continue;
             const h=await finderPointed(dec.x,dur,man,()=>stopAhead||pointLate(ec),TM,turns,it.echo,it.max).catch(()=>null);if(stopAhead)return false;
             if(!it.echo)ahead.pointed=true;if(h){ahead.point=h;return true}continue}
@@ -1322,7 +1334,9 @@ async function finderRun(blob,part){
           await new Promise(r=>setTimeout(r,0))}
         return false};
       const h=await new Promise(res=>{let n=2;const end=v=>{if(v)res(v);else if(!--n)res(null)};
-        verseProbe().then(h=>{heardAll=true;if(h)stopAhead=true;end(h)},()=>{heardAll=true;end(null)});
+        /* nothing recognised: heard once more 9 % slower and lower, which undoes the usual raised voice (v236: an Ar-Rahman clip, +1.6 semitones
+           and 5 % faster under hall echo, named no ayah as it was and 55:12-13 slowed down). The searches go on meanwhile */
+        verseProbe().then(h=>h||vstop||stopAhead||(early&&early.some(v=>v&&v.place))?h:verseProbe(0.91)).then(h=>{heardAll=true;if(h)stopAhead=true;end(h)},()=>{heardAll=true;end(null)});
         run().then(w=>{if(w){vstop=true;AYAH.onModel=null;TM.ahead=1}if(w)res(null);else end(null)},()=>end(null))});mark("vfirst");
       if(h&&!h.stretch){TM.vfirst=1;searches.push(h.res2);list=h.r2;res=h.res2;edit={mode:h.m,f:h.f};TM.pitchFix=h.f;notes.push(h.note)}}
     if(!list.some(r=>r.level==="confirmed")&&!stretch){
