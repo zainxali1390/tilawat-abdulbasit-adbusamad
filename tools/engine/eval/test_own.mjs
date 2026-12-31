@@ -45,7 +45,7 @@ await A.evaluate(()=>{localStorage.removeItem('abq-fcache');OWN.list=[];OWN.mine
 /* offline: kept and sent later */
 down=true;await A.evaluate(async()=>{const r=finderLast[0],x=await learnClip(),e=await ownEntry(r,x);e.id='own-later-1';e.start+=200;e.end+=200;e.lm=learnPack(learnUnpack(e.lm).map(([h,t])=>[h^77,t]));await ownSend([e])});ok(await A.evaluate(()=>ownQ().length)===1&&count()===1,'no connection: kept on the phone');
 down=false;await A.evaluate(()=>ownFlush());ok(count()===2&&await A.evaluate(()=>ownQ().length)===0,'sent when it is back');
-await A.evaluate(()=>{OWN.total=null;_fPopClose();ownSheet()});await A.waitForTimeout(500);if(SHOT)await A.screenshot({path:SHOT+'/own2.png'});await A.evaluate(()=>closeSheet());
+await A.evaluate(()=>{OWN.total=null;_fPopClose();ownSheet()});await A.waitForTimeout(3000);if(SHOT)await A.screenshot({path:SHOT+'/own2.png'});await A.evaluate(()=>closeSheet());
 /* foreign text in the list never reaches the page */
 const good=JSON.parse(files['m1.json'].tx).entries[0],X='<img src=x onerror=alert(1)>';
 const n=await C.evaluate(([g,X])=>[{...g,code:X},{...g,id:X},{...g,start:X},{...g,level:X},{...g,lm:X},{...g,k:9},null,7,{...g,v4:[X,1,1,1]},{...g,copies:[{code:X,start:0,end:1}]},{...g,card:{note:X}}].map(ownClean).map(x=>x&&JSON.stringify(x).includes('<')),[good,X]);

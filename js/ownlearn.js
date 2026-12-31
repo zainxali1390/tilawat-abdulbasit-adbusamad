@@ -8,7 +8,7 @@
 const OWN={repo:"zainxali1390/tilawat-finder-memory",api:"https://api.github.com/repos/",raw:"https://raw.githubusercontent.com/",
   key:"abq-ownkey",q:"abq-ownq",list:[],at:0,fresh:3e5,part:6e5,maxQ:20,parts:20,wait:4000,busy:null};
 Object.assign(I18N.en,{owTitle:"Everyone's memory",owTx:"With the key on this phone, every clip it recognises as a confirmed match is remembered in everyone's app. Weaker matches are added only when you tap Yes. Only numbers made from the sound are sent, never the clip.",
-  owPh:"Paste the key",owOn:"Turn on",owOff:"Turn off on this phone",owIs:"On. {n} clips remembered for everyone.",owWait:"{n} waiting to be sent.",owBad:"This key can't add to the list. Check that it is for tilawat-finder-memory with Contents: Read and write.",
+  owPh:"Paste the key",owOn:"Turn on",owOff:"Turn off on this phone",owIs:"On. Clips remembered for everyone: {n}.",owWait:"Waiting to be sent: {n}.",owBad:"This key can't add to the list. Check that it is for tilawat-finder-memory with Contents: Read and write.",
   owNet:"Could not reach GitHub. Try again.",owDone:"Remembered for everyone",owLater:"Not sent yet. It will be sent with the next search.",owKey:"The key no longer works. Paste a new one in About.",owDel:"Remove this clip from everyone's app?",owGone:"Removed for everyone"});
 Object.assign(I18N.ar,{owTitle:"ذاكرة الجميع",owTx:"بوجود المفتاح على هذا الهاتف، يُحفظ كل مقطع يتعرّف عليه بنتيجة مؤكدة في تطبيق الجميع. النتائج الأضعف تُضاف فقط عند الضغط على نعم. تُرسَل أرقام من الصوت فقط، ولا يُرسَل المقطع أبدًا.",
   owPh:"ألصق المفتاح",owOn:"تشغيل",owOff:"إيقاف على هذا الهاتف",owIs:"مفعّل. {n} مقطعًا محفوظًا للجميع.",owWait:"{n} بانتظار الإرسال.",owBad:"هذا المفتاح لا يستطيع الإضافة إلى القائمة.",
