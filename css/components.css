@@ -863,3 +863,10 @@ body:not(.light) .pp{background:linear-gradient(180deg,#eed59e,#d3b06e);color:#1
 .nrtx small:empty{display:none}
 .nrlater{display:block;margin:8px auto 0;padding:6px 14px;font-size:13px;color:var(--muted)}
 html:not([dir=rtl]) .nrtx small[lang=ar]{text-align:left}
+/* everyone's memory: the key (js/ownlearn.js) */
+.ownbox{padding:4px 4px 10px}
+.ownbox p{margin:0 0 14px;font-size:13.5px;line-height:1.6;color:var(--muted)}
+.ownbox .ownst{color:var(--text)}
+.ownbox .ownmsg{color:var(--gold)}
+.ownbox input{width:100%;height:46px;margin:0 0 14px;padding:0 14px;border-radius:12px;border:1px solid var(--line);background:var(--card);color:var(--text);font-size:16px}
+.ownbox button{width:100%;height:46px}

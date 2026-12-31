@@ -70,6 +70,18 @@ When a check fails, the clip is simply searched as before. Nothing wrong is show
   confirmed."
 - **The next person** with the same TikTok edit, echo copy or bad copy gets the card at once.
 
+### 1.3 Everyone's memory: the owner's phone (v237, no server)
+
+- `js/ownlearn.js`. The list is `m1.json`, `m2.json`, … in the public repository `tilawat-finder-memory`; every phone reads it when a
+  clip is searched (kept 5 minutes; 4 s limit; without it the search goes on as before).
+- **Only a phone with the key adds to it.** The key is a GitHub fine-grained token for that one repository (Contents: read and write),
+  typed in under About (five taps on the version). It stays on the phone and is sent only to api.github.com.
+- **Added by itself:** each *confirmed* card of a search. **Added on ✓:** any level. Not added twice. Without a connection it waits on the phone.
+- **✗** on a card from this list, on that phone, offers to take the entry out for everyone.
+- **What others see:** "High confidence" at most, after the same same-audio check as `data/found-clips.json` (60 moments and half of them).
+- Entries are read as data only: every field is checked and the card is built from numbers and known codes.
+- Test: `tools/engine/eval/test_own.mjs`.
+
 ## 2. A harder test set (Goal B, first step)
 
 `tools/engine/eval/make_hard.py` has 16 new edit types, reproducible from the seed:

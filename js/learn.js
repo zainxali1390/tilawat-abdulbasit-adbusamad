@@ -120,7 +120,7 @@ async function learnLookup(x,dur,blob){
        94 other clips 0.07 at most; another recitation over the same loud nasheed bed 0.39) */
     if(blob&&!(e.checked&&al.s>=60&&al.s>=0.5*al.share)&&!(await learnMelodyOk(blob,r,al.s/Math.max(1,al.share))))continue;
     /* from the shared memory: at most "high", never "confirmed" (it adds to the index, it does not overrule it) */
-    if(e.shared){r.learned=null;r.learnedShared=true;if(r.level==="confirmed")r.level="high"}
+    if(e.shared){r.sharedId=e.id;r.learned=null;r.learnedShared=true;if(r.level==="confirmed")r.level="high"}
     out.push(r)}
   if(!out.length)return null;
   out.sort((a,b)=>a.clipA-b.clipA);
