@@ -81,7 +81,7 @@ Object.assign(I18N.fr,{fTitle:"Retrouver une récitation"});Object.assign(I18N.d
    Yanbou Majlis bot. Empty: every search runs on the phone. When the server can't be reached the phone searches. */
 const FINDER_SERVER="";
 /* the finder's own version: change it with every change to how clips are searched (remembered weak answers are dropped) */
-const FINDER_ALGO="v236";
+const FINDER_ALGO="v238";
 const FINDER_EDIT_SECS=25;
 const FINDER={base:"fp/",man:null,manErr:null,shards:new Map(),busy:false,cache:null,exclude:null};
 const fx=(k,o)=>t(k).replace(/\{(\w)\}/g,(_,x)=>o[x]);
@@ -365,6 +365,7 @@ async function finderSure(x,dur,eng,places,TM){
    second and change (finderExact, 1-3 small files), and only a search of the whole index that confirms is an answer. An 86 s Al-Baqarah clip
    (63695) had the right recording and second first, at 0.49 (v236, 31 Dec 2026) */
 async function finderLeads(x,dur,TM,stop){
+  if(finderRepeats(x))return null;
   for(const a of (FINDER.leads||[]).slice().sort((a,b)=>b.score-a.score).slice(0,3)){
     if(stop())return null;const [m,f0]=finderEditOf(a),f=await finderExact(x,dur,a,m,f0).catch(()=>null);if(!f||stop())continue;
     const res2=await finderSearch(x,null,f,m,900,finderEditDens(3)),r2=finderSections(res2,true);
@@ -379,8 +380,14 @@ async function finderLeads(x,dur,TM,stop){
    for enough turns to download. Returns like fixSearch, or null. echo: the echo removed and every
    whole semitone, for a clip with a clear echo and no beat (echoLook 0.1 or more: 15 of 15 echo clips; music alone gave 0.06) */
 const FINDER_POINT={minDur:10,step:250,look:2,max:3000,votes:3,secs:3,close:30,gate:5,real:3,until:95,skip:1500,echo:0.1};   // until: seconds from the start; skip: from so many parts on the fixed searches are left out
+/* a sound that only repeats itself (steady tones, a beat): nearly all points of a clip with a voice are different ones (0.92 or more in 60
+   clips, with echo, a nasheed or music under it too), those of a tone with a beat 0.47, and 64 edits of so few points agree with some
+   recording by chance (v236: a Confirmed card for 20 s of tones). Such a clip is left to the searches that ask for more */
+function finderRepeats(x){
+  if(FINDER.rep&&FINDER.rep.x===x)return FINDER.rep.r;
+  const l=FPRINT.fingerprint(x,FPRINT.QUERY),r=l.length>0&&new Set(l.map(q=>q[0])).size<.7*l.length;FINDER.rep={x,r};return r}
 async function finderPointed(x,dur,man,late,TM,wait,echo,max){
-  const R={...FINDER_POINT,max:max||FINDER_POINT.max};if(dur<R.minDur||dur>90||!await finderRecOk())return null;
+  const R={...FINDER_POINT,max:max||FINDER_POINT.max};if(dur<R.minDur||dur>90||finderRepeats(x)||!await finderRecOk())return null;
   const seen=new Set(),L=(echo?[0,1,2,3,4,5,6,7,8].flatMap(q=>q?[["e",[q,1]],["e",[-q,1]]]:[["e",[0,1]]]):finderEditList(dur)).filter(([m,f])=>{const k=m+JSON.stringify(f);if(seen.has(k))return false;seen.add(k);return true}),A=[];
   /* over 30 s: 22 s of its middle, since a small error in the speed spreads the points of a long clip over many offsets */
   const sr=FPRINT.FP.sr,y=dur>30?x.slice(Math.floor((dur/2-11)*sr),Math.floor((dur/2+11)*sr)):x,yd=y.length/sr;

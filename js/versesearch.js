@@ -118,7 +118,7 @@ const vsWords=x=>String(x||"").split(/[^\p{L}\p{M}\d'’ʿʾ]+/u).filter(w=>vsLa
 const VS_MUR=new Set(["murattal","warsh","k-egr","k-kwt","k-wh86"]);
 const vsStyle=tr=>VS_MUR.has(tr.kh||(!tr.eg&&tr.rec)||"")?"mur":"muj";
 /* live or radio, exactly as the library sorts them (js/library.js); the khatmas are neither */
-const vsType=tr=>{const r=tr.eg&&lib().refOf.get(tr.k.slice(3));return !tr.eg||r&&r.mode==="khatma"?"kh":r?r.mode:"live"};
+const vsType=tr=>{if(tr.kh||!tr.eg)return "kh";const r=lib().refOf.get(tr.k.slice(3));return r&&r.mode==="khatma"?"kh":r?r.mode:"live"};
 /* the words that say where a recording is from: country, section, place, khatma, reading */
 function vsHay(tr){
   let h=VS.hay.get(tr.k);if(h)return h;
