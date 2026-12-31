@@ -43,6 +43,6 @@ See [docs/RECOGNITION-VOTES.md](../../../docs/RECOGNITION-VOTES.md) for details 
 | v227 | the finder of v219 again, at the owner's request | see v219 | | | |
 | v230 | downloads paced under GitHub's limit; verses and melody before the speed guesses; edges from the recording's own files | 157 of 163 found, 0 wrong, gate FAIL (lost h12-pitch-5, h17-pitch+6, h23-social_slow_music, h24-social_pt; gained h26-hall; run 52587701862) | | | |
 | v235 | every edit tried at once on a shared set of index parts (`finderPointed`); time limit for the echo searches run ahead | 159 of 163 found, 0 wrong, gate FAIL (gained h12-pitch-5, h17-pitch+6, h23-social_slow_music; lost h01-mix_echo_pitch; hidden 136.7 s median; run 52784582823) | | | |
-| v236 | echo clips: the echo removed at every semitone on shared parts first; the fixed searches left out once every edit was tried at once; changes already ruled out not searched again | see GitHub | | | |
+| v236 | echo clips: the echo removed at every semitone on shared parts first; the fixed searches left out once every edit was tried at once; changes already ruled out not searched again; the melody's best guesses checked closely; a second, slower listen; chance bursts and thinly compared melodies no longer shown | see GitHub | | | |
 
 \* Only the runs v210 ended without a card were run again (the change acts on no others); the full run on GitHub then gave the same 161.
