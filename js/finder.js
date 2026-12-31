@@ -370,8 +370,8 @@ async function finderSure(x,dur,eng,places,TM){
    for enough turns to download. Returns like fixSearch, or null. echo: the echo removed and every
    whole semitone, for a clip with a clear echo and no beat (echoLook 0.1 or more: 15 of 15 echo clips; music alone gave 0.06) */
 const FINDER_POINT={minDur:10,step:250,look:2,max:3000,votes:3,secs:3,close:30,gate:5,real:3,until:95,skip:1500,echo:0.1};   // until: seconds from the start; skip: from so many parts on the fixed searches are left out
-async function finderPointed(x,dur,man,late,TM,wait,echo){
-  const R=FINDER_POINT;if(dur<R.minDur||dur>90||!await finderRecOk())return null;
+async function finderPointed(x,dur,man,late,TM,wait,echo,max){
+  const R={...FINDER_POINT,max:max||FINDER_POINT.max};if(dur<R.minDur||dur>90||!await finderRecOk())return null;
   const seen=new Set(),L=(echo?[0,1,2,3,4,5,6,7,8].flatMap(q=>q?[["e",[q,1]],["e",[-q,1]]]:[["e",[0,1]]]):finderEditList(dur)).filter(([m,f])=>{const k=m+JSON.stringify(f);if(seen.has(k))return false;seen.add(k);return true}),A=[];
   /* over 30 s: 22 s of its middle, since a small error in the speed spreads the points of a long clip over many offsets */
   const sr=FPRINT.FP.sr,y=dur>30?x.slice(Math.floor((dur/2-11)*sr),Math.floor((dur/2+11)*sr)):x,yd=y.length/sr;
@@ -400,7 +400,7 @@ async function finderPointed(x,dur,man,late,TM,wait,echo){
     const got=await finderFetchAll(w.map(z=>z[1]<<4),(a,b)=>finderStatus(t("fSpeed"),"",Math.min(1,(n+a)/R.max)),false);
     for(const [,s] of w){if(got.has(s))have.set(s,got.get(s));for(const [j,k] of left.get(s))cov[j]+=k;left.delete(s)}
     n+=w.length;if(n%(R.step*R.look)===0)h=await look()}
-  TM[echo?"pointE":"pointN"]=n;return h}
+  {const k=echo?"pointE":"pointN";TM[k]=(TM[k]||0)+n}return h}
 /* the search that undoes the change the melody measured: speed with pitch ("r"), speed alone ("t"), or both apart ("pt") */
 function finderEditOf(x){
   return Math.abs(-x.shift-12*Math.log2(x.k))<0.35?["r",+(1/x.k).toFixed(4)]:Math.abs(x.shift)<0.5?["t",+x.k.toFixed(4)]:["pt",[+(-x.shift).toFixed(2),+x.k.toFixed(4)]]}
@@ -641,7 +641,10 @@ function finderSections(res,strict){
        section and nearly as strongly overall; a file that agrees only partly may be a different performance */
     const sure=[...copies.values()].filter(c=>c.n===nb&&c.s>=0.7*s).map(c=>({rec:c.rec,off:c.off,s:c.s}));
     const rival=s2*Math.max(1,nb*.6),need=res.whole?8:6,ratio=2.5;   /* a long clip searched as one piece has more chances of a chance agreement */
-    const level=s>=need*Math.min(nb,2)&&sp>=(res.whole?6:3)&&s>=ratio*Math.max(rival,2)?"confirmed":(!strict&&s>=4&&sp>=2&&s>=1.8*Math.max(rival,2)?"possible":null);
+    let level=s>=need*Math.min(nb,2)&&sp>=(res.whole?6:3)&&s>=ratio*Math.max(rival,2)?"confirmed":(!strict&&s>=4&&sp>=2&&s>=1.8*Math.max(rival,2)?"possible":null);
+    /* a weak match whose points all fall within a moment is chance (v236): of 14 "possible" sections in the plain search of 175 test clips,
+       the 5 right ones spread over 7 s or more, and 7 of the 9 wrong ones over less than 2 s (one became a wrong card on a 39 s clip) */
+    if(level==="possible"&&(bb-a)*SEC_PER_FRAME<Math.min(4,0.4*res.ydur))level=null;
     if(!level||!isFinite(a))continue;
     const code=man.recs[sc.rec]&&man.recs[sc.rec][0];const tr=code&&trFromCode(code);if(!tr)continue;
     /* first estimate; finderRefine() then finds where the section really starts and ends, and the exact offset */
@@ -1281,7 +1284,7 @@ async function finderRun(blob,part){
       try{stretch=await ENGINE.stretches({blob,pre:FINDER.pre&&FINDER.pre.blob===blob?FINDER.pre:null,votes:vs||votes,ex:exCodes()})}catch(e){console.warn("stretches",e)}
       TM.stretch2Ms=(TM.stretch2Ms||0)+Math.round(performance.now()-s0);if(stretch)TM.stretch=[stretch.code,stretch.n,stretch.of,stretch.win,"votes"];return stretch};
     mark("search");TM.tries=0;
-    const pointLate=()=>performance.now()-T0>FINDER_POINT.until*1000;
+    const pointLate=ec=>performance.now()-T0>(FINDER_POINT.until+(ec?20:0))*1000;
     const ahead=new Map(),aKey=(m,f,dn)=>m+":"+JSON.stringify(f)+":"+(dn||0);   // edit searches run while the verses were heard
     const budOf=(dn,m)=>m==="ef"||dn>=3?(dur>90?1800:900):dn===2?1800:dn?(dur>90?4800:4000):(dur>90?1200:600);
     /* every search's votes, also of those the engine's shortlist leaves out (js/engine/pipeline.js ENGINE.votes) */
@@ -1306,12 +1309,12 @@ async function finderRun(blob,part){
         ahead.g=await finderGuide(blob,ingP);ahead.guided=true;const g=ahead.g;
         const l=[...(g?[g.r?["r",g.r]:["pt",[g.semis,g.k]]]:[]),...musOf(finderEditList(dur)),["f",1],["ef",g?[g.semis,g.k]:[0,1]],["e",g?[g.semis,g.k]:[0,1]]];
         {const e=finderEditList(dur);l.push(...e.slice(0,e.common-12))}
-        const lad=ladOf(g),ec=lad.length&&lookOf().score>=FINDER_POINT.echo;l.push(...(ec?[{echo:1},...lad,{}]:[{},...lad]));   // {}: every edit at once (finderPointed). The echo ladder: an echo mostly hides the verses from the speech model too
+        const lad=ladOf(g),ec=lad.length&&lookOf().score>=FINDER_POINT.echo;l.push(...(ec?[{echo:1,max:1500},{max:2000},{echo:1,max:1500},...lad]:[{},...lad]));   // {}: every edit at once (finderPointed). The echo ladder: an echo mostly hides the verses from the speech model too
         for(const it of l){
           if(!Array.isArray(it)){if(S.fPointOff)continue;
-            const h=await finderPointed(dec.x,dur,man,()=>stopAhead||pointLate(),TM,turns,it.echo).catch(()=>null);if(stopAhead)return false;
+            const h=await finderPointed(dec.x,dur,man,()=>stopAhead||pointLate(ec),TM,turns,it.echo,it.max).catch(()=>null);if(stopAhead)return false;
             if(!it.echo)ahead.pointed=true;if(h){ahead.point=h;return true}continue}
-          if((ahead.pointed?pointLate():performance.now()-T0>FINDER_WHOLE.all*1000)&&heardAll)break;   // the 16 echo searches had no time limit: over 200 s for a clip with music (v234)
+          if((ec?performance.now()-T0>FINDER_WHOLE.all*1000:ahead.pointed&&pointLate())&&heardAll)break;   // the 16 echo searches had no time limit: over 200 s for a clip with music (v234)
           const [m,f,dn]=it;
           await turns();if(stopAhead)return false;
           const r=await finderSearch(dec.x,null,f,m,budOf(dn,m),finderEditDens(dn));ahead.set(aKey(m,f,dn),r);
@@ -1370,7 +1373,7 @@ async function finderRun(blob,part){
         if(!part&&i>2&&performance.now()-Math.max(T0+FINDER_WHOLE.all*1000,tL+FINDER_WHOLE.left*1000)>0){TM.cut=i;break}
         const [m,f,dn]=tries[i];
         /* every edit was tried at once (finderPointed): only what the searches run ahead already have is read here */
-        if(!part&&(TM.pointN||0)>=FINDER_POINT.skip&&!ahead.has(aKey(m,f,dn))){TM.cut=i;break}
+        if(!part&&(TM.pointN||0)>=FINDER_POINT.skip&&!TM.pointE&&!ahead.has(aKey(m,f,dn))){TM.cut=i;break}
         /* the next two searches' index parts download meanwhile */
         for(const nx of tries.slice(i+1,i+3))if(!ahead.has(aKey(...nx))&&!ahead.has(aKey(m,f,dn))){const [m1,f1,d1]=nx;finderPrefetch(dec.x,m1,f1,budOf(d1,m1),finderEditDens(d1))}
         const res2=ahead.get(aKey(m,f,dn))||await finderSearch(dec.x,(a,b)=>finderStatus(t("fSpeed"),"",Math.min(1,Math.max((i+a/b)/tries.length,tB?(probeAt+1)/tries.length+(1-(probeAt+1)/tries.length)*(performance.now()-tB)/(FINDER_EDIT_SECS*1000):0))),f,m,budOf(dn,m),finderEditDens(dn)),r2=finderSections(res2,true);TM.tries=i+1;keepVotes(res2,m,f);
