@@ -1307,7 +1307,7 @@ async function finderRun(blob,part){
       const turns=async()=>{while(!stopAhead&&!heardAll&&finderTokens()<FINDER_NET.keep)await new Promise(r=>setTimeout(r,250))};
       const run=async()=>{
         ahead.g=await finderGuide(blob,ingP);ahead.guided=true;const g=ahead.g;
-        const l=[...(g?[g.r?["r",g.r]:["pt",[g.semis,g.k]]]:[]),...musOf(finderEditList(dur)),["f",1],["ef",g?[g.semis,g.k]:[0,1]],["e",g?[g.semis,g.k]:[0,1]]];
+        const l=[...(g?[g.r?["r",g.r]:["pt",[g.semis,g.k]]]:[]),...(lookOf().beat?[{max:1500}]:[]),...musOf(finderEditList(dur)),["f",1],["ef",g?[g.semis,g.k]:[0,1]],["e",g?[g.semis,g.k]:[0,1]]];
         {const e=finderEditList(dur);l.push(...e.slice(0,e.common-12))}
         const lad=ladOf(g),ec=lad.length&&lookOf().score>=FINDER_POINT.echo;l.push(...(ec?[{echo:1,max:1500},{max:2000},{echo:1,max:1500},...lad]:[{},...lad]));   // {}: every edit at once (finderPointed). The echo ladder: an echo mostly hides the verses from the speech model too
         for(const it of l){
@@ -1361,7 +1361,8 @@ async function finderRun(blob,part){
       tries.splice(eAt+1,0,...fine,...lad);const lAt=eAt+fine.length;
       const checks=new Set([eAt,lAt+lad.length,lAt+lad.length+12]);let followed=false;const probeAt=lAt+lad.length+12;let tB=0;const tL=performance.now();
       /* every edit at once first (finderPointed); the searches below only when it points at nothing */
-      if(!part&&!S.fPointOff){let h=ahead.point||null;if(!h&&!ahead.pointed)try{h=await finderPointed(dec.x,dur,man,pointLate,TM)}catch(e){console.warn("point",e)}mark("point");
+      /* not when one of the searches run ahead confirmed (TM.ahead): it is read from there. For the first 35 s of a long clip: up to 40 s */
+      if(!S.fPointOff){let h=ahead.point||null;if(!h&&!ahead.pointed&&!TM.ahead)try{h=await finderPointed(dec.x,dur,man,part?()=>performance.now()-T0>40000:pointLate,TM)}catch(e){console.warn("point",e)}mark("point");
         if(h){searches.push(h.res2);list=h.r2;res=h.res2;edit={mode:h.m,f:h.f};TM.pitchFix=h.f;notes.push(h.note);if(h.m==="e"&&Math.abs(h.f[0])>=0.25)notes.push(t("fEchoNote"));tries.length=0}}
       for(let i=0;i<tries.length;i++){
         /* a time limit for the searches after the 12 common ones (Dec 2026, at the user's request): first all of them ran
@@ -1371,9 +1372,11 @@ async function finderRun(blob,part){
         if(!part&&i>probeAt){if(!tB)tB=performance.now();else if(performance.now()-tB>FINDER_EDIT_SECS*1000){TM.cut=i;break}}
         /* and for the whole search: with the downloads paced (FINDER_NET) a clip that is not in the app took over 3 minutes to say so */
         if(!part&&i>2&&performance.now()-Math.max(T0+FINDER_WHOLE.all*1000,tL+FINDER_WHOLE.left*1000)>0){TM.cut=i;break}
+        /* the first 35 s of a long clip had no limit at all: 160 s more after the clip's own search */
+        if(part&&i>2&&performance.now()-T0>60000){TM.cut=i;break}
         const [m,f,dn]=tries[i];
         /* every edit was tried at once (finderPointed): only what the searches run ahead already have is read here */
-        if(!part&&(TM.pointN||0)>=FINDER_POINT.skip&&!TM.pointE&&!ahead.has(aKey(m,f,dn))){TM.cut=i;break}
+        if((TM.pointN||0)>=FINDER_POINT.skip&&!TM.pointE&&!ahead.has(aKey(m,f,dn))){TM.cut=i;break}
         /* the next two searches' index parts download meanwhile */
         for(const nx of tries.slice(i+1,i+3))if(!ahead.has(aKey(...nx))&&!ahead.has(aKey(m,f,dn))){const [m1,f1,d1]=nx;finderPrefetch(dec.x,m1,f1,budOf(d1,m1),finderEditDens(d1))}
         const res2=ahead.get(aKey(m,f,dn))||await finderSearch(dec.x,(a,b)=>finderStatus(t("fSpeed"),"",Math.min(1,Math.max((i+a/b)/tries.length,tB?(probeAt+1)/tries.length+(1-(probeAt+1)/tries.length)*(performance.now()-tB)/(FINDER_EDIT_SECS*1000):0))),f,m,budOf(dn,m),finderEditDens(dn)),r2=finderSections(res2,true);TM.tries=i+1;keepVotes(res2,m,f);
