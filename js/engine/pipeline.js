@@ -115,14 +115,14 @@ E.run=async function(o){
         const ag=G.MATCH.agree(B,M),ts=G.MATCH.timestamp(B,M,ing,recDur,{q,ref});
         if(ts){lines.push({code:s.code,line:B,lm:{inl:B.inliers,span:+(B.span||0).toFixed(1),k:B.k,b:B.b},mel:{score:M.score||0,k:M.k||null,at:M.score>0?M.at:null,shift:M.shift},agree:ag,verse:G.MATCH.verseCheck(vm,ts.start,ts.end,o.places||[]),ts});const l=lines[lines.length-1];l.vexact=l.verse!=="contradict"&&vExact(s.code,ts.start)}}}
     for(const L of found){
-      let M={score:0};
+      let M={score:0},ms=null;   // ms: the seconds the melody was compared over, when not the whole clip
       if(L._mel)M=L._mel;
-      else{const sa=Math.max(0,L.lo-0.5),sb=Math.min(ing.dur,L.hi+0.5),sub=q.subarray(Math.round(sa*20),Math.round(sb*20));
+      else{const sa=Math.max(0,L.lo-0.5),sb=Math.min(ing.dur,L.hi+0.5),sub=q.subarray(Math.round(sa*20),Math.round(sb*20));ms=sub.length/20;
         if(ref&&sub.length>=40){const a=G.MELODY.alignNear(sub,ref,L.b+L.k*sa);if(a.score>0)M={...a,at:a.at-a.k*sa}}
         M=guided(L,M,sub,sa,ref)}
       const ag=G.MATCH.agree(L,M),ts=G.MATCH.timestamp(L,M,ing,recDur,{q,ref});
       const vc=ts?G.MATCH.verseCheck(vm,ts.start,ts.end,o.places||[]):"none";
-      lines.push({code:s.code,line:L,lm:{inl:L.inliers,span:+(L.span||0).toFixed(1),k:L.k,b:L.b},mel:{score:M.score||0,k:M.k||null,at:M.score>0?M.at:null,shift:M.shift},agree:ag,verse:vc,vexact:!!(ts&&vc!=="contradict"&&vExact(s.code,ts.start)),ts});
+      lines.push({code:s.code,line:L,lm:{inl:L.inliers,span:+(L.span||0).toFixed(1),k:L.k,b:L.b},mel:{secs:ms,score:M.score||0,k:M.k||null,at:M.score>0?M.at:null,shift:M.shift},agree:ag,verse:vc,vexact:!!(ts&&vc!=="contradict"&&vExact(s.code,ts.start)),ts});
     }
   }
   /* the parts, each with its own level */
