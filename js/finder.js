@@ -81,7 +81,7 @@ Object.assign(I18N.fr,{fTitle:"Retrouver une récitation"});Object.assign(I18N.d
    Yanbou Majlis bot. Empty: every search runs on the phone. When the server can't be reached the phone searches. */
 const FINDER_SERVER="";
 /* the finder's own version: change it with every change to how clips are searched (remembered weak answers are dropped) */
-const FINDER_ALGO="v238";
+const FINDER_ALGO="v240";
 const FINDER_EDIT_SECS=25;
 const FINDER={base:"fp/",man:null,manErr:null,shards:new Map(),busy:false,cache:null,exclude:null};
 const fx=(k,o)=>t(k).replace(/\{(\w)\}/g,(_,x)=>o[x]);
@@ -1274,10 +1274,14 @@ async function finderRun(blob,part){
           const pl=pOf(cur);if(next&&!S.fNarrowOff&&pl.some(p=>p.level==="confirmed")){tried++;const nr=await finderNarrow(dec.x,dur,pl,TM);if(vstop)return null;if(nr)return nr}}
         AYAH.onModel=null;if(rate===1||(heard||[]).some(v=>v&&v.place))early=heard;
         const places=pOf(heard);TM.early=places.length;TM.heard=places.map(p=>p.su+":"+p.ay+"-"+p.su2+":"+p.ay2+(p.level==="confirmed"?"":"?")).join(" ");
-        if(!places.length)return null;
+        /* nothing clear: what the words hint at is looked at too, but only the strict checks may answer from it (the melody piece by piece,
+           or an edit the whole index confirms) */
+        let hint=false;if(!places.length){for(const v of heard){const a=v&&v.text&&ayahHint(v.text);if(a){hint=true;places.push({su:a.surah,ay:a.ayah,su2:a.surah2,ay2:a.ayah2,level:"possible"})}}
+          if(!hint)return null;TM.hint=places.map(p=>p.su+":"+p.ay).join(" ")}
         /* a longer clip: its melody piece by piece in the recordings of these ayat (js/engine/pipeline.js ENGINE.stretches) */
         if(dur>=ENGINE.STRETCH.minDur&&!stretch){const s0=performance.now();try{stretch=await ENGINE.stretches({blob,pre:FINDER.pre&&FINDER.pre.blob===blob?FINDER.pre:null,places,ex:exCodes(),stop:()=>vstop,onStep:f=>{if(!vstop)finderStatus(t("fChecking"),"",f)}})}catch(e){if(!vstop)console.warn("stretches",e)}
-          TM.stretchMs=Math.round(performance.now()-s0);if(vstop)return null;if(stretch){TM.stretch=[stretch.code,stretch.n,stretch.of,stretch.win];return {stretch}}}
+          TM.stretchMs=Math.round(performance.now()-s0);if(vstop)return null;if(stretch&&hint&&!stretch.high)stretch=null;if(stretch){TM.stretch=[stretch.code,stretch.n,stretch.of,stretch.win];return {stretch}}}
+        if(hint)return S.fNarrowOff?null:await finderNarrow(dec.x,dur,places,TM);
         /* the melody first (about 3 s, a few dozen small files), then every edit tried on those recordings (v230) */
         const eng=await ENGINE.run({blob:vb,pre:!long&&FINDER.pre&&FINDER.pre.blob===blob?FINDER.pre:null,searches:long?[]:searches,places,man,echo:TM.echo||0,secPerFrame:SEC_PER_FRAME,vmOf,finder:[],
           exclude:FINDER.exclude?[...FINDER.exclude].map(i=>man.recs[i]&&man.recs[i][0]).filter(Boolean):[],onStep:(k,f)=>finderStatus(t("fChecking"),"",f)});

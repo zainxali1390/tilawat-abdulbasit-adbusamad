@@ -163,6 +163,12 @@ function ayahPlace(text){
   const alts=r.results.slice(1).filter(x=>x.score>=a.score*0.7);
   return {...a,level,text,conf:Math.round(Math.min(.99,a.conf)*100),alts};
 }
+/* too few words for a place, but one place clearly ahead of the others: a hint of where to look, never shown and never an answer by itself
+   (v240: At-Takwir 1-8 raised 3 semitones, "wa-idha sh-shams ... wa-idha ..." heard: 81:1 with 4 words, 2.09 against 1.26) */
+function ayahHint(text){
+  text=ayahClean(text||"");if(!ayahVaried(text))return null;const [a,b]=QMATCH.find(text).results;
+  return a&&a.n>=4&&a.conf>=0.3&&(!b||a.score>=1.5*b.score)?a:null;
+}
 /* the recording was found by sound: where in ITS surahs (from its label) the transcript fits best. Used only when
    the transcript alone is not clear; shown as "within the recording's surahs", never as independent agreement */
 function ayahPlaceIn(text,surahs){
