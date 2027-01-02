@@ -17,7 +17,7 @@ const kc=recs.filter(r=>r.code.startsWith('k:'));
  const r=await p.evaluate(async kc=>{await khTracksLoad();const out={n:0,bad:[],idx:0};
   /* the same track the khatma screen lists */
   for(const K of KHATMAS){if(!KH_TR[K.id])continue;const L=await kTracks(K);
-   L.forEach((x,i)=>{const t=trFromCode('k:'+K.id+':'+i);out.n++;
+   L.forEach(x=>{const i=x.ki,t=trFromCode('k:'+K.id+':'+i);out.n++;
     if(!t||t.k!==x.k||t.url!==x.url||t.tEn!==x.tEn||t.tAr!==x.tAr||t.pEn!==x.pEn||trTitle(t)!==trTitle(x)||trSub(t)!==trSub(x)||!validTr(t))out.bad.push(K.id+':'+i)})}
   for(const c of kc){const t=trFromCode(c.code);if(t&&t.url===c.url)out.idx++;else out.bad.push(c.code)}
   return out},kc);

@@ -13,7 +13,7 @@ const OUT=path.join(__dirname,'..','..','data','khatma-tracks.json');
  const kh=await p.evaluate(async()=>{const o={};
   for(const K of KHATMAS){if(K.rec||K.yt||K.empty)continue;
    try{localStorage.removeItem('ia2:'+K.ia);localStorage.removeItem('ia2:'+K.ia2)}catch(e){}
-   const L=await kTracks(K);if(!L.length)throw new Error('empty list: '+K.id);
+   const L=await kTracks(K,true);   // the ones taken out too: places must not moveif(!L.length)throw new Error('empty list: '+K.id);
    const c=L[0];o[K.id]={pAr:c.pAr,pEn:c.pEn,sAr:c.sAr,sEn:c.sEn,t:L.map((x,i)=>[x.k,x.url,x.tAr,x.tEn,x.q==null?null:x.q])}}
   return o});
  await b.close();

@@ -25,8 +25,9 @@ function khTracksLoad(){
   if(KH_TR)return Promise.resolve(KH_TR);
   return KH_TR_P||(KH_TR_P=fetch("data/khatma-tracks.json").then(r=>r.ok?r.json():Promise.reject()).then(j=>KH_TR=(j&&j.kh)||{}).catch(()=>{KH_TR_P=null;return {}}));
 }
+const khOff=(kid,q)=>{const k=KHATMAS.find(x=>x.id===kid);return !!(k&&k.off&&k.off.includes(q))};
 function khTrack(kid,i){
-  const K=KH_TR&&KH_TR[kid],x=K&&K.t[i];if(!x)return null;
+  const K=KH_TR&&KH_TR[kid],x=K&&K.t[i];if(!x||khOff(kid,x[4]))return null;
   const tr={k:x[0],url:x[1],eg:1,n:0,tAr:x[2],tEn:x[3],y:"",pAr:K.pAr,pEn:K.pEn,aAr:"الختمات",aEn:"Khatmas",sAr:K.sAr,sEn:K.sEn,kh:kid,ki:i};
   if(x[4]!=null)tr.q=x[4];return tr;
 }

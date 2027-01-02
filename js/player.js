@@ -53,7 +53,7 @@ function playTrack(tr,opt){
 async function sourceQueue(tr){
   /* started from a playlist: that playlist, as it is now */
   if(tr.pl&&typeof plGet==="function"){const p=plGet(tr.pl);if(p&&p.items.some(x=>x&&x.k===tr.k))return plQueue(p)}
-  if(tr.kh){const K=KHATMAS.find(x=>x.id===tr.kh);if(K&&!K.yt){try{const L=await kTracks(K);if(L.length)return L.map((x,j)=>Object.assign({},x,{kh:K.id,ki:j}))}catch(e){}}}
+  if(tr.kh){const K=KHATMAS.find(x=>x.id===tr.kh);if(K&&!K.yt){try{const L=await kTracks(K);if(L.length)return L.map(x=>Object.assign({},x,{kh:K.id}))}catch(e){}}}
   /* a library recording: the recordings of its place, in the order (and with the filters) last chosen there */
   if(tr.eg&&tr.k&&tr.k.startsWith("eg:")){const ll=libLocOf(tr);if(ll){const same=S.libC===ll.c.id&&S.libL===ll.l.id;const md=lib().refOf.get(tr.k.slice(3)).mode,rs=same&&colMode()===md?libView(ll.l):ll.l.refs.filter(r=>libModeOf(...r)===md).map(r=>({r}));
     const L=rs.map(x=>egTrack(...x.r));if(L.some(x=>x.k===tr.k))return L;return ll.l.refs.map(r=>egTrack(...r))}}

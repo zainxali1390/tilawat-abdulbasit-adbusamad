@@ -84,6 +84,13 @@ const FINDER_SERVER="";
 const FINDER_ALGO="v240";
 const FINDER_EDIT_SECS=25;
 const FINDER={base:"fp/",man:null,manErr:null,shards:new Map(),busy:false,cache:null,exclude:null};
+/* recordings a search leaves out: the tests' own (FINDER.exclude) and the khatma quarters taken out of the app (K.off), so a
+   clip of one goes to the radio recording it was made from */
+function finderEx(){
+  const m=FINDER.man;if(!m||!KH_TR)return FINDER.exclude;
+  if(!FINDER.gone){FINDER.gone=new Set();m.recs.forEach((r,i)=>{const x=/^k:([^:]+):(\d+)$/.exec(r[0]),t=x&&KH_TR[x[1]]&&KH_TR[x[1]].t[+x[2]];if(t&&khOff(x[1],t[4]))FINDER.gone.add(i)})}
+  return FINDER.exclude?new Set([...FINDER.exclude,...FINDER.gone]):FINDER.gone.size?FINDER.gone:null;
+}
 const fx=(k,o)=>t(k).replace(/\{(\w)\}/g,(_,x)=>o[x]);
 const SEC_PER_FRAME=FPRINT.FP.hop/FPRINT.FP.sr;
 const hex2=n=>(n<16?"0":"")+n.toString(16);
@@ -266,7 +273,7 @@ function finderVote(lms,shards,tunit,fuzz){
      in a cell that counts (3+ moments), and nearly all are such chance hits, so only the others go into the exact table */
   let rs=1<<18;while(rs<tot*8&&rs<1<<23)rs<<=1;
   if(!FV||FV.rs<rs)FV={...FV,rs,rough:new Uint16Array(rs)};
-  const R=FV.rough,rm=rs-1,ex=FINDER.exclude;R.fill(0,0,rs);
+  const R=FV.rough,rm=rs-1,ex=finderEx();R.fill(0,0,rs);
   for(let j=0;j<jobs.length;j+=4){const u=jobs[j],b=jobs[j+2],tq=jobs[j+3];
     for(let o=jobs[j+1];o<b;o++){const e=u[o];R[(Math.imul(e>>>18,0x9E3779B1)+(((e&262143)*tunit-tq+1048576)>>2))&rm]++}}
   const hits=[];
@@ -1113,7 +1120,7 @@ async function finderMapVerse(r){if(r.start==null)return;const w=await vmOf(r.co
 async function finderQuick(blob,searches,man,dur){
   if(typeof ENGINE==="undefined"||!ENGINE.run||S.fEngine===false)return false;
   try{const eng=await ENGINE.run({blob,pre:FINDER.pre&&FINDER.pre.blob===blob?FINDER.pre:null,searches,places:[],man,secPerFrame:SEC_PER_FRAME,vmOf,quick:true,K:5,finder:[],
-      exclude:FINDER.exclude?[...FINDER.exclude].map(i=>man.recs[i]&&man.recs[i][0]).filter(Boolean):[]});
+      exclude:finderEx()?[...finderEx()].map(i=>man.recs[i]&&man.recs[i][0]).filter(Boolean):[]});
     const cov=eng.parts.filter(p=>p.level==="confirmed").reduce((a,p)=>a+Math.max(0,p.clipB-p.clipA),0);
     return cov>=0.8*dur}catch(e){return false}
 }
@@ -1144,7 +1151,7 @@ async function finderGuide(blob,ingP){
     /* the whole clip decoded and its melody: the engine reuses them (js/engine/pipeline.js o.pre) instead of doing both again */
     if(!ing.cut)FINDER.pre={blob,ing,q};
     const mhm=await ARCHIVE.mhManifest(),look=await ARCHIVE.melodyLookup(MELODY.hashes(q,{expand:true}).map(x=>x[0]));
-    const ex=FINDER.exclude?new Set([...FINDER.exclude].map(i=>FINDER.man&&FINDER.man.recs[i]&&FINDER.man.recs[i][0])):null;
+    const ex=finderEx()?new Set([...finderEx()].map(i=>FINDER.man&&FINDER.man.recs[i]&&FINDER.man.recs[i][0])):null;
     /* the tempo grid widened to 1.56 (Dec 2026): "chipmunk" videos sped up about 1.5 times were outside the melody's usual
        0.78-1.28 and were found only by the very last fixed search; with it the guide names the change for 4 of the 13
        hard-set chipmunk clips (0 before), so one search confirms them. The melody hashes themselves are tempo-free */
@@ -1250,7 +1257,7 @@ async function finderRun(blob,part){
     /* the echo search at every whole semitone, for a clip with a clear echo (see below); g: the guide's change, already searched */
     const ladOf=g=>{const l=[];if(!lookOf().beat&&lookOf().score>=0.06)for(const s of [1,-1,2,-2,3,-3,4,-4,5,-5,6,-6,7,-7,8,-8])if(!(g&&Math.abs(g.semis-s)<0.3&&Math.abs(g.k-1)<0.02))l.push(["e",[s,1]]);return l};
     let hearing=null;   // what the speech model is listening to
-    let stretch=null;const exCodes=()=>new Set(FINDER.exclude?[...FINDER.exclude].map(i=>man.recs[i]&&man.recs[i][0]):[]);
+    let stretch=null;const exCodes=()=>new Set(finderEx()?[...finderEx()].map(i=>man.recs[i]&&man.recs[i][0]):[]);
     let early=null,probed=false,vstop=false;   // vstop: the sound searches run meanwhile (ahead) answered first
     /* the verses heard, then only the recordings that recite them (the user's design, Dec 2026): the speech model hears
        the ayat once, the engine checks every recording holding them by his melody (which survives pitch, speed and echo
@@ -1284,7 +1291,7 @@ async function finderRun(blob,part){
         if(hint)return S.fNarrowOff?null:await finderNarrow(dec.x,dur,places,TM);
         /* the melody first (about 3 s, a few dozen small files), then every edit tried on those recordings (v230) */
         const eng=await ENGINE.run({blob:vb,pre:!long&&FINDER.pre&&FINDER.pre.blob===blob?FINDER.pre:null,searches:long?[]:searches,places,man,echo:TM.echo||0,secPerFrame:SEC_PER_FRAME,vmOf,finder:[],
-          exclude:FINDER.exclude?[...FINDER.exclude].map(i=>man.recs[i]&&man.recs[i][0]).filter(Boolean):[],onStep:(k,f)=>finderStatus(t("fChecking"),"",f)});
+          exclude:finderEx()?[...finderEx()].map(i=>man.recs[i]&&man.recs[i][0]).filter(Boolean):[],onStep:(k,f)=>finderStatus(t("fChecking"),"",f)});
         if(vstop)return null;
         if(!long){stretch=await finderSure(dec.x,dur,eng,places,TM).catch(()=>null);if(vstop)return null;if(stretch){TM.stretch=[stretch.code,1,1,stretch.win,"sure"];return {stretch}}}
         const fx1=await fixSearch(eng.lineLog);if(vstop)return null;if(fx1)return fx1;
@@ -1525,7 +1532,7 @@ async function finderRun(blob,part){
     if(typeof ENGINE!=="undefined"&&ENGINE.run&&S.fEngine!==false){
       try{
         const places=(verses||[]).map(v=>v&&v.place).filter(Boolean).map(p=>({su:p.surah,ay:p.ayah,su2:p.surah2,ay2:p.ayah2,level:p.level}));
-        const eng=await ENGINE.run({blob,pre:FINDER.pre&&FINDER.pre.blob===blob?FINDER.pre:null,searches,votes,places,man,echo:TM.echo||0,secPerFrame:SEC_PER_FRAME,vmOf,exclude:FINDER.exclude?[...FINDER.exclude].map(i=>man.recs[i]&&man.recs[i][0]).filter(Boolean):[],
+        const eng=await ENGINE.run({blob,pre:FINDER.pre&&FINDER.pre.blob===blob?FINDER.pre:null,searches,votes,places,man,echo:TM.echo||0,secPerFrame:SEC_PER_FRAME,vmOf,exclude:finderEx()?[...finderEx()].map(i=>man.recs[i]&&man.recs[i][0]).filter(Boolean):[],
           finder:list.map(r=>({code:r.code,level:r.level,start:r.start,end:r.end,clipA:r.clipA,clipB:r.clipB})),
           onStep:(k,f)=>finderStatus(t("fChecking"),"",f)});
         engPcm=eng.pcm;TM.voted=eng.voted?eng.voted.code:0;engLog=eng.lineLog||null;
